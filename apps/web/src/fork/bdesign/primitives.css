@@ -329,9 +329,9 @@
   opacity: 0.5;
 }
 
-/* Native disabled controls cannot activate, so the cursor can say so. JS-guarded
-   controls (aria-disabled / data-disabled) keep pointer-events: none upstream;
-   their opacity still communicates the state. */
+/* Accepted F5 exception: upstream disables hit-testing with pointer-events: none, so the
+   cursor cannot become not-allowed. Opacity communicates the state without swallowing
+   clicks that previously passed through (e.g. focusing the composer). */
 :where(
   [data-slot="button"],
   [data-slot="toggle"],
@@ -341,7 +341,6 @@
   [data-slot="sidebar-menu-button"],
   [data-slot="sidebar-menu-sub-button"]
 ):disabled {
-  pointer-events: auto;
   cursor: not-allowed;
 }
 
