@@ -18,6 +18,27 @@ The theme engine in `apps/web/src/themePalette.ts` applies the skin through
 `applyThemeCss(...)` and sets `data-theme-id` / `data-design-kit` on `<html>`. Feature
 components never import fork code.
 
+## Fork identity
+
+The fork is installable next to the official app:
+
+- App name: `T3 Code Bdesign (Beta)`.
+- macOS bundle id: `com.bignosecss.t3code.bdesign` (official is `com.t3tools.t3code`).
+- Server data: `~/.t3-bdesign/userdata` (official keeps `~/.t3/userdata`).
+- Electron profile: `~/Library/Application Support/t3code-bdesign-v2`.
+- launchd service label: `com.bignosecss.t3code.bdesign.service`.
+
+The two apps can run at the same time. To reuse the official server data in the fork,
+quit both apps and copy a snapshot:
+
+```sh
+mkdir -p ~/.t3-bdesign
+cp -R ~/.t3/userdata ~/.t3-bdesign/userdata
+```
+
+Do not point both apps at the same home. Signed fork builds need a provisioning
+profile for the fork bundle id; unsigned local/CI builds do not.
+
 ## Design system source
 
 bdesign lives at `bignosecss/bdesign` (default checkout: `/home/petro/dev/own/bdesign`).
@@ -48,6 +69,15 @@ Everything else is additive. These files are the only expected conflicts when me
 - `apps/web/src/components/ChatMarkdown.tsx` — `data-chat-markdown` hook.
 - `apps/web/src/components/WorkspacePageHeader.tsx` — `data-workspace-page-header` hook.
 - `apps/web/src/themeBoot.test.ts` — boot/runtime default parity for bdesign.
+- `apps/desktop/package.json` — fork product name.
+- `apps/desktop/src/app/DesktopEnvironment.ts` — fork display name.
+- `apps/desktop/src/app/DesktopStatePaths.ts` — `~/.t3-bdesign` default home.
+- `apps/desktop/src/app/DesktopUserData.ts` — fork Electron profile names.
+- `apps/server/src/cloud/bootService.ts` — fork launchd label.
+- `scripts/build-desktop-artifact.ts` — fork macOS bundle id and dmg name.
+- Identity tests: `apps/desktop/src/app/{DesktopEnvironment,DesktopUserData,DesktopAppIdentity,DesktopPreReadyPlatform,DesktopClerk}.test.ts`,
+  `apps/server/src/{serverRuntimeState,cloud/selfUpdate,cloud/bootService}.test.ts`,
+  `scripts/build-desktop-artifact.test.ts`.
 - `apps/mobile/scripts/generate-uniwind-themes.mts` and
   `apps/mobile/src/lib/mobileThemeRuntime.ts` — keep web-only themes out of the
   generated mobile theme names.
