@@ -473,6 +473,23 @@ describe("bdesign component primitives", () => {
     );
   });
 
+  it("lifts the active tab onto the default surface", async () => {
+    using _theme = applyBdesignTheme();
+    await using screen = await render(
+      <div>
+        <div data-active-tab="true">Tab</div>
+        <span data-probe="surface" style={{ backgroundColor: "var(--bd-surface-default)" }} />
+      </div>,
+    );
+
+    const tab = screen.container.querySelector<HTMLElement>('[data-active-tab="true"]');
+    if (!tab) throw new Error("Expected the tab to render");
+    expect(getComputedStyle(tab).backgroundColor).toBe(
+      getComputedStyle(screen.container.querySelector('[data-probe="surface"]')!).backgroundColor,
+    );
+    expect(getComputedStyle(tab).boxShadow).not.toBe("none");
+  });
+
   it("renders a selected chip as a pressed accent pill", async () => {
     using _theme = applyBdesignTheme();
     await using screen = await render(
