@@ -109,7 +109,8 @@
     background-color var(--bd-state-duration) var(--bd-state-easing),
     border-color var(--bd-state-duration) var(--bd-state-easing),
     color var(--bd-state-duration) var(--bd-state-easing),
-    box-shadow var(--bd-state-duration) var(--bd-state-easing);
+    box-shadow var(--bd-state-duration) var(--bd-state-easing),
+    scale var(--bd-state-duration) var(--bd-state-easing);
 }
 
 [data-slot="button"]:not([data-size^="icon"]):not([data-size$="multiline"]) {
@@ -193,6 +194,10 @@
   background-color: color-mix(in srgb, var(--bd-error-base) 92%, var(--bd-error-foreground));
 }
 
+[data-slot="button"][data-variant="destructive"]:active:not(:disabled, [aria-disabled="true"]) {
+  background-color: color-mix(in srgb, var(--bd-error-base) 88%, var(--bd-error-foreground));
+}
+
 [data-slot="button"][data-variant="secondary"] {
   border-color: transparent;
   background-color: var(--bd-button-secondary-bg);
@@ -203,6 +208,14 @@
   background-color: color-mix(
     in srgb,
     var(--bd-button-secondary-bg) 92%,
+    var(--bd-button-secondary-fg)
+  );
+}
+
+[data-slot="button"][data-variant="secondary"]:active:not(:disabled, [aria-disabled="true"]) {
+  background-color: color-mix(
+    in srgb,
+    var(--bd-button-secondary-bg) 88%,
     var(--bd-button-secondary-fg)
   );
 }
@@ -252,6 +265,10 @@
   background-color: var(--bd-surface-muted);
 }
 
+[data-slot="button"][data-variant^="ghost"]:active:not(:disabled, [aria-disabled="true"]) {
+  background-color: var(--bd-accent-muted-container);
+}
+
 [data-slot="button"][data-variant="ghost"]:hover:not(:disabled, [aria-disabled="true"]) {
   color: var(--bd-content-primary);
 }
@@ -287,6 +304,42 @@
 [data-slot="button"]:disabled,
 [data-slot="button"][aria-disabled="true"] {
   opacity: 0.5;
+}
+
+:where(
+  [data-slot="checkbox"],
+  [data-slot="radio"],
+  [data-slot="switch"],
+  [data-slot="toggle"],
+  [data-slot="menu-item"],
+  [data-slot="menu-checkbox-item"],
+  [data-slot="menu-radio-item"],
+  [data-slot="sidebar-menu-button"],
+  [data-slot="sidebar-menu-sub-button"],
+  [data-slot="select-trigger"],
+  [data-slot="combobox-trigger"],
+  [data-slot="autocomplete-trigger"],
+  [data-slot="dialog-close"],
+  [data-slot="alert-dialog-close"],
+  [data-slot="toast-close"]
+):is(:disabled, [aria-disabled="true"], [data-disabled]) {
+  opacity: 0.5;
+}
+
+/* Native disabled controls cannot activate, so the cursor can say so. JS-guarded
+   controls (aria-disabled / data-disabled) keep pointer-events: none upstream;
+   their opacity still communicates the state. */
+:where(
+  [data-slot="button"],
+  [data-slot="toggle"],
+  [data-slot="checkbox"],
+  [data-slot="radio"],
+  [data-slot="switch"],
+  [data-slot="sidebar-menu-button"],
+  [data-slot="sidebar-menu-sub-button"]
+):disabled {
+  pointer-events: auto;
+  cursor: not-allowed;
 }
 
 [data-slot="button"]::before {
@@ -449,6 +502,8 @@
   border-radius: inherit;
   background-color: var(--bd-accent-base);
   color: var(--bd-accent-foreground);
+  outline: none;
+  box-shadow: none;
 }
 
 [data-slot="checkbox"][data-checked],

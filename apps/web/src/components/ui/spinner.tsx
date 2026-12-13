@@ -33,6 +33,7 @@ function Spinner({
       aria-label={gt`Loading`}
       ref={observeVisibleAnimation}
       className={cn(spinnerVariants({ size, tone }), className)}
+      data-slot="spinner"
       role="status"
       {...props}
     />

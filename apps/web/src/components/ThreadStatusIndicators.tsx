@@ -1105,6 +1105,7 @@ export function ThreadTerminalStatusButton({
     >
       <TerminalIcon
         className="size-3.5 motion-safe:animate-status-pulse"
+        data-status-loop="pulse"
         onAnimationStart={synchronizeTerminalPulse}
       />
     </SharedTooltipTrigger>
@@ -1170,6 +1171,7 @@ function ThreadStatusLabel({
           className={`size-[9px] rounded-full ${status.dotClass} ${
             status.pulse ? "motion-safe:animate-status-pulse" : ""
           }`}
+          data-status-loop="pulse"
         />
       </SharedTooltipTrigger>
     );
@@ -1190,6 +1192,7 @@ function ThreadStatusLabel({
         className={`h-1.5 w-1.5 rounded-full ${status.dotClass} ${
           status.pulse ? "motion-safe:animate-status-pulse" : ""
         }`}
+        data-status-loop="pulse"
       />
       <span className="hidden md:inline">{label}</span>
     </SharedTooltipTrigger>
@@ -1339,6 +1342,7 @@ export function ThreadRowTrailingStatus({ thread }: { thread: SidebarThreadSumma
         >
           <TerminalIcon
             className={`size-3 ${terminalStatus.pulse ? "motion-safe:animate-status-pulse" : ""}`}
+            data-status-loop="pulse"
             onAnimationStart={synchronizeTerminalPulse}
           />
         </SharedTooltipTrigger>

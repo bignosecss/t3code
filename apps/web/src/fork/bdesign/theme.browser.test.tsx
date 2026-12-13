@@ -3,8 +3,12 @@ import { describe, expect, it } from "vite-plus/test";
 import { userEvent } from "vite-plus/test/browser";
 
 import "~/index.css";
+import { AnimatedHeight } from "~/components/AnimatedHeight";
+import { AnimatedWidth } from "~/components/AnimatedWidth";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
+import { Checkbox } from "~/components/ui/checkbox";
+import { Collapsible, CollapsiblePanel } from "~/components/ui/collapsible";
 import { Input } from "~/components/ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "~/components/ui/input-group";
 
@@ -323,5 +327,61 @@ describe("bdesign focus", () => {
     const smallBadge = badge('[data-size="sm"]');
     expect(getComputedStyle(smallBadge).height).toBe("20px");
     expect(getComputedStyle(smallBadge).fontSize).toBe("12px");
+  });
+
+  it("keeps one focus outline on a checked checkbox and shows the disabled state", async () => {
+    using _theme = applyBdesignTheme();
+    await using screen = await render(
+      <div>
+        <Checkbox defaultChecked aria-label="Agree" />
+        <Button disabled>Save</Button>
+      </div>,
+    );
+
+    const checkbox = screen.container.querySelector<HTMLElement>('[data-slot="checkbox"]');
+    const indicator = screen.container.querySelector<HTMLElement>(
+      '[data-slot="checkbox-indicator"]',
+    );
+    const button = screen.container.querySelector<HTMLButtonElement>('[data-slot="button"]');
+    if (!checkbox || !indicator || !button) throw new Error("Expected the controls to render");
+
+    await userEvent.tab();
+
+    expect(document.activeElement).toBe(checkbox);
+    expect(getComputedStyle(checkbox).outlineStyle).toBe("solid");
+    expect(getComputedStyle(checkbox).outlineOffset).toBe("2px");
+    expect(getComputedStyle(indicator).outlineStyle).toBe("none");
+    expect(getComputedStyle(indicator).boxShadow).toBe("none");
+
+    expect(getComputedStyle(button).opacity).toBe("0.5");
+    expect(getComputedStyle(button).cursor).toBe("not-allowed");
+  });
+
+  it("drops layout-property transitions in the bdesign skin", async () => {
+    using _theme = applyBdesignTheme();
+    await using screen = await render(
+      <div>
+        <AnimatedHeight>
+          <div>tall content</div>
+        </AnimatedHeight>
+        <AnimatedWidth>wide</AnimatedWidth>
+        <Collapsible defaultOpen>
+          <CollapsiblePanel>panel</CollapsiblePanel>
+        </Collapsible>
+      </div>,
+    );
+
+    const elements = [
+      screen.container.querySelector<HTMLElement>('[data-slot="animated-height"]'),
+      screen.container.querySelector<HTMLElement>('[data-slot="animated-width"]'),
+      screen.container.querySelector<HTMLElement>('[data-slot="collapsible-panel"]'),
+    ];
+    for (const element of elements) {
+      if (!element) throw new Error("Expected the animated element to render");
+      const style = getComputedStyle(element);
+      expect(style.transitionProperty).not.toContain("height");
+      expect(style.transitionProperty).not.toContain("width");
+      expect(style.transitionDuration).toBe("0s");
+    }
   });
 });

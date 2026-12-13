@@ -104,6 +104,14 @@ html[data-theme-id] [data-app-sidebar]:is(.dark, .dark *) {
 [data-sidebar-row][aria-current="page"],
 [data-slot="sidebar-menu-button"][data-active="true"],
 [data-slot="sidebar-menu-sub-button"][data-active="true"] {
+  background-color: var(--bd-accent-container);
+  color: var(--bd-accent-container-foreground);
+}
+
+/* Pressing a selected row steps down to the tonal fill so the press is visible. */
+[data-sidebar-row]:active,
+[data-slot="sidebar-menu-button"]:active,
+[data-slot="sidebar-menu-sub-button"]:active {
   background-color: var(--bd-accent-muted-container);
   color: var(--bd-accent-muted-container-foreground);
 }
@@ -733,4 +741,61 @@ html[data-theme-id] [data-app-sidebar]:is(.dark, .dark *) {
   box-shadow: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+}
+
+/* ============================================================
+   Motion
+   ============================================================ */
+
+[data-slot="dialog-popup"],
+[data-slot="dialog-backdrop"],
+[data-slot="switch"] {
+  transition-duration: var(--bd-motion-state-change-duration);
+}
+
+/* Reflow animations are forbidden: repositioning snaps, popups scale/fade. */
+[data-slot$="-positioner"] {
+  transition-property: transform, opacity;
+}
+
+[data-slot="popover-popup"] {
+  transition-property: scale, opacity;
+}
+
+[data-slot="toast-popup"] {
+  transition-property: transform, scale, opacity;
+  transition-duration: var(--bd-motion-swap-in-duration);
+  transition-timing-function: var(--bd-motion-swap-in-timing-function);
+}
+
+[data-slot="spinner"] {
+  animation-duration: var(--bd-motion-spin-duration);
+}
+
+[data-chat-markdown][data-streaming] > *,
+[data-chat-markdown][data-streaming] [data-language],
+[data-chat-markdown][data-streaming] [data-markdown-mermaid] {
+  transition-duration: var(--bd-motion-stream-in-duration);
+  transition-timing-function: var(--bd-motion-stream-in-timing-function);
+}
+
+/* Only `spin` may loop under bdesign; status words and static fills carry the state. */
+[data-slot="skeleton"],
+[data-status-loop] {
+  animation: none;
+}
+
+[data-live-activity-focus],
+[data-live-activity-focus] * {
+  animation: none;
+}
+
+[data-live-activity-focus] {
+  opacity: 0;
+}
+
+[data-live-tool-shine] {
+  animation: none;
+  background-image: none;
+  color: var(--bd-content-primary);
 }

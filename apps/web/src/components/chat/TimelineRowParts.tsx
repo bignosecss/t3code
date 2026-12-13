@@ -53,6 +53,7 @@ export function ActivityShimmerOverlay({
     <span
       aria-hidden
       className="live-activity-focus pointer-events-none absolute inset-y-0 select-none"
+      data-live-activity-focus
     >
       <span className="live-activity-focus-counter block">
         <span className={cn("live-activity-focus-aligned block text-foreground", className)}>

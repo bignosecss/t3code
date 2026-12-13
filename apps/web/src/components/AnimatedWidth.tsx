@@ -27,7 +27,11 @@ export function AnimatedWidth({
     <span
       data-slot="animated-width"
       className={cn(
-        "inline-block overflow-hidden transition-[width] duration-150 ease-out motion-reduce:transition-none",
+        "inline-block overflow-hidden",
+        // bdesign forbids layout-property motion; snap to the measured width instead.
+        document.documentElement.dataset.designKit === "bdesign"
+          ? undefined
+          : "transition-[width] duration-150 ease-out motion-reduce:transition-none",
         className,
       )}
       style={width === null ? undefined : { width }}

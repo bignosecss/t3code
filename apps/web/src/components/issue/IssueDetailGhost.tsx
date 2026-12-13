@@ -28,6 +28,7 @@ export function IssueDetailGhost({ seed }: { seed?: IssueListEntry | null }) {
         "scrollbar-gutter-both flex h-full min-h-0 flex-col gap-4 overflow-hidden px-4 pt-3 pb-4",
         !seed && "motion-safe:animate-skeleton",
       )}
+      data-status-loop="skeleton"
     >
       {seed && tracker ? (
         <>
@@ -106,7 +107,10 @@ export function IssueDetailGhost({ seed }: { seed?: IssueListEntry | null }) {
           <GhostBar className="w-32" />
         </>
       )}
-      <div className={cn("flex flex-col gap-4", seed && "motion-safe:animate-skeleton")}>
+      <div
+        className={cn("flex flex-col gap-4", seed && "motion-safe:animate-skeleton")}
+        data-status-loop="skeleton"
+      >
         <div className="flex flex-col gap-2.5 rounded-lg border border-border/60 p-3">
           <GhostBar className="w-20" />
           <GhostBar className="h-3.5 w-full" />

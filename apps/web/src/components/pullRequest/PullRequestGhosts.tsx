@@ -60,7 +60,7 @@ export function PullRequestListGhost({ rows = 7, caption }: { rows?: number; cap
       {caption ? (
         <p className="px-3 pb-1 text-xs font-medium text-muted-foreground">{caption}</p>
       ) : null}
-      <div className="motion-safe:animate-skeleton space-y-0.5">
+      <div className="motion-safe:animate-skeleton space-y-0.5" data-status-loop="skeleton">
         {Array.from({ length: rows }, (_, index) => (
           <div
             key={index}
@@ -153,6 +153,7 @@ export function PullRequestDetailGhost({
         "flex h-full min-h-0 flex-col overflow-hidden bg-background",
         !seed && "motion-safe:animate-skeleton",
       )}
+      data-status-loop="skeleton"
     >
       <div className="@container/pr-header grid min-w-0 shrink-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-2 border-b border-border/60">
         <div className="pl-4 grid h-7 min-w-0 items-center overflow-hidden">
@@ -471,6 +472,7 @@ export function PullRequestPeopleGhost({ rows = 4 }: { rows?: number }) {
       role="status"
       aria-label={gt`Loading people`}
       className="motion-safe:animate-skeleton space-y-1 p-1"
+      data-status-loop="skeleton"
     >
       {Array.from({ length: rows }, (_, index) => (
         <div key={index} className="flex h-7 items-center gap-2 rounded-md px-2">
@@ -489,6 +491,7 @@ export function PullRequestTimelineGhost({ rows = 6 }: { rows?: number }) {
       role="status"
       aria-label={gt`Loading timeline`}
       className="motion-safe:animate-skeleton px-4 py-5"
+      data-status-loop="skeleton"
     >
       <div className="relative ml-2 border-l border-border/70 pl-5">
         {Array.from({ length: rows }, (_, index) => (
@@ -523,6 +526,7 @@ export function PullRequestConversationGhost({
         },
       )} conversation`}
       className="motion-safe:animate-skeleton space-y-4 py-2"
+      data-status-loop="skeleton"
     >
       {Array.from({ length: rows }, (_, index) => (
         <div key={index} className="flex items-start gap-2">

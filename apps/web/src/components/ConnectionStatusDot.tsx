@@ -43,6 +43,7 @@ export function ConnectionStatusDot({
             "absolute inline-flex h-full w-full motion-safe:animate-status-ping rounded-full",
             pingClassName,
           )}
+          data-status-loop="ping"
         />
       ) : null}
       <span className={cn("relative inline-flex size-2 rounded-full", dotClassName)} />

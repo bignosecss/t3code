@@ -21,12 +21,16 @@ function CollapsiblePanel({
   animate = true,
   ...props
 }: CollapsiblePrimitive.Panel.Props & { animate?: boolean }) {
+  // bdesign forbids layout-property motion; open and close snap.
+  const instant =
+    typeof document !== "undefined" && document.documentElement.dataset.designKit === "bdesign";
   return (
     <CollapsiblePrimitive.Panel
       className={cn(
         "overflow-hidden",
         animate &&
-          "h-(--collapsible-panel-height) transition-[height] duration-200 motion-reduce:transition-none data-ending-style:h-0 data-starting-style:h-0 data-open:data-ending-style:[height:var(--collapsible-panel-height)]",
+          "h-(--collapsible-panel-height) data-ending-style:h-0 data-starting-style:h-0 data-open:data-ending-style:[height:var(--collapsible-panel-height)]",
+        animate && !instant && "transition-[height] duration-200 motion-reduce:transition-none",
         className,
       )}
       data-slot="collapsible-panel"

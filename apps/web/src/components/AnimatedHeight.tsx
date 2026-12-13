@@ -11,6 +11,9 @@ export function AnimatedHeight({
   readonly holdHeight?: boolean;
 }) {
   const contentRef = useRef<HTMLDivElement>(null);
+  // bdesign forbids layout-property motion; snap to the measured height instead.
+  const instantHeight =
+    typeof document !== "undefined" && document.documentElement.dataset.designKit === "bdesign";
   const [heightState, setHeightState] = useState<{
     readonly height: number | null;
     readonly isClipping: boolean;
@@ -45,7 +48,7 @@ export function AnimatedHeight({
         if (currentState.height === nextHeight) return currentState;
         return {
           height: nextHeight,
-          isClipping: currentState.height !== null,
+          isClipping: !instantHeight && currentState.height !== null,
         };
       });
     };
@@ -78,12 +81,16 @@ export function AnimatedHeight({
       stopObserving();
       cancelPendingFrames();
     };
-  }, [holdHeight]);
+  }, [holdHeight, instantHeight]);
 
   return (
     <div
       data-slot="animated-height"
-      className="transition-[height] duration-200 ease-out motion-reduce:transition-none [overflow-clip-margin:2px]"
+      className={
+        instantHeight
+          ? "[overflow-clip-margin:2px]"
+          : "transition-[height] duration-200 ease-out motion-reduce:transition-none [overflow-clip-margin:2px]"
+      }
       style={
         heightState.height === null
           ? undefined

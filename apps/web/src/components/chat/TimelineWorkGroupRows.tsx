@@ -653,6 +653,7 @@ function LiveActivityContent({
             highlighted && "text-foreground",
             active && "live-tool-shine",
           )}
+          data-live-tool-shine={active ? "" : undefined}
         >
           {label}
         </span>

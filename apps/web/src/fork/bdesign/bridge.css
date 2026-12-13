@@ -65,17 +65,32 @@
   /* Command palette active row: a neutral step instead of accent ink. */
   --command-active-bg: var(--bd-surface-muted);
   --command-active-fg: var(--bd-content-primary);
+
+  /* T6: only `spin` may loop, and it runs on the 800ms token. */
+  --animate-spin: spin var(--bd-motion-spin-duration) linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /* Important: the skin's own state transitions are unlayered and would win otherwise. */
   :where(
     [data-slot="button"],
     [data-slot="toggle"],
+    [data-slot="switch"],
     [data-slot="input-control"],
     [data-slot="settings-row"],
-    [data-sidebar-row]
+    [data-sidebar-row],
+    [data-slot$="-popup"],
+    [data-slot$="-backdrop"],
+    [data-slot$="-panel"],
+    [data-slot$="-viewport"]
   ) {
-    transition: none;
+    transition: none !important;
+    animation: none !important;
+  }
+
+  [data-slot="button"]:active,
+  [data-slot="toggle"]:active {
+    scale: none;
   }
 }
 
