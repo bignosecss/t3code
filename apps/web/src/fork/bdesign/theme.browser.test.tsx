@@ -4,6 +4,10 @@ import { userEvent } from "vite-plus/test/browser";
 
 import "~/index.css";
 import { AnimatedHeight } from "~/components/AnimatedHeight";
+import { ContextChip } from "~/components/ContextChip";
+import { Avatar } from "~/components/ui/avatar";
+import { Dot } from "~/components/ui/dot";
+import { Field } from "~/components/ui/field";
 import { AnimatedWidth } from "~/components/AnimatedWidth";
 import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
@@ -383,5 +387,110 @@ describe("bdesign focus", () => {
       expect(style.transitionProperty).not.toContain("width");
       expect(style.transitionDuration).toBe("0s");
     }
+  });
+});
+
+describe("bdesign component primitives", () => {
+  it("sizes avatars and renders a two-character fallback", async () => {
+    using _theme = applyBdesignTheme();
+    await using screen = await render(
+      <div>
+        <Avatar alt="Ada Lovelace" fallback="Ada" size="compact" />
+        <Avatar alt="Ada Lovelace" fallback="Ada" size="sm" />
+        <Avatar alt="Ada Lovelace" fallback="Ada" size="md" />
+        <Avatar alt="Ada Lovelace" fallback="Ada" size="lg" />
+        <span data-probe="accent" style={{ backgroundColor: "var(--bd-accent-container)" }} />
+      </div>,
+    );
+
+    const avatars = [...screen.container.querySelectorAll<HTMLElement>('[data-slot="avatar"]')];
+    expect(avatars.map((avatar) => getComputedStyle(avatar).width)).toEqual([
+      "20px",
+      "32px",
+      "40px",
+      "48px",
+    ]);
+    expect(getComputedStyle(avatars[2]!).backgroundColor).toBe(
+      getComputedStyle(screen.container.querySelector('[data-probe="accent"]')!).backgroundColor,
+    );
+    expect(avatars[0]!.querySelector('[data-slot="avatar-fallback"]')?.textContent).toBe("Ad");
+    expect(avatars[0]!.querySelector('[aria-label="Ada Lovelace"]')).not.toBeNull();
+  });
+
+  it("tones dots from the bdesign semantic roles", async () => {
+    using _theme = applyBdesignTheme();
+    await using screen = await render(
+      <div>
+        {(["neutral", "accent", "success", "warning", "info", "error"] as const).map((tone) => (
+          <Dot key={tone} size="md" tone={tone} />
+        ))}
+        <Dot size="sm" tone="neutral" />
+        <span data-probe="neutral" style={{ backgroundColor: "var(--bd-content-tertiary)" }} />
+        <span data-probe="error" style={{ backgroundColor: "var(--bd-error-base)" }} />
+      </div>,
+    );
+
+    const dots = [...screen.container.querySelectorAll<HTMLElement>('[data-slot="dot"]')];
+    expect(new Set(dots.map((dot) => getComputedStyle(dot).backgroundColor)).size).toBe(6);
+    expect(getComputedStyle(dots[0]!).backgroundColor).toBe(
+      getComputedStyle(screen.container.querySelector('[data-probe="neutral"]')!).backgroundColor,
+    );
+    expect(getComputedStyle(dots[5]!).backgroundColor).toBe(
+      getComputedStyle(screen.container.querySelector('[data-probe="error"]')!).backgroundColor,
+    );
+    expect(getComputedStyle(dots[0]!).width).toBe("8px");
+    expect(getComputedStyle(dots[6]!).width).toBe("6px");
+    expect(dots[0]!.getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("wires a field label, description and error to its control", async () => {
+    using _theme = applyBdesignTheme();
+    await using screen = await render(
+      <div>
+        <Field description="Shown in lists." error="Required." label="Name">
+          <Input />
+        </Field>
+        <span data-probe="error" style={{ color: "var(--bd-error-base)" }} />
+      </div>,
+    );
+
+    const label = screen.container.querySelector<HTMLLabelElement>('[data-slot="field-label"]');
+    const input = screen.container.querySelector<HTMLInputElement>('[data-slot="input"]');
+    const description = screen.container.querySelector<HTMLElement>(
+      '[data-slot="field-description"]',
+    );
+    const error = screen.container.querySelector<HTMLElement>('[data-slot="field-error"]');
+    if (!label || !input || !description || !error) throw new Error("Expected the field to render");
+
+    expect(label.htmlFor).toBe(input.id);
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+    expect(input.getAttribute("aria-describedby")).toBe(
+      [description.id, error.id].filter(Boolean).join(" "),
+    );
+    expect(error.getAttribute("role")).toBe("alert");
+    expect(getComputedStyle(error).color).toBe(
+      getComputedStyle(screen.container.querySelector('[data-probe="error"]')!).color,
+    );
+  });
+
+  it("renders a selected chip as a pressed accent pill", async () => {
+    using _theme = applyBdesignTheme();
+    await using screen = await render(
+      <div>
+        <ContextChip selected>Selected</ContextChip>
+        <span data-probe="accent" style={{ backgroundColor: "var(--bd-accent-container)" }} />
+      </div>,
+    );
+
+    const chip = screen.container.querySelector<HTMLElement>('[data-slot="context-chip"]');
+    if (!chip) throw new Error("Expected the chip to render");
+
+    expect(chip.getAttribute("aria-pressed")).toBe("true");
+    expect(chip.dataset.selected).toBe("true");
+    expect(getComputedStyle(chip).borderRadius).toBe("9999px");
+    expect(getComputedStyle(chip).backgroundColor).toBe(
+      getComputedStyle(screen.container.querySelector('[data-probe="accent"]')!).backgroundColor,
+    );
+    expect(getComputedStyle(chip).minHeight).toBe("28px");
   });
 });

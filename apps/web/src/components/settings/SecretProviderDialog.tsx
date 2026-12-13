@@ -14,8 +14,8 @@ import {
   DialogPopup,
   DialogTitle,
 } from "../ui/dialog";
+import { Field } from "../ui/field";
 import { Input } from "../ui/input";
-import { Label } from "../ui/label";
 import {
   draftFromSecretProvider,
   secretProviderFromDraft,
@@ -89,64 +89,33 @@ export function SecretProviderDialog({
               save();
             }}
           >
-            <div className="grid gap-1.5">
-              <Label htmlFor="secret-provider-name">
-                <T>Name</T>
-              </Label>
+            <Field error={nameError} label={<T>Name</T>}>
               <Input
-                id="secret-provider-name"
                 placeholder={gt`Personal`}
                 value={draft.name}
                 onChange={(event) => update({ name: event.target.value })}
                 maxLength={64}
-                aria-invalid={nameError !== undefined}
-                aria-describedby={
-                  nameError !== undefined ? "secret-provider-name-error" : undefined
-                }
                 autoFocus
               />
-              {nameError !== undefined ? (
-                <p
-                  id="secret-provider-name-error"
-                  role="alert"
-                  className="text-xs text-destructive"
-                >
-                  {nameError}
-                </p>
-              ) : null}
-            </div>
-            <div className="grid gap-1.5">
-              <Label htmlFor="secret-provider-account">
-                <T>Account</T>
-              </Label>
+            </Field>
+            <Field
+              description={
+                <T>
+                  The account shorthand, sign-in address without https://, or ID that op account
+                  list shows.
+                </T>
+              }
+              error={accountError}
+              label={<T>Account</T>}
+            >
               <Input
-                id="secret-provider-account"
                 placeholder="my.1password.com"
                 value={draft.account}
                 onChange={(event) => update({ account: event.target.value })}
                 maxLength={253}
                 spellCheck={false}
-                aria-invalid={accountError !== undefined}
-                aria-describedby={
-                  accountError !== undefined ? "secret-provider-account-error" : undefined
-                }
               />
-              {accountError !== undefined ? (
-                <p
-                  id="secret-provider-account-error"
-                  role="alert"
-                  className="text-xs text-destructive"
-                >
-                  {accountError}
-                </p>
-              ) : null}
-              <p className="text-xs text-muted-foreground">
-                <T>
-                  The account shorthand, sign-in address without https://, or ID that op account
-                  list shows.
-                </T>
-              </p>
-            </div>
+            </Field>
           </form>
         </DialogPanel>
         <DialogFooter variant="bare">

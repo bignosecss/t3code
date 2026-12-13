@@ -41,6 +41,7 @@ import { ManagedControl } from "./ManagedPolicy";
 import { manualServerUpdateCommand } from "~/versionSkew";
 import { crossesReleaseTrack } from "@t3tools/shared/cliRelease";
 import { Button } from "./ui/button";
+import { Dot } from "./ui/dot";
 import { toastManager } from "./ui/toast";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
 
@@ -256,7 +257,7 @@ export function ServerUpdateProgress({
   if (state.status === "failed") {
     return (
       <div className="mt-1 flex min-w-0 items-center gap-2 text-xs text-destructive" role="alert">
-        <span className="size-1.5 shrink-0 rounded-full bg-destructive" aria-hidden="true" />
+        <Dot size="sm" tone="error" />
         <SharedTooltipTrigger
           render={
             <span className="min-w-0 truncate">{serverUpdateFailureText(state, messages)}</span>

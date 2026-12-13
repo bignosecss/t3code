@@ -57,12 +57,25 @@ interface ContextChipProps extends useRender.ComponentProps<"span"> {
   kind?: ContextChipKind;
   state?: "unresolved" | "invalid";
   shape?: "inline" | "bubble";
+  /** Toggle state for a selectable chip; rendered as `aria-pressed`. */
+  selected?: boolean;
 }
 
-function ContextChip({ className, kind, state, shape, render, ...props }: ContextChipProps) {
+function ContextChip({
+  className,
+  kind,
+  state,
+  shape,
+  selected,
+  render,
+  ...props
+}: ContextChipProps) {
   const defaultProps = {
     className: cn(contextChipVariants({ kind, state, shape }), className),
+    "aria-pressed": selected === true ? true : undefined,
+    "data-context-chip": "",
     "data-slot": "context-chip",
+    "data-selected": selected === true ? "true" : undefined,
     "data-state": state,
   };
   return useRender({

@@ -23,6 +23,7 @@ import {
   DialogPopup,
   DialogTitle,
 } from "../ui/dialog";
+import { Field } from "../ui/field";
 import { Input } from "../ui/input";
 import { ScrollArea } from "../ui/scroll-area";
 import { Toggle, ToggleGroup } from "../ui/toggle-group";
@@ -246,22 +247,18 @@ function ProjectIconPickerBody({
               color={color}
               className="size-12"
             />
-            <div className="flex-1 space-y-2">
-              <label htmlFor="project-monogram" className="text-sm font-medium">
-                <T>Letters</T>
-              </label>
+            <Field
+              className="flex-1"
+              description={<T>One or two letters or numbers.</T>}
+              label={<T>Letters</T>}
+            >
               <Input
-                id="project-monogram"
                 value={letters}
                 onChange={(event) => setLetters(event.currentTarget.value)}
-                aria-describedby="project-monogram-hint"
                 aria-invalid={!validMonogram}
                 autoComplete="off"
               />
-              <p id="project-monogram-hint" className="text-xs text-muted-foreground">
-                <T>One or two letters or numbers.</T>
-              </p>
-            </div>
+            </Field>
           </div>
         ) : (
           <>

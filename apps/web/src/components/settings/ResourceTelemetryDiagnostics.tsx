@@ -51,6 +51,7 @@ import { readEnvironmentScope, useEnvironmentScope } from "../../state/session";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { useRelativeTimeState } from "../../hooks/useRelativeTimeState";
 import { Button } from "../ui/button";
+import { Dot } from "../ui/dot";
 import { ScrollArea } from "../ui/scroll-area";
 import { Toggle, ToggleGroup } from "../ui/toggle-group";
 import { toastManager } from "../ui/toast";
@@ -180,14 +181,17 @@ function SourceStatusBadge({
         tone === "danger" && "border-destructive/30 bg-destructive/10 text-destructive",
       )}
     >
-      <span
-        className={cn(
-          "size-1.5 rounded-full",
-          tone === "neutral" && "bg-muted-foreground/55",
-          tone === "default" && "bg-success",
-          tone === "warning" && "bg-warning",
-          tone === "danger" && "bg-destructive",
-        )}
+      <Dot
+        size="sm"
+        tone={
+          tone === "default"
+            ? "success"
+            : tone === "warning"
+              ? "warning"
+              : tone === "danger"
+                ? "error"
+                : "neutral"
+        }
       />
       {label} {presentation?.label ?? status}
     </span>

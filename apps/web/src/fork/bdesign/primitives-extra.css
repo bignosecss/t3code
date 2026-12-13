@@ -824,3 +824,73 @@
 [data-slot="menu-trigger"][data-size^="icon"] {
   border-radius: var(--bd-rounded-full);
 }
+
+/* ---------- Avatar / Dot / Field / Chip ---------- */
+
+[data-slot="avatar"] {
+  border-radius: var(--bd-rounded-full);
+  background-color: var(--bd-accent-container);
+  color: var(--bd-accent-container-foreground);
+}
+
+[data-slot="dot"] {
+  border-radius: var(--bd-rounded-full);
+}
+
+[data-slot="dot"][data-tone="neutral"] {
+  background-color: var(--bd-content-tertiary);
+}
+
+[data-slot="dot"][data-tone="accent"] {
+  background-color: var(--bd-accent-base);
+}
+
+[data-slot="dot"][data-tone="success"] {
+  background-color: var(--bd-success-base);
+}
+
+[data-slot="dot"][data-tone="warning"] {
+  background-color: var(--bd-warning-base);
+}
+
+[data-slot="dot"][data-tone="info"] {
+  background-color: var(--bd-info-base);
+}
+
+[data-slot="dot"][data-tone="error"] {
+  background-color: var(--bd-error-base);
+}
+
+[data-slot="field-label"] {
+  color: var(--bd-content-primary);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+}
+
+[data-slot="field-description"] {
+  color: var(--bd-content-secondary);
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+[data-slot="field-error"] {
+  color: var(--bd-error-base);
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+/* Inline reference chips stay text-only by design; a selectable chip is a pill. */
+[data-slot="context-chip"],
+[data-context-chip] {
+  border-radius: var(--bd-rounded-full);
+}
+
+[data-slot="context-chip"][data-selected="true"],
+[data-context-chip][data-selected="true"] {
+  min-height: 1.75rem;
+  padding-inline: 0.75rem;
+  border: 1px solid var(--bd-accent-base);
+  background-color: var(--bd-accent-container);
+  color: var(--bd-accent-container-foreground);
+}

@@ -30,6 +30,7 @@ import { useOpenLink } from "~/browser/useOpenLink";
 import { cn } from "~/lib/utils";
 import { textDirection } from "~/textDirection";
 
+import { Avatar } from "../ui/avatar";
 import { Badge } from "../ui/badge";
 import { InlineButton } from "../ui/button";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -482,25 +483,22 @@ export function PullRequestActorAvatar({
   const login = actor?.login ?? "ghost";
   const avatarUrl = actor?.avatarUrl ?? null;
   const [failedAvatarUrl, setFailedAvatarUrl] = useState<string | null>(null);
-  return avatarUrl === null || failedAvatarUrl === avatarUrl ? (
+  return (
     <span
-      aria-hidden
       className={cn(
-        "flex size-4 shrink-0 items-center justify-center rounded-full bg-muted text-3xs font-medium text-muted-foreground",
+        "inline-flex size-4 shrink-0 items-center justify-center overflow-hidden rounded-full",
         className,
       )}
     >
-      {[...login][0]?.toUpperCase()}
+      <Avatar
+        aria-hidden
+        alt={login}
+        fallback={[...login][0]?.toUpperCase() ?? "?"}
+        onImageError={avatarUrl === null ? undefined : () => setFailedAvatarUrl(avatarUrl)}
+        size="fill"
+        src={avatarUrl !== null && failedAvatarUrl !== avatarUrl ? avatarUrl : undefined}
+      />
     </span>
-  ) : (
-    <img
-      aria-hidden
-      alt=""
-      src={avatarUrl}
-      loading="lazy"
-      className={cn("size-4 shrink-0 rounded-full bg-muted object-cover", className)}
-      onError={() => setFailedAvatarUrl(avatarUrl)}
-    />
   );
 }
 

@@ -25,6 +25,7 @@ import {
   useEnvironmentStageLabel,
 } from "../SidebarStageBackdrop";
 import { Badge } from "../ui/badge";
+import { Dot } from "../ui/dot";
 import { Button } from "../ui/button";
 import {
   SidebarFooter,
@@ -290,10 +291,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
               <>
                 <SettingsIcon />
                 {hasMcpFailures ? (
-                  <span
-                    aria-hidden
-                    className="absolute right-1 top-1 size-2 rounded-full bg-warning ring-2 ring-sidebar"
-                  />
+                  <Dot className="absolute right-1 top-1" size="md" tone="warning" />
                 ) : null}
               </>
             }
