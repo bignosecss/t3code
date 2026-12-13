@@ -473,6 +473,58 @@ describe("bdesign component primitives", () => {
     );
   });
 
+  it("keeps the new primitives on host theme tokens outside bdesign", async () => {
+    applyThemePalette("t3-chat");
+    try {
+      await using screen = await render(
+        <div>
+          <Avatar alt="Ada Lovelace" fallback="Ada" />
+          <Field description="Help" error="Bad" label="Name">
+            <Input />
+          </Field>
+          <ContextChip>Toast</ContextChip>
+          <span data-probe="muted" style={{ backgroundColor: "var(--muted)" }} />
+          <span data-probe="muted-foreground" style={{ color: "var(--muted-foreground)" }} />
+          <span data-probe="destructive" style={{ color: "var(--destructive)" }} />
+        </div>,
+      );
+
+      const avatar = screen.container.querySelector<HTMLElement>('[data-slot="avatar"]');
+      const description = screen.container.querySelector<HTMLElement>(
+        '[data-slot="field-description"]',
+      );
+      const error = screen.container.querySelector<HTMLElement>('[data-slot="field-error"]');
+      const chip = screen.container.querySelector<HTMLElement>('[data-slot="context-chip"]');
+      if (!avatar || !description || !error || !chip) throw new Error("Expected the primitives");
+      const probe = (name: string) =>
+        screen.container.querySelector<HTMLElement>(`[data-probe="${name}"]`)!;
+      // Theme colors may serialize as oklch or oklab; compare the resolved pixels.
+      const normalize = (color: string) => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 1;
+        canvas.height = 1;
+        const context = canvas.getContext("2d")!;
+        context.fillStyle = color;
+        context.fillRect(0, 0, 1, 1);
+        const [r, g, b] = context.getImageData(0, 0, 1, 1).data;
+        return `rgb(${r}, ${g}, ${b})`;
+      };
+
+      expect(normalize(getComputedStyle(avatar).backgroundColor)).toBe(
+        normalize(getComputedStyle(probe("muted")).backgroundColor),
+      );
+      expect(normalize(getComputedStyle(description).color)).toBe(
+        normalize(getComputedStyle(probe("muted-foreground")).color),
+      );
+      expect(normalize(getComputedStyle(error).color)).toBe(
+        normalize(getComputedStyle(probe("destructive")).color),
+      );
+      expect(getComputedStyle(chip).borderRadius).toBe("4px");
+    } finally {
+      applyThemePalette("light");
+    }
+  });
+
   it("lifts the active tab onto the default surface", async () => {
     using _theme = applyBdesignTheme();
     await using screen = await render(

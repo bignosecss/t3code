@@ -5,8 +5,10 @@ import { cn } from "~/lib/utils";
 
 // bdesign names sm/md/lg; `compact` is the documented dense-list adaptation
 // (20px) used where host rows were 16px.
+// Host base look stays theme-native; the bdesign skin repaints the accent container.
+// `--avatar-bg`/`--avatar-fg` let a host identity keep its own hue under official themes.
 const avatarVariants = cva(
-  "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent font-sans font-medium text-accent-foreground",
+  "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--avatar-bg,var(--muted))] font-sans font-medium text-[var(--avatar-fg,var(--muted-foreground))]",
   {
     defaultVariants: { size: "md" },
     variants: {

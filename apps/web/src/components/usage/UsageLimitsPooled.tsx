@@ -20,6 +20,7 @@ import { AlertTriangleIcon, ExternalLinkIcon, InfoIcon, TicketIcon } from "lucid
 import {
   createContext,
   Fragment,
+  type CSSProperties,
   type ReactNode,
   type RefObject,
   use,
@@ -55,13 +56,28 @@ function accountInitials(email: string): string {
   return `${local[0] ?? ""}${domain[0] ?? ""}`.toUpperCase() || "?";
 }
 
+function accountHue(email: string): number {
+  let hash = 0;
+  for (let index = 0; index < email.length; index += 1) {
+    hash = (hash * 31 + email.charCodeAt(index)) | 0;
+  }
+  return Math.abs(hash) % 360;
+}
+
 function AccountChip({ email }: { readonly email: string }) {
+  const hue = accountHue(email);
   const gt = useGT();
   return (
     <Avatar
       alt={gt`Account ${{ initials: accountInitials(email) }}`}
       fallback={accountInitials(email)}
       size="compact"
+      style={
+        {
+          "--avatar-bg": `oklch(0.85 0.08 ${hue})`,
+          "--avatar-fg": `oklch(0.35 0.1 ${hue})`,
+        } as CSSProperties
+      }
     />
   );
 }

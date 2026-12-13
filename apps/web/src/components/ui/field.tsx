@@ -30,7 +30,11 @@ function FieldLabel({
   ...props
 }: ComponentProps<"label"> & { required?: boolean }) {
   return (
-    <label className={cn("text-sm font-medium", className)} data-slot="field-label" {...props}>
+    <label
+      className={cn("text-sm font-medium text-foreground", className)}
+      data-slot="field-label"
+      {...props}
+    >
       {children}
       {required ? (
         <span aria-hidden className="text-destructive">
@@ -43,11 +47,24 @@ function FieldLabel({
 }
 
 function FieldDescription({ className, ...props }: ComponentProps<"p">) {
-  return <p className={cn("text-xs", className)} data-slot="field-description" {...props} />;
+  return (
+    <p
+      className={cn("text-xs text-muted-foreground", className)}
+      data-slot="field-description"
+      {...props}
+    />
+  );
 }
 
 function FieldError({ className, ...props }: ComponentProps<"p">) {
-  return <p className={cn("text-xs", className)} data-slot="field-error" role="alert" {...props} />;
+  return (
+    <p
+      className={cn("text-xs text-destructive", className)}
+      data-slot="field-error"
+      role="alert"
+      {...props}
+    />
+  );
 }
 
 /** Wires one label, description, and error message to a single form control. */
