@@ -170,6 +170,7 @@ function StopGenerationButton({
             insidePendingAction ? "size-8 sm:size-7" : "size-8 sm:h-8 sm:w-8",
           )}
           onPointerDown={preserveComposerFocusOnPointerDown ? preventPointerFocus : undefined}
+          data-semantic-tone="destructive"
           disabled={!canOperateThread || isStopDisabled}
           onClick={() => {
             if (!canOperateThread || isStopDisabled) return;

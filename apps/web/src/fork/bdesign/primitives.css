@@ -376,7 +376,7 @@
 
 [data-slot="input"]::placeholder,
 [data-slot="textarea"]::placeholder {
-  color: var(--bd-content-tertiary);
+  color: var(--bd-content-secondary);
 }
 
 [data-slot="textarea"] {
@@ -603,10 +603,15 @@
 [data-slot="autocomplete-item"][data-highlighted],
 [data-slot="command-item"][data-selected] {
   background-color: var(--bd-surface-muted);
+  color: var(--bd-content-primary);
 }
 
 [data-slot="select-item"][data-selected] {
   color: var(--bd-accent-text);
+}
+
+[data-slot="select-item"][data-highlighted][data-selected] {
+  color: var(--bd-content-primary);
 }
 
 [data-slot="select-group-label"],
@@ -657,19 +662,19 @@
   border: 0;
   border-radius: var(--bd-rounded-full);
   padding-inline: 0.5rem;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
   line-height: 1rem;
 }
 
 [data-slot="badge"][data-variant="default"] {
-  background-color: var(--bd-accent-base);
-  color: var(--bd-accent-foreground);
+  background-color: var(--bd-surface-muted);
+  color: var(--bd-content-secondary);
 }
 
 [data-slot="badge"][data-variant="secondary"] {
-  background-color: var(--bd-accent-muted-container);
-  color: var(--bd-accent-muted-container-foreground);
+  background-color: var(--bd-accent-container);
+  color: var(--bd-accent-container-foreground);
 }
 
 [data-slot="badge"][data-variant="destructive"],
@@ -697,6 +702,22 @@
   border: 1px solid var(--bd-border-default);
   background-color: transparent;
   color: var(--bd-content-primary);
+}
+
+/* Ink on a semantic fill is bdesign's on-base role, never white. */
+[data-semantic-tone="destructive"] {
+  background-color: var(--bd-error-base);
+  color: var(--bd-error-foreground);
+}
+
+[data-semantic-tone="success"] {
+  background-color: var(--bd-success-base);
+  color: var(--bd-success-foreground);
+}
+
+[data-semantic-tone="info"] {
+  background-color: var(--bd-info-base);
+  color: var(--bd-info-foreground);
 }
 
 [data-slot="alert"] {

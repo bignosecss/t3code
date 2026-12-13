@@ -3,6 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { userEvent } from "vite-plus/test/browser";
 
 import "~/index.css";
+import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "~/components/ui/input-group";
@@ -277,5 +278,50 @@ describe("bdesign focus", () => {
     expect(getComputedStyle(trigger).borderRadius).toBe("9999px");
     expect(getComputedStyle(trigger).borderTopWidth).toBe("0px");
     expect(getComputedStyle(trigger).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+  });
+
+  it("maps placeholders and badges to bdesign colour roles", async () => {
+    using _theme = applyBdesignTheme();
+    await using screen = await render(
+      <div>
+        <span data-probe="secondary" style={{ color: "var(--bd-content-secondary)" }} />
+        <span data-probe="tertiary" style={{ color: "var(--bd-content-tertiary)" }} />
+        <div data-probe="muted" style={{ backgroundColor: "var(--bd-surface-muted)" }} />
+        <div data-probe="accent" style={{ backgroundColor: "var(--bd-accent-container)" }} />
+        <Input aria-label="Name" placeholder="Name" />
+        <Badge>Default</Badge>
+        <Badge variant="secondary">Accent</Badge>
+        <Badge size="sm">Small</Badge>
+      </div>,
+    );
+
+    const probe = (name: string) =>
+      screen.container.querySelector<HTMLElement>(`[data-probe="${name}"]`)!;
+    const badge = (selector: string) =>
+      screen.container.querySelector<HTMLElement>(`[data-slot="badge"]${selector}`)!;
+
+    const input = screen.container.querySelector<HTMLInputElement>('[data-slot="input"]');
+    if (!input) throw new Error("Expected the input to render");
+
+    const secondary = getComputedStyle(probe("secondary")).color;
+    const tertiary = getComputedStyle(probe("tertiary")).color;
+    expect(tertiary).not.toBe(secondary);
+    expect(getComputedStyle(input, "::placeholder").color).toBe(secondary);
+
+    const defaultBadge = badge('[data-variant="default"]');
+    expect(getComputedStyle(defaultBadge).backgroundColor).toBe(
+      getComputedStyle(probe("muted")).backgroundColor,
+    );
+    expect(getComputedStyle(defaultBadge).height).toBe("20px");
+    expect(getComputedStyle(defaultBadge).fontSize).toBe("12px");
+
+    const secondaryBadge = badge('[data-variant="secondary"]');
+    expect(getComputedStyle(secondaryBadge).backgroundColor).toBe(
+      getComputedStyle(probe("accent")).backgroundColor,
+    );
+
+    const smallBadge = badge('[data-size="sm"]');
+    expect(getComputedStyle(smallBadge).height).toBe("20px");
+    expect(getComputedStyle(smallBadge).fontSize).toBe("12px");
   });
 });

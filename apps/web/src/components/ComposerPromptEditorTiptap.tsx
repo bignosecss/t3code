@@ -2523,6 +2523,7 @@ function ComposerPromptEditorTiptapInner(
                   "pointer-events-none relative col-start-1 row-start-1 text-start leading-relaxed wrap-break-word text-placeholder",
                   placeholderClassName,
                 )}
+                data-slot="composer-placeholder"
               >
                 {placeholder}
                 {placeholderSuffix}

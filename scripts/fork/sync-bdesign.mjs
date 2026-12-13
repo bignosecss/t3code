@@ -104,7 +104,7 @@ function themeColors(appearance) {
     secondaryForeground: color("accent.muted-container-foreground"),
     muted: color("surface.muted"),
     mutedForeground: color("content.secondary"),
-    placeholder: color("content.tertiary"),
+    placeholder: color("content.secondary"),
     secondaryLabel: color("content.secondary"),
     iconMuted: color("content.tertiary"),
     error: color("error.base"),

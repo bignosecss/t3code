@@ -41,7 +41,7 @@
 }
 
 [data-slot="number-field-input"]::placeholder {
-  color: var(--bd-content-tertiary);
+  color: var(--bd-content-secondary);
 }
 
 [data-slot="number-field-decrement"],
@@ -105,7 +105,7 @@
 
 [data-slot="combobox-input"]::placeholder,
 [data-slot="autocomplete-input"]::placeholder {
-  color: var(--bd-content-tertiary);
+  color: var(--bd-content-secondary);
 }
 
 [data-slot="combobox-start-addon"],
@@ -185,8 +185,8 @@
 }
 
 [data-slot="command-item"][data-active] {
-  background-color: var(--bd-accent-muted-container);
-  color: var(--bd-accent-muted-container-foreground);
+  background-color: var(--bd-surface-muted);
+  color: var(--bd-content-primary);
 }
 
 [data-slot="command-list"] {
@@ -196,12 +196,12 @@
 [data-slot="command-footer"] {
   border-top-color: var(--bd-border-default);
   background-color: var(--bd-surface-raised);
-  color: var(--bd-content-tertiary);
+  color: var(--bd-content-secondary);
   font-size: 0.75rem;
 }
 
 [data-slot="command-shortcut"] {
-  color: var(--bd-content-tertiary);
+  color: var(--bd-content-secondary);
 }
 
 /* ---------- Menu long tail ---------- */
@@ -284,7 +284,7 @@
 }
 
 [data-slot="select-value"][data-placeholder] {
-  color: var(--bd-content-tertiary);
+  color: var(--bd-content-secondary);
 }
 
 [data-slot="select-icon"] {
@@ -315,10 +315,10 @@
 /* ---------- Badge sizes and variants ---------- */
 
 [data-slot="badge"][data-size="sm"] {
-  height: 1rem;
-  min-width: 1rem;
-  padding-inline: 0.25rem;
-  font-size: 0.625rem;
+  height: 1.25rem;
+  min-width: 1.25rem;
+  padding-inline: 0.3125rem;
+  font-size: 0.75rem;
   line-height: 1;
 }
 
@@ -326,19 +326,19 @@
   height: 1.25rem;
   min-width: 1.25rem;
   padding-inline: 0.3125rem;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
 }
 
 [data-slot="badge"][data-size="lg"] {
-  height: 1.375rem;
-  min-width: 1.375rem;
+  height: 1.5rem;
+  min-width: 1.5rem;
   padding-inline: 0.4375rem;
   font-size: 0.75rem;
 }
 
 [data-slot="badge"][data-size="control"] {
-  height: var(--bd-control-height-sm);
-  min-width: var(--bd-control-height-sm);
+  height: 1.5rem;
+  min-width: 1.5rem;
   padding-inline: 0.5rem;
   font-size: 0.75rem;
 }
@@ -750,7 +750,7 @@
 [data-slot="toast-close"] {
   border-color: var(--bd-border-default);
   background-color: var(--bd-surface-raised);
-  color: var(--bd-content-tertiary);
+  color: var(--bd-content-secondary);
 }
 
 [data-slot="toast-close"]:hover {

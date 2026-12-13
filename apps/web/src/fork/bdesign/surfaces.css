@@ -12,6 +12,12 @@
   color: var(--bd-content-primary);
 }
 
+/* Mirror upstream's theme-id selector (and its dark variant) so the themed divider cannot win. */
+html[data-theme-id] [data-app-sidebar],
+html[data-theme-id] [data-app-sidebar]:is(.dark, .dark *) {
+  border-inline-end-color: var(--bd-border-default);
+}
+
 [data-slot="sidebar-wrapper"] {
   background-color: var(--bd-surface-page);
 }
@@ -206,12 +212,12 @@
 }
 
 [data-user-message-footer] {
-  color: var(--bd-content-tertiary);
+  color: var(--bd-content-secondary);
   font-size: 0.75rem;
 }
 
 [data-user-message-attribution] {
-  color: var(--bd-content-tertiary);
+  color: var(--bd-content-secondary);
 }
 
 [data-v2-item-type] {
@@ -231,7 +237,7 @@
 [data-chat-markdown] {
   color: var(--bd-content-primary);
   font-size: 0.875rem;
-  line-height: 1.5;
+  line-height: 1.25rem;
 }
 
 [data-chat-markdown] :is(h1, h2, h3, h4, h5, h6) {
@@ -247,16 +253,17 @@
 }
 
 [data-chat-markdown] h2 {
-  font-size: 1.25rem;
-  line-height: 1.75rem;
-}
-
-[data-chat-markdown] h3 {
   font-size: 1.125rem;
   line-height: 1.75rem;
 }
 
-[data-chat-markdown] a {
+[data-chat-markdown] h3 {
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+[data-chat-markdown] a,
+.chat-markdown.user-message-markdown a {
   color: var(--bd-accent-text);
   text-decoration: underline;
   text-underline-offset: 2px;
@@ -401,7 +408,11 @@
 
 [data-chat-composer-form="true"] [contenteditable="true"]:empty::before,
 [data-chat-composer-form="true"] [contenteditable="true"][data-placeholder]::before {
-  color: var(--bd-content-tertiary);
+  color: var(--bd-content-secondary);
+}
+
+[data-slot="composer-placeholder"] {
+  color: var(--bd-content-secondary);
 }
 
 [data-slot="composer-context-strip"] {
@@ -561,8 +572,8 @@
 }
 
 [data-command-palette] [data-slot="command-item"][data-active] {
-  background-color: var(--bd-accent-muted-container);
-  color: var(--bd-accent-muted-container-foreground);
+  background-color: var(--bd-surface-muted);
+  color: var(--bd-content-primary);
 }
 
 [data-command-palette] [data-slot="command-footer"] {
@@ -714,11 +725,12 @@
   color: var(--bd-content-primary);
 }
 
+/* An in-page card: the page owns the surface, the card carries no shadow. */
 [data-slot="standalone-page"] > section {
   border-color: var(--bd-border-default);
   border-radius: var(--bd-rounded-2xl);
   background-color: var(--bd-surface-default);
-  box-shadow: var(--bd-overlay-shadow);
+  box-shadow: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }

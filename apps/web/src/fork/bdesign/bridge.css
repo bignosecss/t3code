@@ -19,8 +19,6 @@
   --workspace-topbar-height: 3rem;
 
   --app-scrollbar-width: 8px;
-  --app-scrollbar-thumb: color-mix(in srgb, var(--bd-content-tertiary) 55%, transparent);
-  --app-scrollbar-thumb-hover: color-mix(in srgb, var(--bd-content-secondary) 70%, transparent);
   --shadow-composer: var(--bd-elevation-sm-shadow);
   --shadow-composer-dark: var(--bd-elevation-overlay-shadow);
   --glass-opacity: 100%;
@@ -29,7 +27,7 @@
   /* Keep the appearance-contrast setting effective inside the skin. */
   --bd-content-primary: var(--contrast-foreground);
   --bd-content-secondary: var(--contrast-muted-foreground);
-  --bd-content-tertiary: var(--contrast-secondary-label);
+  --bd-content-tertiary: var(--contrast-icon-muted);
   --bd-border-default: var(--contrast-border);
   --bd-border-control: var(--contrast-input);
   --bd-focus-ring: var(--contrast-ring);
@@ -51,6 +49,22 @@
   --bd-input-height-sm: 2rem;
   --bd-input-height-md: 2.25rem;
   --bd-input-height-lg: 2.5rem;
+}
+
+/* T3 redefines these under `:root:is(.dark, .dark *)`, so match that specificity.
+   Its `*-foreground` roles are text on page surfaces; the base role is that text
+   color. Ink on a solid fill uses the *.foreground role through dedicated hooks. */
+:root:root {
+  --success: var(--bd-success-base);
+  --success-foreground: var(--bd-success-base);
+  --info: var(--bd-info-base);
+  --info-foreground: var(--bd-info-base);
+  --app-scrollbar-thumb: var(--bd-border-strong);
+  --app-scrollbar-thumb-hover: color-mix(in srgb, var(--bd-content-secondary) 70%, transparent);
+
+  /* Command palette active row: a neutral step instead of accent ink. */
+  --command-active-bg: var(--bd-surface-muted);
+  --command-active-fg: var(--bd-content-primary);
 }
 
 @media (prefers-reduced-motion: reduce) {
