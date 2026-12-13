@@ -49,6 +49,32 @@
   padding-inline: 0.25rem;
 }
 
+/* The whole search pill is the control: one ring around the magnifier, field, and actions. */
+[data-slot="sidebar-search"] {
+  box-shadow: none;
+}
+
+[data-slot="sidebar-search"]:has(:focus-visible) {
+  outline: var(--bd-focus-outline);
+  outline-offset: var(--bd-focus-offset);
+  box-shadow: none;
+}
+
+[data-slot="sidebar-search"] [data-slot="input-control"] {
+  height: auto;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  outline: none;
+  box-shadow: none;
+}
+
+[data-slot="sidebar-search"] :where(input, textarea, button, a[href], [tabindex]):focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
 [data-slot="sidebar-menu-item"],
 [data-slot="sidebar-menu-sub-item"],
 [data-sidebar-row] {
@@ -363,6 +389,16 @@
   font-family: var(--font-sans);
 }
 
+/* The editor is not a box in a box: the composer surface takes the keyboard ring. */
+[data-slot="composer-shell"]:has([contenteditable]:focus-visible) {
+  outline: var(--bd-focus-outline);
+  outline-offset: var(--bd-focus-offset);
+}
+
+[data-slot="composer-shell"] [contenteditable]:focus-visible {
+  outline: none;
+}
+
 [data-chat-composer-form="true"] [contenteditable="true"]:empty::before,
 [data-chat-composer-form="true"] [contenteditable="true"][data-placeholder]::before {
   color: var(--bd-content-tertiary);
@@ -615,9 +651,16 @@
   color: inherit;
 }
 
-[data-provider-update-main]:focus-visible {
+/* The pill clips its children, so the ring is drawn on the pill rather than the button. */
+[data-slot="provider-update-pill"]:has(:focus-visible) {
   outline: var(--bd-focus-outline);
-  outline-offset: -2px;
+  outline-offset: var(--bd-focus-offset);
+  box-shadow: none;
+}
+
+[data-slot="provider-update-pill"] :where(button, a[href], [tabindex]):focus-visible {
+  outline: none;
+  box-shadow: none;
 }
 
 [data-slot="sidebar-footer"] [data-slot="alert"] {

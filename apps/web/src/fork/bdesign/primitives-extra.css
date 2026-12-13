@@ -22,13 +22,6 @@
   display: none;
 }
 
-[data-slot="number-field-group"]:focus-within {
-  border-color: var(--bd-focus-ring);
-  outline: var(--bd-focus-outline);
-  outline-offset: var(--bd-focus-offset);
-  box-shadow: none;
-}
-
 :root.dark [data-slot="number-field-group"] {
   background-color: var(--bd-input-bg);
 }
@@ -512,12 +505,6 @@
   background-color: var(--bd-surface-muted);
 }
 
-[data-slot="calendar"] button:focus-visible {
-  outline: var(--bd-focus-outline);
-  outline-offset: -2px;
-  box-shadow: none;
-}
-
 [data-slot="calendar"] [data-day] {
   border-radius: var(--bd-rounded-sm);
 }
@@ -568,9 +555,15 @@
 
 /* ---------- Scroll area ---------- */
 
-[data-slot="scroll-area-viewport"]:focus-visible {
+/* The viewport's own outline would be clipped by the root's overflow, so the root rings. */
+[data-slot="scroll-area"]:has(> [data-slot="scroll-area-viewport"]:focus-visible) {
   outline: var(--bd-focus-outline);
-  outline-offset: -2px;
+  outline-offset: var(--bd-focus-offset);
+  box-shadow: none;
+}
+
+[data-slot="scroll-area"] > [data-slot="scroll-area-viewport"]:focus-visible {
+  outline: none;
   box-shadow: none;
 }
 
@@ -664,12 +657,6 @@
     background-color var(--bd-state-duration) var(--bd-state-easing),
     border-color var(--bd-state-duration) var(--bd-state-easing),
     color var(--bd-state-duration) var(--bd-state-easing);
-}
-
-[data-slot="dialog-action"]:focus-visible {
-  outline: var(--bd-focus-outline);
-  outline-offset: var(--bd-focus-offset);
-  box-shadow: none;
 }
 
 [data-slot="dialog-action"]:disabled,
@@ -771,12 +758,6 @@
   color: var(--bd-content-primary);
 }
 
-[data-slot="toast-close"]:focus-visible {
-  outline: var(--bd-focus-outline);
-  outline-offset: var(--bd-focus-offset);
-  box-shadow: none;
-}
-
 [data-type="error"] [data-slot="toast-icon"] {
   color: var(--bd-error-base);
 }
@@ -813,12 +794,6 @@
   color: var(--bd-content-primary);
 }
 
-[data-slot="sidebar-trigger"]:focus-visible {
-  outline: var(--bd-focus-outline);
-  outline-offset: var(--bd-focus-offset);
-  box-shadow: none;
-}
-
 [data-slot="sidebar-rail"]::after {
   background-color: transparent;
 }
@@ -841,11 +816,4 @@
 [data-slot="sidebar-menu-button"][data-active="true"],
 [data-slot="sidebar-menu-sub-button"][data-active="true"] {
   color: var(--bd-content-primary);
-}
-
-[data-slot="sidebar-menu-button"]:focus-visible,
-[data-slot="sidebar-menu-sub-button"]:focus-visible {
-  outline: var(--bd-focus-outline);
-  outline-offset: -2px;
-  box-shadow: none;
 }

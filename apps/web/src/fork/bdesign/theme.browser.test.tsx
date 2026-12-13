@@ -1,9 +1,11 @@
 import { BDESIGN_THEME_ID } from "@t3tools/shared/themePalettes";
 import { describe, expect, it } from "vite-plus/test";
+import { userEvent } from "vite-plus/test/browser";
 
 import "~/index.css";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "~/components/ui/input-group";
 
 import { render } from "../../../test/render";
 import { applyThemeCss, readAppliedThemeCss } from "../../themeCss";
@@ -20,6 +22,13 @@ function applyBdesignTheme(): Disposable {
       delete document.documentElement.dataset.themeId;
     },
   };
+}
+
+/** Let the skin's state transitions finish so computed values are the settled ones. */
+async function settleTransitions(element: Element): Promise<void> {
+  await Promise.all(
+    element.getAnimations().map((animation) => animation.finished.catch(() => undefined)),
+  );
 }
 
 describe("designKitForTheme", () => {
@@ -104,5 +113,134 @@ describe("bdesign skin", () => {
     expect(document.documentElement.style.getPropertyValue("--app-theme-canvas")).toBe("");
     expect(getComputedStyle(button).borderRadius).not.toBe("9999px");
     expect(readAppliedThemeCss()).not.toContain('[data-slot="button"]');
+  });
+});
+
+describe("bdesign focus", () => {
+  it("gives a button one keyboard outline at offset 2px", async () => {
+    using _theme = applyBdesignTheme();
+    await using screen = await render(
+      <div>
+        <Button>Save</Button>
+      </div>,
+    );
+
+    const button = screen.container.querySelector<HTMLElement>('[data-slot="button"]');
+    if (!button) throw new Error("Expected the button to render");
+
+    await userEvent.tab();
+    await settleTransitions(button);
+
+    expect(document.activeElement).toBe(button);
+    expect(button.matches(":focus-visible")).toBe(true);
+    const style = getComputedStyle(button);
+    expect(style.outlineStyle).toBe("solid");
+    expect(style.outlineWidth).toBe("2px");
+    expect(style.outlineOffset).toBe("2px");
+    expect(style.boxShadow).toBe("none");
+  });
+
+  it("rings the input control once and keeps its control border", async () => {
+    using _theme = applyBdesignTheme();
+    await using screen = await render(
+      <div>
+        <Input aria-label="Name" />
+      </div>,
+    );
+
+    const control = screen.container.querySelector<HTMLElement>('[data-slot="input-control"]');
+    const input = screen.container.querySelector<HTMLInputElement>('[data-slot="input"]');
+    if (!control || !input) throw new Error("Expected the input to render");
+    const borderBefore = getComputedStyle(control).borderColor;
+
+    await userEvent.tab();
+
+    expect(document.activeElement).toBe(input);
+    expect(input.matches(":focus-visible")).toBe(true);
+    const style = getComputedStyle(control);
+    expect(style.outlineStyle).toBe("solid");
+    expect(style.outlineWidth).toBe("2px");
+    expect(style.outlineOffset).toBe("2px");
+    expect(style.boxShadow).toBe("none");
+    expect(style.borderColor).toBe(borderBefore);
+    expect(getComputedStyle(input).outlineStyle).toBe("none");
+  });
+
+  it("rings an input group for keyboard focus but not for an addon click", async () => {
+    using _theme = applyBdesignTheme();
+    await using screen = await render(
+      <InputGroup>
+        <InputGroupInput aria-label="Find" />
+        <InputGroupAddon align="inline-end">
+          <Button type="button">Next</Button>
+        </InputGroupAddon>
+      </InputGroup>,
+    );
+
+    const group = screen.container.querySelector<HTMLElement>('[data-slot="input-group"]');
+    const input = screen.container.querySelector<HTMLInputElement>("input");
+    const addon = screen.container.querySelector<HTMLButtonElement>("button");
+    if (!group || !input || !addon) throw new Error("Expected the input group to render");
+
+    await userEvent.tab();
+
+    expect(document.activeElement).toBe(input);
+    expect(getComputedStyle(group).outlineStyle).toBe("solid");
+    expect(getComputedStyle(group).outlineWidth).toBe("2px");
+    expect(getComputedStyle(group).outlineOffset).toBe("2px");
+    expect(getComputedStyle(group).boxShadow).toBe("none");
+    expect(getComputedStyle(input).outlineStyle).toBe("none");
+
+    await userEvent.click(addon);
+
+    expect(document.activeElement).toBe(addon);
+    expect(addon.matches(":focus-visible")).toBe(false);
+    expect(getComputedStyle(group).outlineStyle).toBe("none");
+  });
+
+  it("leaves an unstyled input without skin chrome", async () => {
+    using _theme = applyBdesignTheme();
+    await using screen = await render(
+      <div>
+        <Input unstyled aria-label="Search" />
+      </div>,
+    );
+
+    const control = screen.container.querySelector<HTMLElement>('[data-slot="input-control"]');
+    if (!control) throw new Error("Expected the input control to render");
+
+    expect(control.hasAttribute("data-unstyled")).toBe(true);
+    expect(getComputedStyle(control).borderTopWidth).toBe("0px");
+    expect(getComputedStyle(control).height).not.toBe("36px");
+  });
+
+  it("rings a plain control and a trigger slot without a second indicator", async () => {
+    using _theme = applyBdesignTheme();
+    await using screen = await render(
+      <div>
+        <button type="button">Plain</button>
+        <button type="button" data-slot="menu-trigger">
+          Menu
+        </button>
+      </div>,
+    );
+
+    const plain = screen.container.querySelector<HTMLButtonElement>("button:not([data-slot])");
+    const trigger = screen.container.querySelector<HTMLButtonElement>('[data-slot="menu-trigger"]');
+    if (!plain || !trigger) throw new Error("Expected both buttons to render");
+
+    await userEvent.tab();
+    await settleTransitions(plain);
+    expect(document.activeElement).toBe(plain);
+    expect(getComputedStyle(plain).outlineWidth).toBe("2px");
+    expect(getComputedStyle(plain).outlineOffset).toBe("2px");
+    expect(getComputedStyle(plain).boxShadow).toBe("none");
+
+    await userEvent.tab();
+    await settleTransitions(trigger);
+    expect(document.activeElement).toBe(trigger);
+    expect(getComputedStyle(trigger).outlineWidth).toBe("2px");
+    expect(getComputedStyle(trigger).outlineOffset).toBe("2px");
+    expect(getComputedStyle(trigger).boxShadow).toBe("none");
   });
 });

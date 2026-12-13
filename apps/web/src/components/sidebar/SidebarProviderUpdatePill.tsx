@@ -156,6 +156,7 @@ export function SidebarProviderUpdatePill() {
           ? "pointer-events-none translate-y-1.5 opacity-0"
           : "translate-y-0 opacity-100"
       }`}
+      data-slot="provider-update-pill"
     >
       {showDismissProgress ? (
         <div

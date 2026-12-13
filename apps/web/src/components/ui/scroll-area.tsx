@@ -55,6 +55,7 @@ function ScrollArea({
         radius === "none" ? "rounded-none" : "rounded-[inherit]",
         className,
       )}
+      data-slot="scroll-area"
       {...props}
     >
       <ScrollAreaPrimitive.Viewport

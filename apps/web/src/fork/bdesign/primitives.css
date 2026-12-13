@@ -18,18 +18,85 @@
   font-family: var(--font-sans);
 }
 
+/* ---------- Focus ----------
+   One keyboard-only indicator: a 2px outline at offset 2px, never a second ring. */
+
 :where(
   [data-slot="button"],
+  [data-slot="inline-button"],
   [data-slot="toggle"],
-  [data-slot="input-control"],
+  [data-slot="menu-trigger"],
+  [data-slot="popover-trigger"],
+  [data-slot="tooltip-trigger"],
+  [data-slot="dialog-close"],
+  [data-slot="alert-dialog-close"],
+  [data-slot="dialog-action"],
+  [data-slot="collapsible-trigger"],
   [data-slot="select-trigger"],
+  [data-slot="combobox-trigger"],
+  [data-slot="autocomplete-trigger"],
   [data-slot="checkbox"],
   [data-slot="radio"],
-  [data-slot="switch"]
+  [data-slot="switch"],
+  [data-slot="toast-close"],
+  [data-slot="sidebar-trigger"],
+  [data-slot="sidebar-menu-button"],
+  [data-slot="sidebar-menu-sub-button"],
+  [data-slot="calendar"] button
 ):focus-visible {
   outline: var(--bd-focus-outline);
   outline-offset: var(--bd-focus-offset);
   box-shadow: none;
+}
+
+/* Plain controls with no slot of their own get the same single indicator. */
+:where(button, a[href], input, textarea, select, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: var(--bd-focus-outline);
+  outline-offset: var(--bd-focus-offset);
+  box-shadow: none;
+}
+
+/* Composite text fields ring the whole control; the inner field adds no ring of its own. */
+[data-slot="input-control"]:not([data-unstyled]):has(:focus-visible),
+[data-slot="textarea-control"]:not([data-unstyled]):has(:focus-visible) {
+  outline: var(--bd-focus-outline);
+  outline-offset: var(--bd-focus-offset);
+  box-shadow: none;
+}
+
+[data-slot="input-control"]:not([data-unstyled]) :is(input, textarea):focus-visible,
+[data-slot="textarea-control"]:not([data-unstyled]) :is(input, textarea):focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+[data-slot="input-group"]:has(:focus-visible),
+[data-slot="number-field-group"]:has(:focus-visible) {
+  outline: var(--bd-focus-outline);
+  outline-offset: var(--bd-focus-offset);
+  box-shadow: none;
+}
+
+:is([data-slot="input-group"], [data-slot="number-field-group"])
+  :where(input, textarea, select, button, a[href], [tabindex]):focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+/* Menu, select, and command items read focus as a highlighted row, never an outline. */
+:where(
+  [data-slot="menu-item"],
+  [data-slot="menu-checkbox-item"],
+  [data-slot="menu-radio-item"],
+  [data-slot="menu-sub-trigger"],
+  [data-slot="select-item"],
+  [data-slot="combobox-item"],
+  [data-slot="autocomplete-item"],
+  [data-slot="command-item"],
+  [role="menuitem"],
+  [role="option"]
+):focus-visible {
+  outline: none;
 }
 
 /* ---------- Buttons ---------- */
@@ -226,6 +293,11 @@
   border-radius: inherit;
 }
 
+/* The outline is the only focus indicator, including on variants with a resting shadow. */
+[data-slot="button"]:focus-visible {
+  box-shadow: none;
+}
+
 [data-slot="inline-button"] {
   color: var(--bd-accent-text);
   font-weight: 500;
@@ -246,8 +318,8 @@
 
 /* ---------- Text inputs ---------- */
 
-[data-slot="input-control"],
-[data-slot="textarea-control"] {
+[data-slot="input-control"]:not([data-unstyled]),
+[data-slot="textarea-control"]:not([data-unstyled]) {
   border: 1px solid var(--bd-border-control);
   border-radius: var(--bd-input-radius);
   background-color: var(--bd-input-bg);
@@ -257,42 +329,34 @@
     background-color var(--bd-state-duration) var(--bd-state-easing);
 }
 
-[data-slot="input-control"]::before,
-[data-slot="textarea-control"]::before {
+[data-slot="input-control"]:not([data-unstyled])::before,
+[data-slot="textarea-control"]:not([data-unstyled])::before {
   display: none;
 }
 
-[data-slot="input-control"]:focus-within,
-[data-slot="textarea-control"]:focus-within {
-  border-color: var(--bd-focus-ring);
-  outline: var(--bd-focus-outline);
-  outline-offset: var(--bd-focus-offset);
-  box-shadow: none;
-}
-
-[data-slot="input-control"]:has([aria-invalid="true"]),
-[data-slot="textarea-control"]:has([aria-invalid="true"]) {
+[data-slot="input-control"]:not([data-unstyled]):has([aria-invalid="true"]),
+[data-slot="textarea-control"]:not([data-unstyled]):has([aria-invalid="true"]) {
   border-color: var(--bd-error-base);
 }
 
-[data-slot="input-control"]:has(:disabled),
-[data-slot="textarea-control"]:has(:disabled) {
+[data-slot="input-control"]:not([data-unstyled]):has(:disabled),
+[data-slot="textarea-control"]:not([data-unstyled]):has(:disabled) {
   opacity: 0.5;
 }
 
-[data-slot="input-control"] {
+[data-slot="input-control"]:not([data-unstyled]) {
   height: var(--bd-input-height-md);
 }
 
-[data-slot="input-control"][data-size="sm"] {
+[data-slot="input-control"][data-size="sm"]:not([data-unstyled]) {
   height: var(--bd-input-height-sm);
 }
 
-[data-slot="input-control"][data-size="compact"] {
+[data-slot="input-control"][data-size="compact"]:not([data-unstyled]) {
   height: var(--bd-input-height-xs);
 }
 
-[data-slot="input-control"][data-size="lg"] {
+[data-slot="input-control"][data-size="lg"]:not([data-unstyled]) {
   height: var(--bd-input-height-lg);
 }
 
@@ -329,15 +393,9 @@
   box-shadow: none;
 }
 
-[data-slot="input-group"]:focus-within {
-  border-color: var(--bd-focus-ring);
-  outline: var(--bd-focus-outline);
-  outline-offset: var(--bd-focus-offset);
-}
-
 /* Outrank upstream's dark:bg-input/32 tint, which is more specific than the base rule. */
-:root.dark [data-slot="input-control"],
-:root.dark [data-slot="textarea-control"],
+:root.dark [data-slot="input-control"]:not([data-unstyled]),
+:root.dark [data-slot="textarea-control"]:not([data-unstyled]),
 :root.dark [data-slot="input-group"] {
   background-color: var(--bd-input-bg);
 }
@@ -357,15 +415,6 @@
   transition:
     border-color var(--bd-state-duration) var(--bd-state-easing),
     background-color var(--bd-state-duration) var(--bd-state-easing);
-}
-
-[data-slot="select-trigger"]:focus-visible,
-[data-slot="combobox-trigger"]:focus-visible,
-[data-slot="autocomplete-trigger"]:focus-visible {
-  border-color: var(--bd-focus-ring);
-  outline: var(--bd-focus-outline);
-  outline-offset: var(--bd-focus-offset);
-  box-shadow: none;
 }
 
 /* ---------- Checkbox / radio / switch ---------- */
@@ -393,12 +442,6 @@
   border-color: var(--bd-accent-base);
 }
 
-[data-slot="checkbox"]:focus-visible,
-[data-slot="radio"]:focus-visible {
-  outline: var(--bd-focus-outline);
-  outline-offset: var(--bd-focus-offset);
-}
-
 [data-slot="switch"] {
   background-color: var(--bd-border-default);
   box-shadow: none;
@@ -410,12 +453,6 @@
 
 [data-slot="switch-thumb"] {
   background-color: var(--bd-surface-default);
-}
-
-[data-slot="switch"]:focus-visible {
-  outline: var(--bd-focus-outline);
-  outline-offset: var(--bd-focus-offset);
-  box-shadow: none;
 }
 
 /* ---------- Toggle / toggle group ---------- */
@@ -442,12 +479,6 @@
 [data-slot="toggle"][data-pressed] {
   background-color: var(--bd-accent-muted-container);
   color: var(--bd-accent-muted-container-foreground);
-}
-
-[data-slot="toggle"]:focus-visible {
-  outline: var(--bd-focus-outline);
-  outline-offset: var(--bd-focus-offset);
-  box-shadow: none;
 }
 
 [data-slot="toggle-group"] {
