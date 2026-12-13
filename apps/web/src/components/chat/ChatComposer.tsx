@@ -4745,6 +4745,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                   "relative transition-opacity duration-150",
                   composerSendHeld && "opacity-65",
                 )}
+                data-chat-composer-prompt="true"
               >
                 {previewFile ? (
                   <ComposerFilePreviewDialog

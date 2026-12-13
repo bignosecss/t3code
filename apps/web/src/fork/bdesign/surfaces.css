@@ -404,8 +404,9 @@ html[data-theme-id] [data-app-sidebar]:is(.dark, .dark *) {
   font-family: var(--font-sans);
 }
 
-/* The editor is not a box in a box: the composer surface takes the keyboard ring. */
-[data-slot="composer-shell"]:has([contenteditable]:focus-visible) {
+/* The editor is not a box in a box: the prompt container takes the keyboard ring, so the
+   outline wraps the input area rather than the composer footer and chips. */
+[data-chat-composer-prompt="true"]:has([contenteditable]:focus-visible) {
   outline: var(--bd-focus-outline);
   outline-offset: var(--bd-focus-offset);
 }
