@@ -780,6 +780,13 @@ html[data-theme-id] [data-app-sidebar]:is(.dark, .dark *) {
   transition-timing-function: var(--bd-motion-stream-in-timing-function);
 }
 
+/* Host layout-animation primitives snap under bdesign; their data-slot hooks are the seam. */
+[data-slot="animated-height"],
+[data-slot="animated-width"],
+[data-slot="collapsible-panel"] {
+  transition: none;
+}
+
 /* Only `spin` may loop under bdesign; status words and static fills carry the state. */
 [data-slot="skeleton"],
 [data-status-loop] {
