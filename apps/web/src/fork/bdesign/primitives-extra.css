@@ -505,6 +505,14 @@
   background-color: var(--bd-surface-muted);
 }
 
+/* Dense day grid: a +2px ring would overlap neighbouring cells, so day buttons keep an
+   inset F4 ring (the one documented dense-grid exception). Nav arrows keep the shared +2. */
+[data-slot="calendar"] [data-day] > button:focus-visible {
+  outline: var(--bd-focus-outline);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+
 [data-slot="calendar"] [data-day] {
   border-radius: var(--bd-rounded-sm);
 }

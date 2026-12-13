@@ -10,6 +10,7 @@ import { Dot } from "~/components/ui/dot";
 import { Field } from "~/components/ui/field";
 import { AnimatedWidth } from "~/components/AnimatedWidth";
 import { Badge } from "~/components/ui/badge";
+import { Calendar } from "~/components/ui/calendar";
 import { Button } from "~/components/ui/button";
 import { Checkbox } from "~/components/ui/checkbox";
 import { Collapsible, CollapsiblePanel } from "~/components/ui/collapsible";
@@ -523,6 +524,31 @@ describe("bdesign component primitives", () => {
     } finally {
       applyThemePalette("light");
     }
+  });
+
+  it("keeps calendar day focus inside the dense grid", async () => {
+    using _theme = applyBdesignTheme();
+    await using screen = await render(<Calendar mode="single" />);
+
+    await userEvent.tab();
+    const day = screen.container.querySelector<HTMLButtonElement>(
+      '[data-slot="calendar"] [data-day] > button',
+    );
+    const nav = screen.container.querySelector<HTMLButtonElement>(
+      '[data-slot="calendar"] button[aria-label*="Previous"]',
+    );
+    if (!day || !nav) throw new Error("Expected the calendar buttons to render");
+
+    day.focus();
+    expect(getComputedStyle(day).outlineStyle).toBe("solid");
+    expect(getComputedStyle(day).outlineWidth).toBe("2px");
+    expect(getComputedStyle(day).outlineOffset).toBe("-2px");
+
+    await userEvent.tab();
+    nav.focus();
+    expect(getComputedStyle(nav).outlineStyle).toBe("solid");
+    expect(getComputedStyle(nav).outlineWidth).toBe("2px");
+    expect(getComputedStyle(nav).outlineOffset).toBe("2px");
   });
 
   it("lifts the active tab onto the default surface", async () => {
