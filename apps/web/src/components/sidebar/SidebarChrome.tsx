@@ -291,7 +291,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
               <>
                 <SettingsIcon />
                 {hasMcpFailures ? (
-                  <Dot className="absolute right-1 top-1" size="md" tone="warning" />
+                  <Dot className="absolute right-1 top-1" size="md" tone="warning" ring="surface" />
                 ) : null}
               </>
             }
