@@ -10,9 +10,11 @@ import {
   BDESIGN_THEME_ID,
   BUILT_IN_THEME_IDS,
   BUILT_IN_THEMES,
+  MOBILE_DEFAULT_THEME_ID,
   MOBILE_THEME_IDS,
   RESERVED_THEME_IDS,
   THEME_COLOR_ROLES,
+  WEB_ONLY_BUILT_IN_THEME_IDS,
   type ThemeColorRole,
   type ThemeColors,
 } from "./themePalettes.ts";
@@ -67,6 +69,11 @@ const CONTRAST_PAIRS = [
   ["messageForeground", "messageSurface"],
   ["sidebarForeground", "sidebar"],
   ["sidebarForeground", "sidebarRowSelected"],
+  ["sidebarMutedForeground", "sidebar"],
+  ["sidebarMutedForeground", "sidebarRowActive"],
+  ["sidebarMutedForeground", "sidebarRowSelected"],
+  ["secondaryLabel", "sidebarRowActive"],
+  ["secondaryLabel", "sidebarRowSelected"],
   ["warningForeground", "warningSurface"],
   ["errorForeground", "errorSurface"],
 ] as const satisfies ReadonlyArray<readonly [ThemeColorRole, ThemeColorRole]>;
@@ -103,6 +110,16 @@ describe("bdesign theme", () => {
     expect(BUILT_IN_THEMES).toContain(BDESIGN_THEME);
     expect(MOBILE_THEME_IDS).not.toContain(BDESIGN_THEME_ID);
     expect(RESERVED_THEME_IDS.has(BDESIGN_THEME_ID)).toBe(true);
+  });
+
+  it("keeps the mobile list aligned with the web-only exclusion", () => {
+    const expected = [
+      MOBILE_DEFAULT_THEME_ID,
+      ...BUILT_IN_THEME_IDS.filter(
+        (id) => !(WEB_ONLY_BUILT_IN_THEME_IDS as readonly string[]).includes(id),
+      ),
+    ];
+    expect([...MOBILE_THEME_IDS]).toEqual(expected);
   });
 
   it("matches the generated theme hash recorded in bdesign.lock.json", () => {

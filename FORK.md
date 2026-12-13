@@ -44,21 +44,28 @@ Everything else is additive. These files are the only expected conflicts when me
 - `apps/web/src/hooks/useTheme.ts` — default theme / appearance.
 - `apps/web/index.html` — boot script defaults and splash palette.
 - `apps/web/src/components/settings/ThemeSettings.tsx` — theme library entry.
-- `apps/web/src/components/ui/{button,badge,toggle}.tsx` — additive `data-*` attributes.
+- `apps/web/src/components/ui/{button,badge,standalone-page,toggle}.tsx` — additive `data-*` attributes/hooks.
 - `apps/web/src/components/ChatMarkdown.tsx` — `data-chat-markdown` hook.
+- `apps/web/src/components/WorkspacePageHeader.tsx` — `data-workspace-page-header` hook.
+- `apps/web/src/themeBoot.test.ts` — boot/runtime default parity for bdesign.
 - `apps/mobile/scripts/generate-uniwind-themes.mts` and
   `apps/mobile/src/lib/mobileThemeRuntime.ts` — keep web-only themes out of the
   generated mobile theme names.
 - `vite.config.ts` — formatter ignores for generated artifacts.
 - `package.json` — `fork:sync`, `fork:sync:check`, `fork:check` scripts.
 
-If upstream adds a built-in theme, add it to `MOBILE_THEME_IDS` in
-`packages/shared/src/themePalettes.ts` only when mobile should render it; the mobile
-uniwind generator then picks it up from `BUILT_IN_THEME_IDS`.
+If upstream adds a built-in theme, decide whether mobile should render it:
+
+- Web/desktop only: add it to `WEB_ONLY_BUILT_IN_THEME_IDS`.
+- Also on mobile: add it to the explicit `MOBILE_THEME_IDS` tuple.
+
+`packages/shared/src/themeBdesign.test.ts` fails when `MOBILE_THEME_IDS` drifts from
+`BUILT_IN_THEME_IDS` minus `WEB_ONLY_BUILT_IN_THEME_IDS`.
 
 Fork-owned new files:
 
 - `packages/shared/src/themeBdesign.ts`
+- `packages/shared/src/themeBdesign.test.ts`
 - `apps/web/src/fork/**`
 - `scripts/fork/**`
 - `bdesign.lock.json`

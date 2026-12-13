@@ -26,6 +26,63 @@ const HAND_WRITTEN_CSS_FILES = new Set([
 // Slots the skin targets that no app component renders yet. Add entries only
 // for third-party or dynamically rendered hooks; dead selectors should be fixed.
 const ALLOWED_UNRENDERED_SLOTS = new Set([]);
+// Non-slot hooks the skin depends on. `data-variant`/`data-size` values can
+// still drift; the attribute names at least must stay in the app tree.
+const REQUIRED_DATA_ATTRIBUTES = [
+  "data-active-tab",
+  "data-app-modal",
+  "data-app-sidebar",
+  "data-chat-canvas",
+  "data-chat-column",
+  "data-chat-composer-form",
+  "data-chat-composer-main-surface",
+  "data-chat-composer-resting-controls",
+  "data-chat-composer-stack",
+  "data-chat-composer-surface",
+  "data-chat-header",
+  "data-chat-markdown",
+  "data-chat-markdown-artifact-template",
+  "data-chat-thread-status-line",
+  "data-command-palette",
+  "data-composer-sync-status",
+  "data-draft-project-trigger",
+  "data-footnote-ref",
+  "data-footnotes",
+  "data-inline-resting-controls",
+  "data-markdown-alert",
+  "data-markdown-alert-label",
+  "data-markdown-details-summary",
+  "data-markdown-mermaid",
+  "data-preview-panel-mode",
+  "data-preview-view",
+  "data-provider-update-main",
+  "data-right-panel-surface-content",
+  "data-right-panel-tabbar",
+  "data-selected-tab",
+  "data-settings-page-scroll",
+  "data-settings-scroll-target",
+  "data-settings-section",
+  "data-sidebar-control",
+  "data-sidebar-row",
+  "data-surface-subheader",
+  "data-terminal-owner",
+  "data-theme-color-role",
+  "data-theme-library-card",
+  "data-thread-details-card",
+  "data-thread-find-bar",
+  "data-thread-now-line",
+  "data-thread-terminal-drawer",
+  "data-timeline-root",
+  "data-timeline-row-kind",
+  "data-user-message-attribution",
+  "data-user-message-body",
+  "data-user-message-bubble",
+  "data-user-message-footer",
+  "data-v2-item-type",
+  "data-workspace-area",
+  "data-workspace-page-header",
+  "data-workspace-titlebar-controls",
+];
 
 const errors = [];
 
@@ -240,6 +297,28 @@ function checkSlots(sheets, definedSlots) {
   }
 }
 
+function collectSourceCorpus(dir) {
+  const parts = [];
+  for (const path of walkFiles(dir)) {
+    if (!/\.(?:ts|tsx)$/.test(path)) continue;
+    if (/\.(?:test|spec|story)\.(?:ts|tsx)$/.test(path)) continue;
+    const text = readText(path);
+    if (text !== null) parts.push(text);
+  }
+  return parts.join("\n");
+}
+
+function checkRequiredDataAttributes() {
+  const corpus = collectSourceCorpus(appComponentsDir);
+  for (const attribute of REQUIRED_DATA_ATTRIBUTES) {
+    if (corpus.includes(attribute)) continue;
+    fail(
+      relative(import.meta.filename),
+      `${attribute} is no longer set anywhere in apps/web/src; update the bdesign skin selector`,
+    );
+  }
+}
+
 function checkTokens(sheets) {
   const definitions = new Set();
   for (const name of [GENERATED_CSS_FILE, "bridge.css"]) {
@@ -299,6 +378,7 @@ const definedSlots = new Set([
   ...collectSlotDefinitions(appComponentsDir),
 ]);
 checkSlots(sheets, definedSlots);
+checkRequiredDataAttributes();
 
 if (errors.length > 0) {
   for (const error of errors) process.stderr.write(`${error}\n`);

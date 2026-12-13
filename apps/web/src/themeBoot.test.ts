@@ -109,7 +109,7 @@ function runtimeResolvedAppearance(
   invalidateCustomThemes();
   try {
     const raw = storage[THEME_STORAGE_KEY] ?? null;
-    const theme = raw !== null && isKnownThemePreference(raw) ? raw : "system";
+    const theme = raw !== null && isKnownThemePreference(raw) ? raw : BDESIGN_THEME.id;
     const followRaw = storage[THEME_FOLLOW_SYSTEM_STORAGE_KEY] ?? null;
     const appearanceRaw = storage[THEME_APPEARANCE_MODE_STORAGE_KEY] ?? null;
     const appearanceMode =
@@ -119,7 +119,7 @@ function runtimeResolvedAppearance(
           ? "system"
           : followRaw === "false"
             ? null
-            : theme === "system"
+            : theme === "system" || theme === BDESIGN_THEME.id
               ? "system"
               : null;
     const followSystem = appearanceMode === "system";
@@ -198,6 +198,12 @@ describe("index.html boot script", () => {
   it.each(parityCases)("matches the runtime appearance: $name", ({ storage, prefersDark }) => {
     const boot = runBootScript({ storage, prefersDark });
     expect(boot.isDark).toBe(runtimeResolvedAppearance(storage, prefersDark) === "dark");
+  });
+
+  it("boots the fork default theme for a fresh profile", () => {
+    const boot = runBootScript({ storage: {}, prefersDark: false });
+    expect(boot.themeId).toBe(BDESIGN_THEME.id);
+    expect(boot.isDark).toBe(false);
   });
 
   it("keeps every built-in boot splash in sync with the real palettes", () => {

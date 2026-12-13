@@ -84,4 +84,25 @@ describe("bdesign skin", () => {
     expect(getComputedStyle(button).borderRadius).not.toBe("9999px");
     expect(readAppliedThemeCss()).not.toContain('[data-slot="button"]');
   });
+
+  it("clears the skin on the standard no-palette branch", async () => {
+    using _theme = applyBdesignTheme();
+    await using screen = await render(
+      <div>
+        <Button>Save</Button>
+      </div>,
+    );
+
+    const button = screen.container.querySelector<HTMLElement>('[data-slot="button"]');
+    if (!button) throw new Error("Expected the button to render");
+    expect(getComputedStyle(button).borderRadius).toBe("9999px");
+
+    applyThemePalette("light");
+
+    expect(document.documentElement.dataset.themeId).toBeUndefined();
+    expect(document.documentElement.dataset.designKit).toBeUndefined();
+    expect(document.documentElement.style.getPropertyValue("--app-theme-canvas")).toBe("");
+    expect(getComputedStyle(button).borderRadius).not.toBe("9999px");
+    expect(readAppliedThemeCss()).not.toContain('[data-slot="button"]');
+  });
 });

@@ -305,8 +305,8 @@
   box-shadow: none;
 }
 
-[data-slot="input"][data-size="compact"],
-[data-slot="textarea"][data-size="compact"] {
+[data-slot="input-control"][data-size="compact"] [data-slot="input"],
+[data-slot="textarea-control"][data-size="compact"] [data-slot="textarea"] {
   font-size: 0.75rem;
 }
 
@@ -333,6 +333,13 @@
   border-color: var(--bd-focus-ring);
   outline: var(--bd-focus-outline);
   outline-offset: var(--bd-focus-offset);
+}
+
+/* Outrank upstream's dark:bg-input/32 tint, which is more specific than the base rule. */
+:root.dark [data-slot="input-control"],
+:root.dark [data-slot="textarea-control"],
+:root.dark [data-slot="input-group"] {
+  background-color: var(--bd-input-bg);
 }
 
 /* ---------- Select / combobox triggers ---------- */

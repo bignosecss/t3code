@@ -29,6 +29,10 @@
   box-shadow: none;
 }
 
+:root.dark [data-slot="number-field-group"] {
+  background-color: var(--bd-input-bg);
+}
+
 [data-slot="number-field-group"]:has([aria-invalid="true"]) {
   border-color: var(--bd-error-base);
 }
