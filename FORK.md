@@ -93,10 +93,12 @@ packaging instead of silently losing part of the skin.
 ## Packaging
 
 1. Merge the feature branch into `main`.
-2. macOS: `vp run dist:desktop:dmg` (or `:dmg:arm64` / `:dmg:x64`), or the fork's
-   GitHub Actions macOS runner.
-3. Linux: `vp run dist:desktop:linux` (AppImage + deb in `release/`).
-4. Install and verify theme switching, then repackage.
+2. macOS: `vp run dist:desktop:dmg` (or `:dmg:arm64` / `:dmg:x64`).
+   The artifacts are unsigned; expect a one-time Gatekeeper bypass.
+3. No Mac: run **Build fork dmg** (`.github/workflows/fork-desktop-dmg.yml`) from
+   this fork's Actions tab, then download the dmg artifact.
+4. Linux: `vp run dist:desktop:linux` (AppImage + deb in `release/`).
+5. Install and verify theme switching, then repackage.
 
 ## Known limits
 

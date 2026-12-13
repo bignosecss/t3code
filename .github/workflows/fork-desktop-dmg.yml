@@ -1,0 +1,65 @@
+name: Build fork dmg
+
+# Fork-only packaging: builds an unsigned macOS dmg on a standard GitHub-hosted
+# runner and uploads it as an artifact. Signing/notarization stay out of scope;
+# the installed app needs the usual one-time Gatekeeper bypass.
+on:
+  workflow_dispatch:
+    inputs:
+      arch:
+        description: macOS architecture
+        required: true
+        default: arm64
+        type: choice
+        options:
+          - arm64
+          - x64
+          - universal
+
+permissions:
+  contents: read
+
+jobs:
+  dmg:
+    runs-on: macos-14
+    timeout-minutes: 90
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Add Rust targets for cross-arch builds
+        if: inputs.arch != 'arm64'
+        run: |
+          set -euo pipefail
+          rustup target add x86_64-apple-darwin
+          if [ "${{ inputs.arch }}" = "universal" ]; then
+            rustup target add aarch64-apple-darwin
+          fi
+
+      - name: Setup Vite+
+        uses: voidzero-dev/setup-vp@v1
+        with:
+          node-version-file: package.json
+          cache: true
+          run-install: false
+
+      - name: Install dependencies
+        run: vp i
+
+      - name: Public T3 Connect configuration
+        run: cp .env.example .env
+
+      - name: Build dmg
+        env:
+          ARCH: ${{ inputs.arch }}
+        run: vp run dist:desktop:artifact --platform mac --target dmg --arch "$ARCH"
+
+      - name: Upload dmg
+        uses: actions/upload-artifact@v4
+        with:
+          name: t3code-bdesign-${{ inputs.arch }}-dmg
+          path: |
+            release/*.dmg
+            release/*.zip
+          if-no-files-found: error
+          retention-days: 14
