@@ -47,6 +47,8 @@
   outline: var(--bd-focus-outline);
   outline-offset: var(--bd-focus-offset);
   box-shadow: none;
+  /* `transition-all` controls would animate outline-width/offset from the UA's 3px/-2px. */
+  transition-property: background-color, border-color, color, box-shadow, transform, scale, opacity;
 }
 
 /* Plain controls with no slot of their own get the same single indicator. */
@@ -54,6 +56,7 @@
   outline: var(--bd-focus-outline);
   outline-offset: var(--bd-focus-offset);
   box-shadow: none;
+  transition-property: background-color, border-color, color, box-shadow, transform, scale, opacity;
 }
 
 /* Composite text fields ring the whole control; the inner field adds no ring of its own. */
