@@ -1,0 +1,100 @@
+# Fork notes: bdesign theme
+
+This fork adds a first-class `bdesign` theme for the Web and desktop clients. It is a
+runtime theme, not a replacement frontend: selecting any official theme removes the
+bdesign skin wholesale.
+
+## Architecture
+
+```
+Layer 1  tokens   packages/shared/src/themeBdesign.ts        (generated ThemeDefinition)
+                  apps/web/src/fork/bdesign/tokens.generated.css (generated, --bd-* prefixed)
+Layer 2  skin     apps/web/src/fork/bdesign/{bridge,primitives,primitives-extra,surfaces}.css
+                  applied only while bdesign is the active theme
+Layer 3  adapters apps/web/src/fork/designKits.ts            (reserved seam, no adapters yet)
+```
+
+The theme engine in `apps/web/src/themePalette.ts` applies the skin through
+`applyThemeCss(...)` and sets `data-theme-id` / `data-design-kit` on `<html>`. Feature
+components never import fork code.
+
+## Design system source
+
+bdesign lives at `bignosecss/bdesign` (default checkout: `/home/petro/dev/own/bdesign`).
+The repo is not consumed at build time; generated artifacts are committed.
+
+```sh
+BDESIGN_DIR=/path/to/bdesign vp run fork:sync        # regenerate
+BDESIGN_DIR=/path/to/bdesign vp run fork:sync:check  # verify freshness (needs checkout)
+vp run fork:check                                    # verify committed artifacts + skin
+```
+
+`bdesign.lock.json` pins the bdesign version, commit, and SHA-256 of the generated files.
+
+## Upstream merge fences
+
+Everything else is additive. These files are the only expected conflicts when merging
+`upstream/main`:
+
+- `packages/shared/src/themePalettes.ts` — registers `BDESIGN_THEME`, ids, mobile exclusion.
+- `packages/shared/src/mobileTheme.ts` — filters web-only built-ins from mobile options.
+- `apps/server/src/environmentTheme.ts` — built-in id list for `t3 theme set`.
+- `apps/server/src/mcp/toolkits/theme/handlers.ts` — built-in id list for MCP.
+- `apps/web/src/themePalette.ts` — applies the kit skin and `data-design-kit`.
+- `apps/web/src/hooks/useTheme.ts` — default theme / appearance.
+- `apps/web/index.html` — boot script defaults and splash palette.
+- `apps/web/src/components/settings/ThemeSettings.tsx` — theme library entry.
+- `apps/web/src/components/ui/{button,badge,toggle}.tsx` — additive `data-*` attributes.
+- `apps/web/src/components/ChatMarkdown.tsx` — `data-chat-markdown` hook.
+- `apps/mobile/scripts/generate-uniwind-themes.mts` and
+  `apps/mobile/src/lib/mobileThemeRuntime.ts` — keep web-only themes out of the
+  generated mobile theme names.
+- `vite.config.ts` — formatter ignores for generated artifacts.
+- `package.json` — `fork:sync`, `fork:sync:check`, `fork:check` scripts.
+
+If upstream adds a built-in theme, add it to `MOBILE_THEME_IDS` in
+`packages/shared/src/themePalettes.ts` only when mobile should render it; the mobile
+uniwind generator then picks it up from `BUILT_IN_THEME_IDS`.
+
+Fork-owned new files:
+
+- `packages/shared/src/themeBdesign.ts`
+- `apps/web/src/fork/**`
+- `scripts/fork/**`
+- `bdesign.lock.json`
+- `FORK.md`
+
+## Merge procedure
+
+```sh
+git fetch upstream
+git switch main
+git merge upstream/main
+# resolve only the fence files above; keep fork intent while adopting new upstream APIs
+vp run fork:check
+vp run fork:sync:check           # if the bdesign checkout is available
+vp run check:changed
+vp test run packages/shared/src/themeBdesign.test.ts \
+  apps/web/src/fork/bdesign/*.test.* \
+  apps/web/src/themeBoot.test.ts
+vp run dev                       # switch themes both ways, light/dark
+```
+
+`git rerere` is useful here. If upstream renames a `data-slot`, `fork:check` fails before
+packaging instead of silently losing part of the skin.
+
+## Packaging
+
+1. Merge the feature branch into `main`.
+2. macOS: `vp run dist:desktop:dmg` (or `:dmg:arm64` / `:dmg:x64`), or the fork's
+   GitHub Actions macOS runner.
+3. Linux: `vp run dist:desktop:linux` (AppImage + deb in `release/`).
+4. Install and verify theme switching, then repackage.
+
+## Known limits
+
+- Mobile keeps its own themes; `bdesign` is excluded from `MOBILE_THEME_IDS`.
+- CSS cannot change DOM structure. If a component needs a different structure, register
+  a component adapter in `apps/web/src/fork/designKits.ts` and only change that primitive.
+- bdesign has no syntax/token palette; code highlighting keeps T3's default syntax colors.
+- A duplicated custom theme inherits bdesign colors but not the skin.

@@ -1,0 +1,307 @@
+#!/usr/bin/env node
+// Guards the fork's bdesign skin: lockfile freshness, size budget, no remote
+// fetches, and every skin hook resolving to something the app really renders.
+import * as NodeCrypto from "node:crypto";
+import * as NodeFS from "node:fs";
+import * as NodePath from "node:path";
+
+const repoRoot = NodePath.resolve(import.meta.dirname, "../..");
+const skinDir = NodePath.join(repoRoot, "apps/web/src/fork/bdesign");
+const lockPath = NodePath.join(repoRoot, "bdesign.lock.json");
+const generatedTokensPath = NodePath.join(skinDir, "tokens.generated.css");
+const generatedThemePath = NodePath.join(repoRoot, "packages/shared/src/themeBdesign.ts");
+const uiComponentsDir = NodePath.join(repoRoot, "apps/web/src/components/ui");
+const appComponentsDir = NodePath.join(repoRoot, "apps/web/src");
+
+const SKIN_CSS_BUDGET_BYTES = 100_000;
+const GENERATED_CSS_FILE = "tokens.generated.css";
+// Every hand-written sheet a person may edit. The generated token sheet is
+// rebuilt by scripts/fork/sync-bdesign.mjs and gets hashed, not linted.
+const HAND_WRITTEN_CSS_FILES = new Set([
+  "bridge.css",
+  "primitives.css",
+  "primitives-extra.css",
+  "surfaces.css",
+]);
+// Slots the skin targets that no app component renders yet. Add entries only
+// for third-party or dynamically rendered hooks; dead selectors should be fixed.
+const ALLOWED_UNRENDERED_SLOTS = new Set([]);
+
+const errors = [];
+
+function fail(path, message) {
+  errors.push(`${path}: ${message}`);
+}
+
+function relative(path) {
+  return NodePath.relative(repoRoot, path);
+}
+
+function lineAt(text, index) {
+  let line = 1;
+  for (let offset = 0; offset < index; offset += 1) {
+    if (text.charCodeAt(offset) === 10) line += 1;
+  }
+  return line;
+}
+
+function sha256File(path) {
+  return NodeCrypto.createHash("sha256").update(NodeFS.readFileSync(path)).digest("hex");
+}
+
+function readText(path) {
+  try {
+    return NodeFS.readFileSync(path, "utf8");
+  } catch (error) {
+    fail(relative(path), `cannot read: ${error.message}`);
+    return null;
+  }
+}
+
+function* walkFiles(dir) {
+  let entries;
+  try {
+    entries = NodeFS.readdirSync(dir, { withFileTypes: true });
+  } catch {
+    return;
+  }
+  for (const entry of entries) {
+    const path = NodePath.join(dir, entry.name);
+    if (entry.isDirectory()) yield* walkFiles(path);
+    else yield path;
+  }
+}
+
+function checkLockfile() {
+  const text = readText(lockPath);
+  if (text === null) return;
+
+  let lock;
+  try {
+    lock = JSON.parse(text);
+  } catch (error) {
+    fail(relative(lockPath), `cannot parse: ${error.message}`);
+    return;
+  }
+
+  const generated = lock?.generated;
+  if (
+    typeof generated !== "object" ||
+    generated === null ||
+    typeof generated.tokensCss !== "string" ||
+    typeof generated.themeTs !== "string"
+  ) {
+    fail(relative(lockPath), "missing generated.tokensCss or generated.themeTs");
+    return;
+  }
+
+  const hashes = [
+    ["generated.tokensCss", generated.tokensCss, generatedTokensPath],
+    ["generated.themeTs", generated.themeTs, generatedThemePath],
+  ];
+  for (const [label, expected, path] of hashes) {
+    if (!NodeFS.existsSync(path)) {
+      fail(relative(path), "generated file is missing; run vp run fork:sync");
+      continue;
+    }
+    const actual = sha256File(path);
+    if (actual !== expected) {
+      fail(
+        relative(path),
+        `sha256 does not match bdesign.lock.json ${label} (lock ${expected.slice(0, 12)}..., disk ${actual.slice(0, 12)}...); run vp run fork:sync`,
+      );
+    }
+  }
+}
+
+function readSkinSheets() {
+  let names;
+  try {
+    names = NodeFS.readdirSync(skinDir).filter((name) => name.endsWith(".css"));
+  } catch (error) {
+    fail(relative(skinDir), `cannot read skin directory: ${error.message}`);
+    return new Map();
+  }
+  const sheets = new Map();
+  for (const name of names.sort()) {
+    const text = readText(NodePath.join(skinDir, name));
+    if (text !== null) sheets.set(name, text);
+  }
+  return sheets;
+}
+
+function maskCssComments(css) {
+  // Keep newlines so reported line numbers still point at the source.
+  return css.replace(/\/\*[\s\S]*?\*\//g, (comment) => comment.replace(/[^\n]/g, " "));
+}
+
+function cssFunctionArguments(text, start) {
+  let depth = 1;
+  let quote = null;
+  for (let index = start; index < text.length; index += 1) {
+    const character = text[index];
+    if (quote !== null) {
+      if (character === "\\") index += 1;
+      else if (character === quote) quote = null;
+      continue;
+    }
+    if (character === '"' || character === "'") quote = character;
+    else if (character === "(") depth += 1;
+    else if (character === ")") {
+      depth -= 1;
+      if (depth === 0) return text.slice(start, index);
+    }
+  }
+  return text.slice(start);
+}
+
+function cssFunctionReferences(name, args) {
+  if (name.toLowerCase() === "url") {
+    const value = args
+      .trim()
+      .replace(/^(["'])([\s\S]*)\1$/, "$2")
+      .trim();
+    return value ? [value] : [];
+  }
+  const quoted = [...args.matchAll(/(["'])((?:\\.|(?!\1)[\s\S])*)\1/g)]
+    .map((match) => match[2].trim())
+    // image-set descriptors (1x) and font formats (woff2) are not addresses.
+    .filter((value) => /[:/#.]/.test(value) || value.startsWith("#"));
+  if (quoted.length > 0) return quoted;
+  const bare = args.trim();
+  return bare ? [bare.split(/[\s,]+/)[0]] : [];
+}
+
+function checkFetchingCss(name, text) {
+  const masked = maskCssComments(text);
+  const path = relative(NodePath.join(skinDir, name));
+
+  for (const match of masked.matchAll(/@import\b/gi)) {
+    fail(path, `@import is not allowed (line ${lineAt(masked, match.index)})`);
+  }
+
+  for (const match of masked.matchAll(/\b(url|image-set|src)\s*\(/gi)) {
+    const name = match[1];
+    const references = cssFunctionReferences(
+      name,
+      cssFunctionArguments(masked, match.index + match[0].length),
+    );
+    for (const reference of references) {
+      if (/^data:/i.test(reference) || reference.startsWith("#")) continue;
+      fail(
+        path,
+        `${name}(${reference.slice(0, 80)}) can fetch; only data: and # references are allowed (line ${lineAt(masked, match.index)})`,
+      );
+    }
+  }
+}
+
+const SLOT_DEFINITION = /(?<!\[)(?:["']data-slot["']|data-slot)\s*[:=]\s*["']([a-zA-Z0-9_-]+)["']/g;
+
+function collectSlotDefinitions(dir) {
+  const slots = new Set();
+  for (const path of walkFiles(dir)) {
+    if (!path.endsWith(".tsx")) continue;
+    if (/\.(?:test|spec|story)\.tsx$/.test(path)) continue;
+    const text = readText(path);
+    if (text === null) continue;
+    for (const match of text.matchAll(SLOT_DEFINITION)) slots.add(match[1]);
+  }
+  return slots;
+}
+
+function checkSlots(sheets, definedSlots) {
+  for (const [name, text] of sheets) {
+    const masked = maskCssComments(text);
+    const path = relative(NodePath.join(skinDir, name));
+    for (const match of masked.matchAll(/\[data-slot=(?:"([^"]+)"|'([^']+)')\]/g)) {
+      const slot = match[1] ?? match[2];
+      if (definedSlots.has(slot) || ALLOWED_UNRENDERED_SLOTS.has(slot)) continue;
+      fail(
+        path,
+        `[data-slot="${slot}"] matches no component; add data-slot="${slot}" or allowlist it (line ${lineAt(masked, match.index)})`,
+      );
+    }
+    for (const match of masked.matchAll(/\[data-slot\s*=\s*([^"'\s\]]+)\s*\]/g)) {
+      fail(
+        path,
+        `quote the data-slot selector [data-slot=${match[1]}] (line ${lineAt(masked, match.index)})`,
+      );
+    }
+  }
+
+  for (const slot of ALLOWED_UNRENDERED_SLOTS) {
+    if (definedSlots.has(slot)) {
+      fail(
+        relative(import.meta.filename),
+        `allowlisted slot "${slot}" is now defined by a component; remove it from ALLOWED_UNRENDERED_SLOTS`,
+      );
+    }
+  }
+}
+
+function checkTokens(sheets) {
+  const definitions = new Set();
+  for (const name of [GENERATED_CSS_FILE, "bridge.css"]) {
+    const text = sheets.get(name);
+    if (text === undefined) continue;
+    for (const match of maskCssComments(text).matchAll(/(--bd-[a-zA-Z0-9_-]+)\s*:/g)) {
+      definitions.add(match[1]);
+    }
+  }
+
+  for (const [name, text] of sheets) {
+    const masked = maskCssComments(text);
+    const path = relative(NodePath.join(skinDir, name));
+    for (const match of masked.matchAll(/var\(\s*(--bd-[a-zA-Z0-9_-]+)/g)) {
+      if (definitions.has(match[1])) continue;
+      fail(
+        path,
+        `${match[1]} is not defined by ${GENERATED_CSS_FILE} or bridge.css (line ${lineAt(masked, match.index)})`,
+      );
+    }
+    if (name === GENERATED_CSS_FILE || name === "bridge.css") continue;
+    for (const match of masked.matchAll(/(--bd-[a-zA-Z0-9_-]+)\s*:/g)) {
+      fail(
+        path,
+        `defines ${match[1]}; bdesign tokens belong in ${GENERATED_CSS_FILE} or bridge.css (line ${lineAt(masked, match.index)})`,
+      );
+    }
+  }
+}
+
+function checkSize(sheets) {
+  let total = 0;
+  for (const name of sheets.keys()) {
+    total += NodeFS.statSync(NodePath.join(skinDir, name)).size;
+  }
+  if (total >= SKIN_CSS_BUDGET_BYTES) {
+    fail(
+      relative(skinDir),
+      `skin CSS is ${total} bytes; keep it under ${SKIN_CSS_BUDGET_BYTES} bytes`,
+    );
+  }
+}
+
+checkLockfile();
+
+const sheets = readSkinSheets();
+checkSize(sheets);
+for (const [name, text] of sheets) {
+  if (HAND_WRITTEN_CSS_FILES.has(name)) checkFetchingCss(name, text);
+}
+checkTokens(sheets);
+
+// components/ui owns the slot vocabulary. Composed surfaces (composer, settings,
+// sidebar) add their own hooks, so the whole app tree is scanned as well.
+const definedSlots = new Set([
+  ...collectSlotDefinitions(uiComponentsDir),
+  ...collectSlotDefinitions(appComponentsDir),
+]);
+checkSlots(sheets, definedSlots);
+
+if (errors.length > 0) {
+  for (const error of errors) process.stderr.write(`${error}\n`);
+  process.exit(1);
+}
+process.stdout.write("bdesign guard: ok\n");

@@ -1,0 +1,80 @@
+/* bdesign bridge: maps the design system onto T3 Code's runtime theme variables.
+   This sheet is only present while the bdesign theme is the active theme. */
+:root {
+  --radius: 0.75rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
+  --control-radius: var(--bd-rounded-full);
+
+  --font-sans: var(--bd-font-sans);
+  --font-mono: var(--bd-font-mono);
+
+  --workspace-gutter: 1rem;
+  --workspace-gutter-start: calc(env(safe-area-inset-left) + var(--workspace-gutter));
+  --workspace-gutter-end: calc(env(safe-area-inset-right) + var(--workspace-gutter));
+  --workspace-topbar-height: 3rem;
+
+  --app-scrollbar-width: 8px;
+  --app-scrollbar-thumb: color-mix(in srgb, var(--bd-content-tertiary) 55%, transparent);
+  --app-scrollbar-thumb-hover: color-mix(in srgb, var(--bd-content-secondary) 70%, transparent);
+  --shadow-composer: var(--bd-elevation-sm-shadow);
+  --shadow-composer-dark: var(--bd-elevation-overlay-shadow);
+  --glass-opacity: 100%;
+  --glass-blur: 0px;
+
+  /* Keep the appearance-contrast setting effective inside the skin. */
+  --bd-content-primary: var(--contrast-foreground);
+  --bd-content-secondary: var(--contrast-muted-foreground);
+  --bd-content-tertiary: var(--contrast-secondary-label);
+  --bd-border-default: var(--contrast-border);
+  --bd-border-control: var(--contrast-input);
+  --bd-focus-ring: var(--contrast-ring);
+
+  --bd-focus-outline: 2px solid var(--bd-focus-ring);
+  --bd-focus-offset: 2px;
+  --bd-state-duration: 150ms;
+  --bd-state-easing: cubic-bezier(0.4, 0, 0.2, 1);
+  --bd-overlay-shadow: var(--bd-elevation-overlay-shadow);
+  --bd-surface-shadow: var(--bd-elevation-sm-shadow);
+
+  /* Compact desktop equivalents of bdesign's 40/48/56px controls. */
+  --bd-control-height-xs: 1.5rem;
+  --bd-control-height-sm: 1.75rem;
+  --bd-control-height-md: 2rem;
+  --bd-control-height-lg: 2.25rem;
+  --bd-control-height-xl: 2.5rem;
+  --bd-input-height-xs: 1.75rem;
+  --bd-input-height-sm: 2rem;
+  --bd-input-height-md: 2.25rem;
+  --bd-input-height-lg: 2.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(
+    [data-slot="button"],
+    [data-slot="toggle"],
+    [data-slot="input-control"],
+    [data-slot="settings-row"],
+    [data-sidebar-row]
+  ) {
+    transition: none;
+  }
+}
+
+@media (pointer: coarse) {
+  :root {
+    --bd-control-height-xs: 2.25rem;
+    --bd-control-height-sm: 2.5rem;
+    --bd-control-height-md: 3rem;
+    --bd-control-height-lg: 3rem;
+    --bd-control-height-xl: 3rem;
+    --bd-input-height-xs: 2.5rem;
+    --bd-input-height-sm: 2.75rem;
+    --bd-input-height-md: 3rem;
+    --bd-input-height-lg: 3rem;
+  }
+}

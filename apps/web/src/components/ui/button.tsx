@@ -97,6 +97,8 @@ function Button({ className, variant, size, render, ...props }: ButtonProps) {
   const defaultProps = {
     className: cn(buttonVariants({ className, size, variant })),
     "data-slot": "button",
+    "data-size": size ?? "default",
+    "data-variant": variant ?? "default",
     type: typeValue,
   };
 
@@ -138,6 +140,7 @@ export function InlineButton({
   const defaultProps = {
     className: cn(inlineButtonVariants({ tone, touchTarget }), className),
     "data-slot": "inline-button",
+    "data-tone": tone ?? "default",
     type: render ? undefined : ("button" as const),
   };
   return useRender({
