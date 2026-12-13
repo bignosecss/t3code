@@ -701,6 +701,8 @@
   background-color: var(--bd-surface-default);
   color: var(--bd-content-primary);
   box-shadow: var(--bd-overlay-shadow);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 [data-slot="toast-icon"] {

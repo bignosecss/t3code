@@ -164,7 +164,7 @@
   border-color: transparent;
   background-color: var(--bd-button-primary-bg);
   color: var(--bd-button-primary-fg);
-  box-shadow: var(--bd-elevation-sm-shadow);
+  box-shadow: none;
 }
 
 [data-slot="button"][data-variant="default"]:hover:not(:disabled, [aria-disabled="true"]) {
@@ -417,6 +417,20 @@
     background-color var(--bd-state-duration) var(--bd-state-easing);
 }
 
+/* An icon-only trigger is an IconButton, not a text field: no input chrome, circular. */
+[data-slot="combobox-trigger"][data-size="icon"] {
+  min-height: 0;
+  border: 0;
+  border-radius: var(--bd-rounded-full);
+  background-color: transparent;
+  color: var(--bd-content-secondary);
+}
+
+[data-slot="combobox-trigger"][data-size="icon"]:is(:active, [data-popup-open]) {
+  background-color: var(--bd-accent-muted-container);
+  color: var(--bd-accent-muted-container-foreground);
+}
+
 /* ---------- Checkbox / radio / switch ---------- */
 
 [data-slot="checkbox"],
@@ -498,7 +512,6 @@
 [data-slot="popover-popup"],
 [data-slot="preview-card-popup"],
 [data-slot="command-dialog-popup"],
-[data-slot="dialog-panel"],
 [data-slot="dialog-popup"],
 [data-slot="alert-dialog-popup"],
 [data-slot="sheet-popup"],
@@ -509,6 +522,32 @@
   color: var(--bd-content-primary);
   box-shadow: var(--bd-overlay-shadow);
   outline: none;
+}
+
+/* The dialog's inner scroll body is not a floating layer of its own. */
+[data-slot="dialog-panel"] {
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+/* Popup frames duplicate the skinned popup's edge; keep only the popup. */
+[data-slot="select-popup-frame"],
+[data-slot="combobox-popup-frame"],
+[data-slot="autocomplete-popup-frame"] {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+[data-slot="select-popup-frame"]::before,
+[data-slot="combobox-popup-frame"]::before,
+[data-slot="autocomplete-popup-frame"]::before {
+  display: none;
 }
 
 [data-slot="dialog-panel"]::before,

@@ -70,6 +70,7 @@ describe("bdesign skin", () => {
 
     expect(document.documentElement.dataset.designKit).toBe("bdesign");
     expect(getComputedStyle(button).borderRadius).toBe("9999px");
+    expect(getComputedStyle(button).boxShadow).toBe("none");
     expect(getComputedStyle(inputControl).borderRadius).toBe("10px");
   });
 
@@ -242,5 +243,39 @@ describe("bdesign focus", () => {
     expect(getComputedStyle(trigger).outlineWidth).toBe("2px");
     expect(getComputedStyle(trigger).outlineOffset).toBe("2px");
     expect(getComputedStyle(trigger).boxShadow).toBe("none");
+  });
+
+  it("makes icon actions circular and keeps text rows at 8px", async () => {
+    using _theme = applyBdesignTheme();
+    await using screen = await render(
+      <div>
+        <button type="button" data-size="icon" data-slot="sidebar-menu-button">
+          Icon
+        </button>
+        <button type="button" data-size="default" data-slot="sidebar-menu-button">
+          Row
+        </button>
+        <button type="button" data-size="icon" data-slot="combobox-trigger">
+          Projects
+        </button>
+      </div>,
+    );
+
+    const icon = screen.container.querySelector<HTMLButtonElement>(
+      '[data-slot="sidebar-menu-button"][data-size="icon"]',
+    );
+    const row = screen.container.querySelector<HTMLButtonElement>(
+      '[data-slot="sidebar-menu-button"][data-size="default"]',
+    );
+    const trigger = screen.container.querySelector<HTMLButtonElement>(
+      '[data-slot="combobox-trigger"][data-size="icon"]',
+    );
+    if (!icon || !row || !trigger) throw new Error("Expected the buttons to render");
+
+    expect(getComputedStyle(icon).borderRadius).toBe("9999px");
+    expect(getComputedStyle(row).borderRadius).toBe("8px");
+    expect(getComputedStyle(trigger).borderRadius).toBe("9999px");
+    expect(getComputedStyle(trigger).borderTopWidth).toBe("0px");
+    expect(getComputedStyle(trigger).backgroundColor).toBe("rgba(0, 0, 0, 0)");
   });
 });

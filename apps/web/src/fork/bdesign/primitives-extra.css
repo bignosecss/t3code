@@ -817,3 +817,10 @@
 [data-slot="sidebar-menu-sub-button"][data-active="true"] {
   color: var(--bd-content-primary);
 }
+
+/* Icon-only actions are circular; text rows keep their 8px list radius. */
+[data-slot="sidebar-menu-button"][data-size="icon"],
+[data-slot="sidebar-menu-sub-button"][data-size="icon"],
+[data-slot="menu-trigger"][data-size^="icon"] {
+  border-radius: var(--bd-rounded-full);
+}
