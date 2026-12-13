@@ -28,16 +28,48 @@ The fork is installable next to the official app:
 - Electron profile: `~/Library/Application Support/t3code-bdesign-v2`.
 - launchd service label: `com.bignosecss.t3code.bdesign.service`.
 
-The two apps can run at the same time. To reuse the official server data in the fork,
-quit both apps and copy a snapshot:
+The two apps can run at the same time. Do not point both apps at the same home.
+Signed fork builds need a provisioning profile for the fork bundle id; unsigned
+local/CI builds do not.
+
+### Migrate provider and environment config
+
+`scripts/fork/migrate-config.mjs` copies the provider and environment setup from the
+official home (`~/.t3`) into the fork home (`~/.t3-bdesign`) without copying T3
+threads. Quit both apps first, then run it from a checkout of this fork:
 
 ```sh
-mkdir -p ~/.t3-bdesign
-cp -R ~/.t3/userdata ~/.t3-bdesign/userdata
+node scripts/fork/migrate-config.mjs --dry-run
+node scripts/fork/migrate-config.mjs
 ```
 
-Do not point both apps at the same home. Signed fork builds need a provisioning
-profile for the fork bundle id; unsigned local/CI builds do not.
+It copies:
+
+- `providerInstances` and `providerModelPreferences` from `settings.json`, plus
+  other server settings (display names, idle compaction, per-project overrides).
+- The whole `secrets/` directory, including `provider-env-*` values and the
+  signing/cloud/MCP keys.
+- `saved-environments.json` when present.
+- Provider CLI config homes under `~/.t3/providers/*` (`config.toml`,
+  `.claude.json`, `auth.json`, `skills`, `plugins`) into
+  `~/.t3-bdesign/providers/*`, rewriting each `homePath` to the fork copy. Session
+  databases, transcripts, logs, and provider session directories are skipped.
+
+It deliberately leaves behind `statev2.sqlite`, attachments, worktrees, logs,
+favorites, `defaultTheme`/`defaultAppearance` (the fork stays on bdesign), and the
+local `environment-id` so the two servers do not claim the same environment.
+
+Use `--keep-provider-homes` to leave provider homes shared at their official paths
+instead of copying them. Use `--copy-environment-id` only if the fork must present
+the official server's local environment identity (not recommended while both run).
+The script fails if it finds a running server for either home; pass `--force` only
+if the recorded PID is stale.
+
+After launching the fork, verify `Settings -> Providers` shows every custom
+instance with its endpoint, environment variables, and custom models, and
+`Settings -> Environments` shows the saved remote environments. Provider CLI
+binaries (`binaryPath`) are external to the data homes and must still exist on the
+machine.
 
 ## Design system source
 

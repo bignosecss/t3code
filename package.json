@@ -32,6 +32,7 @@
     "fork:sync": "node scripts/fork/sync-bdesign.mjs",
     "fork:sync:check": "node scripts/fork/sync-bdesign.mjs --check",
     "fork:check": "node scripts/fork/check-bdesign.mjs",
+    "fork:migrate-config": "node scripts/fork/migrate-config.mjs",
     "report:server": "node scripts/metrics/server/server-metrics.ts",
     "report:client": "node scripts/metrics/web/client-metrics.ts",
     "report:wire": "node scripts/metrics/wire/wire-metrics.ts",
