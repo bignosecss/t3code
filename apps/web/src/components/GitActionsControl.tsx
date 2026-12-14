@@ -1640,7 +1640,7 @@ function CheckoutGitActionsControl({
           className={cn(
             "shrink-0",
             THREAD_DETAILS_PANEL_SPLIT_GROUP_CLASS,
-            gitActionProgress && "bg-surface-raised",
+            gitActionProgress && "bg-foreground/[0.035] dark:bg-foreground/[0.055]",
           )}
         >
           {gitActionProgress ? (
@@ -1854,7 +1854,7 @@ function CheckoutGitActionsControl({
             <DialogDescription>{messages(COMMIT_DIALOG_DESCRIPTION)}</DialogDescription>
           </DialogHeader>
           <DialogPanel>
-            <div className="space-y-3 rounded-xl bg-surface-raised p-3 text-sm ring-1 ring-border/60">
+            <div className="space-y-3 rounded-xl bg-background p-3 text-sm ring-1 ring-border/60 dark:bg-surface-raised">
               <div className="grid grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1">
                 <span className="text-muted-foreground">
                   <T context="the folder Git actions run in">Folder</T>

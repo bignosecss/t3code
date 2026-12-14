@@ -515,6 +515,12 @@
   color: var(--bd-content-primary);
 }
 
+/* The value and icon inherit the trigger's rest/hover colour; their generic rules would pin them. */
+[data-slot="select-trigger"][data-variant="ghost"] [data-slot="select-value"],
+[data-slot="select-trigger"][data-variant="ghost"] [data-slot="select-icon"] {
+  color: inherit;
+}
+
 /* An icon-only trigger is an IconButton, not a text field: no input chrome, circular. */
 [data-slot="combobox-trigger"][data-size="icon"] {
   min-height: 0;

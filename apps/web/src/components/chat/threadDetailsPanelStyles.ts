@@ -1,13 +1,14 @@
 const THREAD_DETAILS_PANEL_RESTING_BUTTON_SURFACE_CLASS = "bg-transparent shadow-none";
 
 const THREAD_DETAILS_PANEL_HOVER_SURFACE_CLASS =
-  "hover:!bg-surface-raised data-pressed:!bg-surface-raised";
+  "hover:!bg-foreground/[0.035] data-pressed:!bg-foreground/[0.06] dark:hover:!bg-foreground/[0.08] dark:data-pressed:!bg-foreground/[0.12]";
 
-const THREAD_DETAILS_PANEL_HALF_HOVER_SURFACE_CLASS = "hover:bg-surface-raised";
+const THREAD_DETAILS_PANEL_HALF_HOVER_SURFACE_CLASS =
+  "hover:bg-foreground/[0.035] dark:hover:bg-foreground/[0.08]";
 
 const THREAD_DETAILS_PANEL_ROW_SURFACE_CLASS = `${THREAD_DETAILS_PANEL_RESTING_BUTTON_SURFACE_CLASS} ${THREAD_DETAILS_PANEL_HOVER_SURFACE_CLASS}`;
-const THREAD_DETAILS_PANEL_SPLIT_BUTTON_SURFACE_CLASS = `${THREAD_DETAILS_PANEL_ROW_SURFACE_CLASS} data-popup-open:!bg-surface-raised`;
-const THREAD_DETAILS_PANEL_SPLIT_GROUP_SURFACE_CLASS = `${THREAD_DETAILS_PANEL_HOVER_SURFACE_CLASS} has-[[data-popup-open]]:bg-surface-raised`;
+const THREAD_DETAILS_PANEL_SPLIT_BUTTON_SURFACE_CLASS = `${THREAD_DETAILS_PANEL_ROW_SURFACE_CLASS} data-popup-open:!bg-foreground/[0.035] dark:data-popup-open:!bg-foreground/[0.08]`;
+const THREAD_DETAILS_PANEL_SPLIT_GROUP_SURFACE_CLASS = `${THREAD_DETAILS_PANEL_HOVER_SURFACE_CLASS} has-[[data-popup-open]]:bg-foreground/[0.035] dark:has-[[data-popup-open]]:bg-foreground/[0.08]`;
 
 export const THREAD_DETAILS_PANEL_ROW_CONTENT_CLASS = "gap-2.5 px-2.5 text-left";
 

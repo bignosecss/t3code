@@ -408,8 +408,10 @@ export function UsageRow({
     "aria-label": gt`${{ label }}: ${{ value: ariaValue }}`,
     "aria-describedby": description.length > 0 ? descriptionId : undefined,
     className: cn(
-      "col-span-3 grid h-6 grid-cols-subgrid items-center rounded-lg px-2.5 outline-none hover:bg-surface-raised focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-popup-open:bg-surface-raised",
-      opensUsage ? "group cursor-pointer active:bg-muted" : "cursor-default",
+      "col-span-3 grid h-6 grid-cols-subgrid items-center rounded-lg px-2.5 outline-none hover:bg-foreground/[0.035] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-popup-open:bg-foreground/[0.035] dark:hover:bg-foreground/[0.08] dark:data-popup-open:bg-foreground/[0.08]",
+      opensUsage
+        ? "group cursor-pointer active:bg-foreground/[0.06] dark:active:bg-foreground/[0.12]"
+        : "cursor-default",
     ),
   };
   return (

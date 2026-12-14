@@ -626,6 +626,13 @@ describe("bdesign variants and surfaces", () => {
     expect(style.height).not.toBe("36px");
     expect(style.minHeight).not.toBe("36px");
 
+    const value = trigger.querySelector<HTMLElement>('[data-slot="select-value"]');
+    const icon = trigger.querySelector<HTMLElement>('[data-slot="select-icon"]');
+    if (!value || !icon) throw new Error("Expected the select value and icon to render");
+    const restColor = style.color;
+    expect(getComputedStyle(value).color).toBe(restColor);
+    expect(getComputedStyle(icon).color).toBe(restColor);
+
     await userEvent.hover(trigger);
     await settleTransitions(trigger);
     const hoveredFill = getComputedStyle(trigger).backgroundColor;
@@ -633,6 +640,9 @@ describe("bdesign variants and surfaces", () => {
       getComputedStyle(screen.container.querySelector('[data-probe="muted"]')!).backgroundColor,
     );
     expect(hoveredFill).not.toBe("rgba(0, 0, 0, 0)");
+    const hoverColor = getComputedStyle(trigger).color;
+    expect(getComputedStyle(value).color).toBe(hoverColor);
+    expect(getComputedStyle(icon).color).toBe(hoverColor);
   });
 
   it("keeps a ghost input group transparent and the popover group glassy", async () => {
@@ -707,13 +717,13 @@ describe("bdesign variants and surfaces", () => {
 
     expect(getComputedStyle(utility).backgroundColor).toBe(getComputedStyle(token).backgroundColor);
 
-    document.documentElement.classList.add("dark");
+    applyThemePalette(BDESIGN_THEME_ID, "dark");
     try {
       expect(getComputedStyle(utility).backgroundColor).toBe(
         getComputedStyle(token).backgroundColor,
       );
     } finally {
-      document.documentElement.classList.remove("dark");
+      applyThemePalette(BDESIGN_THEME_ID);
     }
   });
 
