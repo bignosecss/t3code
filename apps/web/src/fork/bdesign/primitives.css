@@ -86,6 +86,19 @@
   box-shadow: none;
 }
 
+/* A custom wrapper that already owns a field's chrome paints the outline; the field adds none. */
+[data-slot="field-shell"]:has(:is(input, textarea):focus-visible) {
+  outline: var(--bd-focus-outline);
+  outline-offset: var(--bd-focus-offset);
+  box-shadow: none;
+  border-color: var(--bd-border-control);
+}
+
+[data-slot="field-shell"] :is(input, textarea):focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
 /* Menu, select, and command items read focus as a highlighted row, never an outline. */
 :where(
   [data-slot="menu-item"],
@@ -441,25 +454,37 @@
   font-size: 0.875rem;
 }
 
-[data-slot="input-group"] {
+/* Variants own their chrome: only the default group is an input box. The popover group
+   keeps its upstream glass fill and 1px edge. */
+[data-slot="input-group"]:not([data-variant="ghost"]):not([data-variant="popover"]) {
   border: 1px solid var(--bd-border-control);
   border-radius: var(--bd-rounded-md);
   background-color: var(--bd-input-bg);
   box-shadow: none;
 }
 
+[data-slot="input-group"][data-variant="ghost"] {
+  border-color: transparent;
+  background-color: transparent;
+  box-shadow: none;
+}
+
+[data-slot="input-group"][data-variant="ghost"]:hover {
+  background-color: var(--bd-surface-muted);
+}
+
 /* Outrank upstream's dark:bg-input/32 tint, which is more specific than the base rule. */
 :root.dark [data-slot="input-control"]:not([data-unstyled]),
 :root.dark [data-slot="textarea-control"]:not([data-unstyled]),
-:root.dark [data-slot="input-group"] {
+:root.dark [data-slot="input-group"]:not([data-variant="ghost"]):not([data-variant="popover"]) {
   background-color: var(--bd-input-bg);
 }
 
 /* ---------- Select / combobox triggers ---------- */
 
-[data-slot="select-trigger"],
-[data-slot="combobox-trigger"],
-[data-slot="autocomplete-trigger"] {
+[data-slot="select-trigger"]:not([data-variant="ghost"]),
+[data-slot="combobox-trigger"]:not([data-variant="ghost"]),
+[data-slot="autocomplete-trigger"]:not([data-variant="ghost"]) {
   min-height: var(--bd-input-height-md);
   border: 1px solid var(--bd-border-control);
   border-radius: var(--bd-rounded-md);
@@ -470,6 +495,30 @@
   transition:
     border-color var(--bd-state-duration) var(--bd-state-easing),
     background-color var(--bd-state-duration) var(--bd-state-easing);
+}
+
+/* A ghost trigger is not a field: no box, and the upstream size classes pick its height. */
+[data-slot="select-trigger"][data-variant="ghost"] {
+  border-color: transparent;
+  border-radius: var(--bd-rounded-md);
+  background-color: transparent;
+  color: var(--bd-content-secondary);
+  box-shadow: none;
+  transition:
+    border-color var(--bd-state-duration) var(--bd-state-easing),
+    background-color var(--bd-state-duration) var(--bd-state-easing),
+    color var(--bd-state-duration) var(--bd-state-easing);
+}
+
+[data-slot="select-trigger"][data-variant="ghost"]:is(:hover, [data-pressed], [data-popup-open]) {
+  background-color: var(--bd-surface-muted);
+  color: var(--bd-content-primary);
+}
+
+/* The value and icon inherit the trigger's rest/hover colour; their generic rules would pin them. */
+[data-slot="select-trigger"][data-variant="ghost"] [data-slot="select-value"],
+[data-slot="select-trigger"][data-variant="ghost"] [data-slot="select-icon"] {
+  color: inherit;
 }
 
 /* An icon-only trigger is an IconButton, not a text field: no input chrome, circular. */

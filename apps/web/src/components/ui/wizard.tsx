@@ -80,7 +80,7 @@ export function WizardSteps({
   const Step = onStepChange ? "button" : "div";
   return (
     <ol
-      className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-background p-1 ring-1 ring-black/5 dark:bg-white/4 dark:ring-white/5"
+      className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-background p-1 ring-1 ring-border/60 dark:bg-surface-raised"
       role="list"
       aria-label={gt`Setup progress`}
     >
@@ -95,7 +95,7 @@ export function WizardSteps({
               onStepChange &&
                 "cursor-pointer hover:bg-card disabled:cursor-default disabled:hover:bg-transparent",
               index === currentStep &&
-                "bg-card text-foreground shadow-xs ring-1 ring-inset ring-black/5 hover:bg-card dark:shadow-none dark:ring-white/5 forced-colors:bg-[Highlight]! forced-colors:text-[HighlightText]! forced-colors:forced-color-adjust-none forced-colors:[&_*]:text-[HighlightText]! forced-colors:[&_*]:bg-transparent!",
+                "bg-card text-foreground shadow-xs ring-1 ring-inset ring-border/60 hover:bg-card dark:shadow-none forced-colors:bg-[Highlight]! forced-colors:text-[HighlightText]! forced-colors:forced-color-adjust-none forced-colors:[&_*]:text-[HighlightText]! forced-colors:[&_*]:bg-transparent!",
             )}
             aria-current={index === currentStep ? "step" : undefined}
             aria-label={
@@ -112,7 +112,7 @@ export function WizardSteps({
                   ? "bg-primary text-primary-foreground ring-primary"
                   : index === currentStep
                     ? "bg-primary/10 text-primary ring-primary/30"
-                    : "bg-card text-muted-foreground ring-black/10 dark:bg-white/5 dark:ring-white/10",
+                    : "bg-card text-muted-foreground ring-border/70 dark:bg-surface-raised",
               )}
               aria-hidden
             >
@@ -148,7 +148,7 @@ export function WizardPanel({
   return (
     <div
       data-slot="dialog-panel"
-      className="flex min-h-0 min-w-0 flex-col bg-background/80 ring-1 ring-black/5 dark:bg-white/2 dark:ring-white/5"
+      className="flex min-h-0 min-w-0 flex-col bg-background/80 ring-1 ring-border/60 dark:bg-surface-raised/60"
     >
       <ScrollArea observeContent>
         <div className={cn("px-6 py-5", className)}>

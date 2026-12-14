@@ -694,6 +694,21 @@ html[data-theme-id] [data-app-sidebar]:is(.dark, .dark *) {
 }
 
 /* ============================================================
+   Floating surfaces
+   ============================================================ */
+
+[data-floating-surface] {
+  box-shadow: var(--bd-overlay-shadow);
+}
+
+/* The zoomable viewport is an image frame, not a panel: keep its 1px edge under the shadow. */
+[data-floating-surface][data-slot="zoomable-image"] {
+  box-shadow:
+    0 0 0 1px var(--bd-border-default),
+    var(--bd-overlay-shadow);
+}
+
+/* ============================================================
    Dialogs and toasts
    ============================================================ */
 

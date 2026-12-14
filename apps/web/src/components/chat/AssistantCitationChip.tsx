@@ -59,7 +59,7 @@ function useCitationSourceLinkProps(citation: AssistantCitation) {
 const flat = (text: string) => text.replace(/\s+/g, " ");
 
 export const citationCardClassName =
-  "block min-w-0 rounded-lg bg-black/10 px-2.5 py-1.5 text-start text-sm text-muted-foreground! no-underline! wrap-break-word hover:bg-black/14 focus-visible:outline-2 focus-visible:outline-ring dark:bg-black/35 dark:hover:bg-black/50";
+  "block min-w-0 rounded-lg bg-foreground/10 px-2.5 py-1.5 text-start text-sm text-muted-foreground! no-underline! wrap-break-word hover:bg-foreground/14 focus-visible:outline-2 focus-visible:outline-ring dark:bg-surface-raised dark:hover:bg-muted";
 
 export function CitationCardTitle({ children }: { children: ReactNode }) {
   return (

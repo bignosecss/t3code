@@ -16,6 +16,13 @@ import { Checkbox } from "~/components/ui/checkbox";
 import { Collapsible, CollapsiblePanel } from "~/components/ui/collapsible";
 import { Input } from "~/components/ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "~/components/ui/input-group";
+import {
+  Select,
+  SelectItem,
+  SelectPopup,
+  SelectTrigger,
+  SelectValue,
+} from "~/components/ui/select";
 
 import { render } from "../../../test/render";
 import { applyThemeCss, readAppliedThemeCss } from "../../themeCss";
@@ -587,5 +594,153 @@ describe("bdesign component primitives", () => {
       getComputedStyle(screen.container.querySelector('[data-probe="accent"]')!).backgroundColor,
     );
     expect(getComputedStyle(chip).minHeight).toBe("28px");
+  });
+});
+
+describe("bdesign variants and surfaces", () => {
+  it("keeps a ghost select borderless with a muted hover fill", async () => {
+    using _theme = applyBdesignTheme();
+    await using screen = await render(
+      <div>
+        <Select defaultValue="main">
+          <SelectTrigger size="xs" variant="ghost" aria-label="Branch">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectPopup>
+            <SelectItem value="main">main</SelectItem>
+          </SelectPopup>
+        </Select>
+        <span data-probe="muted" style={{ backgroundColor: "var(--bd-surface-muted)" }} />
+      </div>,
+    );
+
+    const trigger = screen.container.querySelector<HTMLElement>('[data-slot="select-trigger"]');
+    if (!trigger) throw new Error("Expected the select trigger to render");
+    expect(trigger.dataset.variant).toBe("ghost");
+
+    const style = getComputedStyle(trigger);
+    expect(style.borderTopColor).toBe("rgba(0, 0, 0, 0)");
+    expect(style.backgroundColor).toBe("rgba(0, 0, 0, 0)");
+    expect(style.borderRadius).toBe("10px");
+    // The skin must not force the 36px input height onto a compact ghost trigger.
+    expect(style.height).not.toBe("36px");
+    expect(style.minHeight).not.toBe("36px");
+
+    const value = trigger.querySelector<HTMLElement>('[data-slot="select-value"]');
+    const icon = trigger.querySelector<HTMLElement>('[data-slot="select-icon"]');
+    if (!value || !icon) throw new Error("Expected the select value and icon to render");
+    const restColor = style.color;
+    expect(getComputedStyle(value).color).toBe(restColor);
+    expect(getComputedStyle(icon).color).toBe(restColor);
+
+    await userEvent.hover(trigger);
+    await settleTransitions(trigger);
+    const hoveredFill = getComputedStyle(trigger).backgroundColor;
+    expect(hoveredFill).toBe(
+      getComputedStyle(screen.container.querySelector('[data-probe="muted"]')!).backgroundColor,
+    );
+    expect(hoveredFill).not.toBe("rgba(0, 0, 0, 0)");
+    const hoverColor = getComputedStyle(trigger).color;
+    expect(getComputedStyle(value).color).toBe(hoverColor);
+    expect(getComputedStyle(icon).color).toBe(hoverColor);
+  });
+
+  it("keeps a ghost input group transparent and the popover group glassy", async () => {
+    using _theme = applyBdesignTheme();
+    await using screen = await render(
+      <div>
+        <InputGroup variant="ghost">
+          <InputGroupInput aria-label="Find" />
+        </InputGroup>
+        <InputGroup variant="popover">
+          <InputGroupInput aria-label="Find in page" />
+        </InputGroup>
+        <span data-probe="muted" style={{ backgroundColor: "var(--bd-surface-muted)" }} />
+      </div>,
+    );
+
+    const ghost = screen.container.querySelector<HTMLElement>('[data-variant="ghost"]');
+    const popover = screen.container.querySelector<HTMLElement>('[data-variant="popover"]');
+    if (!ghost || !popover) throw new Error("Expected both input groups to render");
+
+    expect(ghost.matches('[data-slot="input-group"]')).toBe(true);
+    expect(getComputedStyle(ghost).borderTopColor).toBe("rgba(0, 0, 0, 0)");
+    expect(getComputedStyle(ghost).backgroundColor).toBe("rgba(0, 0, 0, 0)");
+
+    await userEvent.hover(ghost);
+    const hoveredFill = getComputedStyle(ghost).backgroundColor;
+    expect(hoveredFill).toBe(
+      getComputedStyle(screen.container.querySelector('[data-probe="muted"]')!).backgroundColor,
+    );
+    expect(hoveredFill).not.toBe("rgba(0, 0, 0, 0)");
+
+    // The popover variant owns upstream's glass fill; the skin must not flatten it.
+    expect(getComputedStyle(popover).backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+  });
+
+  it("rings a custom field shell once and keeps the inner field plain", async () => {
+    using _theme = applyBdesignTheme();
+    await using screen = await render(
+      <div data-slot="field-shell">
+        <input aria-label="Field" />
+      </div>,
+    );
+
+    const shell = screen.container.querySelector<HTMLElement>('[data-slot="field-shell"]');
+    const input = screen.container.querySelector<HTMLInputElement>("input");
+    if (!shell || !input) throw new Error("Expected the field shell to render");
+
+    await userEvent.tab();
+
+    expect(document.activeElement).toBe(input);
+    const style = getComputedStyle(shell);
+    expect(style.outlineStyle).toBe("solid");
+    expect(style.outlineWidth).toBe("2px");
+    expect(style.outlineOffset).toBe("2px");
+    expect(style.boxShadow).toBe("none");
+    expect(getComputedStyle(input).outlineStyle).toBe("none");
+    expect(getComputedStyle(input).boxShadow).toBe("none");
+  });
+
+  it("resolves the raised-surface utility to the host token in both appearances", async () => {
+    using _theme = applyBdesignTheme();
+    await using screen = await render(
+      <div>
+        <div className="bg-surface-raised" data-probe="utility" />
+        <span data-probe="token" style={{ backgroundColor: "var(--surface-raised)" }} />
+      </div>,
+    );
+
+    const utility = screen.container.querySelector<HTMLElement>('[data-probe="utility"]');
+    const token = screen.container.querySelector<HTMLElement>('[data-probe="token"]');
+    if (!utility || !token) throw new Error("Expected the surface probes to render");
+
+    expect(getComputedStyle(utility).backgroundColor).toBe(getComputedStyle(token).backgroundColor);
+
+    applyThemePalette(BDESIGN_THEME_ID, "dark");
+    try {
+      expect(getComputedStyle(utility).backgroundColor).toBe(
+        getComputedStyle(token).backgroundColor,
+      );
+    } finally {
+      applyThemePalette(BDESIGN_THEME_ID);
+    }
+  });
+
+  it("paints the floating-surface hook with the overlay shadow", async () => {
+    using _theme = applyBdesignTheme();
+    await using screen = await render(
+      <div>
+        <div className="shadow-lg" data-floating-surface="" data-probe="floating" />
+        <span data-probe="shadow" style={{ boxShadow: "var(--bd-overlay-shadow)" }} />
+      </div>,
+    );
+
+    const floating = screen.container.querySelector<HTMLElement>("[data-floating-surface]");
+    const probe = screen.container.querySelector<HTMLElement>('[data-probe="shadow"]');
+    if (!floating || !probe) throw new Error("Expected the floating surface to render");
+
+    expect(getComputedStyle(floating).boxShadow).not.toBe("none");
+    expect(getComputedStyle(floating).boxShadow).toBe(getComputedStyle(probe).boxShadow);
   });
 });
