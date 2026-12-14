@@ -67,6 +67,7 @@ const REQUIRED_DATA_ATTRIBUTES = [
   "data-settings-page-scroll",
   "data-settings-scroll-target",
   "data-settings-section",
+  'data-slot="field-shell"',
   "data-sidebar-control",
   "data-sidebar-row",
   "data-status-loop",
