@@ -48,6 +48,7 @@ const REQUIRED_DATA_ATTRIBUTES = [
   "data-context-chip",
   "data-composer-sync-status",
   "data-draft-project-trigger",
+  "data-floating-surface",
   "data-footnote-ref",
   "data-live-activity-focus",
   "data-live-tool-shine",

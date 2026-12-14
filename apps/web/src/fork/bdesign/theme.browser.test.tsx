@@ -691,4 +691,46 @@ describe("bdesign variants and surfaces", () => {
     expect(getComputedStyle(input).outlineStyle).toBe("none");
     expect(getComputedStyle(input).boxShadow).toBe("none");
   });
+
+  it("resolves the raised-surface utility to the host token in both appearances", async () => {
+    using _theme = applyBdesignTheme();
+    await using screen = await render(
+      <div>
+        <div className="bg-surface-raised" data-probe="utility" />
+        <span data-probe="token" style={{ backgroundColor: "var(--surface-raised)" }} />
+      </div>,
+    );
+
+    const utility = screen.container.querySelector<HTMLElement>('[data-probe="utility"]');
+    const token = screen.container.querySelector<HTMLElement>('[data-probe="token"]');
+    if (!utility || !token) throw new Error("Expected the surface probes to render");
+
+    expect(getComputedStyle(utility).backgroundColor).toBe(getComputedStyle(token).backgroundColor);
+
+    document.documentElement.classList.add("dark");
+    try {
+      expect(getComputedStyle(utility).backgroundColor).toBe(
+        getComputedStyle(token).backgroundColor,
+      );
+    } finally {
+      document.documentElement.classList.remove("dark");
+    }
+  });
+
+  it("paints the floating-surface hook with the overlay shadow", async () => {
+    using _theme = applyBdesignTheme();
+    await using screen = await render(
+      <div>
+        <div className="shadow-lg" data-floating-surface="" data-probe="floating" />
+        <span data-probe="shadow" style={{ boxShadow: "var(--bd-overlay-shadow)" }} />
+      </div>,
+    );
+
+    const floating = screen.container.querySelector<HTMLElement>("[data-floating-surface]");
+    const probe = screen.container.querySelector<HTMLElement>('[data-probe="shadow"]');
+    if (!floating || !probe) throw new Error("Expected the floating surface to render");
+
+    expect(getComputedStyle(floating).boxShadow).not.toBe("none");
+    expect(getComputedStyle(floating).boxShadow).toBe(getComputedStyle(probe).boxShadow);
+  });
 });
