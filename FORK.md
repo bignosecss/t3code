@@ -4,6 +4,18 @@ This fork adds a first-class `bdesign` theme for the Web and desktop clients. It
 runtime theme, not a replacement frontend: selecting any official theme removes the
 bdesign skin wholesale.
 
+## Branch layout
+
+- `main` mirrors the official stable release baseline and carries no fork commits. Move
+  it only with `git merge --ff-only <release-commit>` and push it to `origin/main`.
+- `build` is the long-lived fork branch: `main` plus the bdesign theme, fork identity,
+  and fixes not yet upstream. Sync it by merging `main`; do not rebase or force-push it
+  because shipped builds are tagged on this branch. Build dmgs from here.
+- `fix/<topic>` branches start from `upstream/main` (not `main`) in their own worktree
+  and are for upstream PRs. Delete them after merge or close. If the fork needs a fix
+  before upstream releases it, cherry-pick it onto `build` and drop the duplicate when
+  a later release merge includes it.
+
 ## Architecture
 
 ```
@@ -87,7 +99,7 @@ vp run fork:check                                    # verify committed artifact
 ## Upstream merge fences
 
 Everything else is additive. These files are the only expected conflicts when merging
-`upstream/main`:
+a new release into `build`:
 
 - `packages/shared/src/themePalettes.ts` — registers `BDESIGN_THEME`, ids, mobile exclusion.
 - `packages/shared/src/mobileTheme.ts` — filters web-only built-ins from mobile options.
@@ -136,9 +148,14 @@ Fork-owned new files:
 ## Merge procedure
 
 ```sh
-git fetch upstream
+git fetch upstream --tags
+# in the main checkout: advance the clean release mirror
 git switch main
-git merge upstream/main
+git merge --ff-only <release-commit>   # e.g. the latest chore(release): prepare vX.Y.Z on upstream/main
+git push origin main
+# in the build checkout:
+git switch build
+git merge main
 # resolve only the fence files above; keep fork intent while adopting new upstream APIs
 vp run fork:check
 vp run fork:sync:check           # if the bdesign checkout is available
@@ -154,13 +171,15 @@ packaging instead of silently losing part of the skin.
 
 ## Packaging
 
-1. Merge the feature branch into `main`.
+1. Check out `build` and confirm the tree is clean.
 2. macOS: `vp run dist:desktop:dmg` (or `:dmg:arm64` / `:dmg:x64`).
    The artifacts are unsigned; expect a one-time Gatekeeper bypass.
 3. No Mac: run **Build fork dmg** (`.github/workflows/fork-desktop-dmg.yml`) from
-   this fork's Actions tab, then download the dmg artifact.
+   this fork's Actions tab on the `build` branch, then download the dmg artifact.
 4. Linux: `vp run dist:desktop:linux` (AppImage + deb in `release/`).
 5. Install and verify theme switching, then repackage.
+6. Tag the shipped commit `bdesign-<upstream-version>-<date>-<arch>` so each dmg maps to
+   its upstream release and build commit.
 
 ## Known limits
 
