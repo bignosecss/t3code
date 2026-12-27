@@ -13,10 +13,13 @@
   --font-sans: var(--bd-font-sans);
   --font-mono: var(--bd-font-mono);
 
-  --workspace-gutter: 1rem;
+  /* bdesign's 20px page gutter and 48rem reading column. Wide/full chat widths stay
+     explicit user overrides from index.css's higher-specificity [data-chat-width] rules. */
+  --workspace-gutter: var(--bd-spacing-page-gutter);
   --workspace-gutter-start: calc(env(safe-area-inset-left) + var(--workspace-gutter));
   --workspace-gutter-end: calc(env(safe-area-inset-right) + var(--workspace-gutter));
   --workspace-topbar-height: 3rem;
+  --chat-content-max-width: var(--bd-spacing-content-max-width);
 
   --app-scrollbar-width: 8px;
   --shadow-composer: var(--bd-elevation-sm-shadow);
@@ -24,7 +27,9 @@
   --glass-opacity: 100%;
   --glass-blur: 0px;
 
-  /* Keep the appearance-contrast setting effective inside the skin. */
+  /* Keep the appearance-contrast setting effective inside the skin. `--bd-content-navigation`
+     stays on the generated role: it already clears AA on every surface, and there is no
+     matching `--contrast-*` role to bridge without aliasing it to secondary. */
   --bd-content-primary: var(--contrast-foreground);
   --bd-content-secondary: var(--contrast-muted-foreground);
   --bd-content-tertiary: var(--contrast-icon-muted);
