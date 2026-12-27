@@ -42,6 +42,23 @@ async function reloadRightPanelStore() {
 }
 
 describe("rightPanelStore", () => {
+  it("opens one Git graph tab and restores it after reload", async () => {
+    const store = useRightPanelStore.getState();
+    store.open(refA, "git-graph");
+    store.open(refA, "git-graph");
+    expect(
+      selectThreadRightPanelState(useRightPanelStore.getState().byThreadKey, refA).surfaces,
+    ).toEqual([{ id: "git-graph", kind: "git-graph" }]);
+    expect(selectActiveRightPanel(useRightPanelStore.getState().byThreadKey, refA)).toBe(
+      "git-graph",
+    );
+
+    await reloadRightPanelStore();
+    expect(selectActiveRightPanel(useRightPanelStore.getState().byThreadKey, refA)).toBe(
+      "git-graph",
+    );
+  });
+
   it("opens a hosted side chat's panel actions in its parent's panel until unhosted", () => {
     const store = useRightPanelStore.getState();
     const unhost = hostRightPanel(refB, refA);

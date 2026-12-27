@@ -3,7 +3,11 @@ import * as Schema from "effect/Schema";
 import { Atom, AtomRegistry } from "effect/reactivity";
 import { expect, it } from "vite-plus/test";
 
-import { revisionedQuery, workingTreeStatusRevision } from "./revisionedQuery.ts";
+import {
+  commitGraphStatusRevision,
+  revisionedQuery,
+  workingTreeStatusRevision,
+} from "./revisionedQuery.ts";
 
 const decodeStatus = Schema.decodeSync(VcsStatusResult);
 const status = (insertions: number, path = "a.txt", refName = "dev") =>
@@ -90,4 +94,35 @@ it("rereads the Uncommitted list when filesOmitted uses filesDigest at the same 
   await Promise.resolve();
   expect(reads).toBe(2);
   first();
+});
+
+it("rereads the commit graph when Git status reports a new HEAD or branch", async () => {
+  let reads = 0;
+  const query = Atom.make(() => (reads += 1)).pipe(Atom.keepAlive);
+  const registry = AtomRegistry.make();
+  const read = (current: VcsStatusResult) => {
+    const detail = commitGraphStatusRevision(current);
+    return registry.mount(revisionedQuery(query, null, detail === undefined ? {} : { detail }));
+  };
+  const base = status(0);
+
+  read({ ...base, headSha: "a".repeat(40), refName: "main" });
+  await Promise.resolve();
+  expect(reads).toBe(1);
+
+  read({ ...base, headSha: "a".repeat(40), refName: "main" });
+  await Promise.resolve();
+  expect(reads).toBe(1);
+
+  read({ ...base, headSha: "b".repeat(40), refName: "main" });
+  await Promise.resolve();
+  expect(reads).toBe(2);
+
+  read({ ...base, headSha: "b".repeat(40), refName: "feature" });
+  await Promise.resolve();
+  expect(reads).toBe(3);
+
+  read({ ...status(1), headSha: "b".repeat(40), refName: "feature" });
+  await Promise.resolve();
+  expect(reads).toBe(3);
 });

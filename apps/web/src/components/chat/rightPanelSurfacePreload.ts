@@ -16,6 +16,12 @@ export const loadThreadPullRequestsPanel = () =>
     default: module.ThreadPullRequestsPanel,
   }));
 
+export const loadGitGraphPanel = () => import("../gitGraph/GitGraphPanel");
+
+export function preloadGitGraphPanel(): void {
+  preloadChunk(loadGitGraphPanel);
+}
+
 export function preloadPullRequestDetailPanel(): void {
   preloadChunk(loadPullRequestDetailPanel);
 }
@@ -38,6 +44,9 @@ export function preloadRightPanelSurface(kind: RightPanelSurface["kind"]): void 
       return;
     case "pull-requests":
       preloadThreadPullRequestsPanel();
+      return;
+    case "git-graph":
+      preloadGitGraphPanel();
       return;
     default:
       return;

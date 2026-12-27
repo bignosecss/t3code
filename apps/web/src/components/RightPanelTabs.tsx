@@ -2,6 +2,7 @@ import { useAtomValue } from "@effect/atom-react";
 import { mSource, msg, T, useGT, useMessages } from "gt-react";
 import { contextMenuSourceOf } from "../contextMenuSource";
 import {
+  preloadGitGraphPanel,
   preloadPullRequestDetailPanel,
   preloadRightPanelSurface,
   preloadThreadPullRequestsPanel,
@@ -52,6 +53,7 @@ import {
   ChevronRight,
   FileDiff,
   Files,
+  GitGraph,
   Globe2,
   MessagesSquare,
   Plus,
@@ -187,6 +189,8 @@ export interface RightPanelTabsProps {
   onAddSubagents?: (() => void) | undefined;
   /** Absent where side chats are not offered. */
   onAddSideChat?: (() => void) | undefined;
+  /** Absent outside Git repositories and on servers without the Git graph. */
+  onAddGitGraph?: (() => void) | undefined;
   browserAvailable: boolean;
   terminalAvailable: boolean;
   diffAvailable: boolean;
@@ -366,6 +370,21 @@ function SurfaceMenuItem(props: {
   return <DisabledReasonTooltip reason={props.disabledReason} trigger={item} />;
 }
 
+const gitGraphAction = (onClick: (() => void) | undefined) =>
+  onClick
+    ? [
+        {
+          label: msg("Git graph"),
+          icon: GitGraph,
+          shortcut: "G",
+          available: true,
+          disabledReason: "",
+          onPreload: preloadGitGraphPanel,
+          onClick,
+        },
+      ]
+    : [];
+
 function RightPanelEmptyState(props: {
   open: boolean;
   onAddBrowser: () => void;
@@ -381,6 +400,8 @@ function RightPanelEmptyState(props: {
   onAddSubagents?: (() => void) | undefined;
   /** Absent where side chats are not offered. */
   onAddSideChat?: (() => void) | undefined;
+  /** Absent outside Git repositories and on servers without the Git graph. */
+  onAddGitGraph?: (() => void) | undefined;
   browserAvailable: boolean;
   terminalAvailable: boolean;
   diffAvailable: boolean;
@@ -429,6 +450,7 @@ function RightPanelEmptyState(props: {
       disabledReason: messages(SURFACE_UNAVAILABLE_HINTS.diff),
       onClick: props.onAddDiff,
     },
+    ...gitGraphAction(props.onAddGitGraph),
     {
       label: msg("Pull request"),
       icon: PullRequestGlyph.pullRequest,
@@ -683,6 +705,8 @@ function surfaceTitle(
       return resolve(msg("Linked items"));
     case "subagents":
       return resolve(msg("Subagents"));
+    case "git-graph":
+      return resolve(msg("Git graph"));
     case "issue":
       // A git host numbers its issues; a tracker with keys of its own, such as Linear, names them.
       return /^\d+$/.test(surface.key) ? `#${surface.key}` : surface.key;
@@ -785,6 +809,8 @@ function SurfaceIcon({
       );
     case "pull-requests":
       return <PullRequestGlyph.link className="size-3 shrink-0" />;
+    case "git-graph":
+      return <GitGraph className="size-3 shrink-0" />;
     case "subagents":
       return (
         <>
@@ -1395,6 +1421,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
       disabledReason: messages(SURFACE_DISABLED_REASONS.diff),
       onClick: props.onAddDiff,
     },
+    ...gitGraphAction(props.onAddGitGraph),
     {
       label: msg("Pull request"),
       icon: PullRequestGlyph.pullRequest,
@@ -1992,6 +2019,7 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
             onAddDevice={props.onAddDevice}
             onAddSubagents={props.onAddSubagents}
             onAddSideChat={props.onAddSideChat}
+            onAddGitGraph={props.onAddGitGraph}
             browserAvailable={props.browserAvailable}
             terminalAvailable={props.terminalAvailable}
             diffAvailable={props.diffAvailable}
