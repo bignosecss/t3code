@@ -53,6 +53,7 @@ const REQUIRED_DATA_ATTRIBUTES = [
   "data-draft-project-trigger",
   "data-floating-card",
   "data-floating-surface",
+  "data-ghost-bar",
   "data-git-action-detail",
   "data-footnote-ref",
   "data-live-activity-focus",

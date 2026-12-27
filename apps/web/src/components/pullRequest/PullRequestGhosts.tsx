@@ -43,7 +43,13 @@ import { resolveFilterOptions } from "./pullRequestListOptions";
 import { changeRequestTermKind } from "./changeRequestTerm";
 
 export function GhostBar({ className }: { className?: string | undefined }) {
-  return <span aria-hidden className={cn("block h-3 rounded bg-muted-foreground/15", className)} />;
+  return (
+    <span
+      aria-hidden
+      data-ghost-bar=""
+      className={cn("block h-3 rounded bg-muted-foreground/15", className)}
+    />
+  );
 }
 
 const TITLE_WIDTHS = ["w-3/5", "w-2/5", "w-1/2", "w-2/3", "w-2/5", "w-3/5", "w-1/2"];

@@ -957,6 +957,24 @@ li:not([aria-current="page"]):hover [data-slot="workspace-breadcrumb-text"] {
   transition-timing-function: var(--bd-motion-stream-in-timing-function);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  [data-chat-markdown][data-streaming] [data-bd-blur-unit] {
+    filter: blur(0);
+    transition:
+      opacity var(--bd-motion-blur-in-duration) var(--bd-motion-blur-in-timing-function)
+        var(--bd-blur-delay, 0ms),
+      filter var(--bd-motion-blur-in-duration) var(--bd-motion-blur-in-timing-function)
+        var(--bd-blur-delay, 0ms);
+  }
+
+  @starting-style {
+    [data-chat-markdown][data-streaming] [data-bd-blur-unit] {
+      opacity: 0;
+      filter: blur(4px);
+    }
+  }
+}
+
 /* Host layout-animation primitives snap under bdesign; their data-slot hooks are the seam. */
 [data-slot="animated-height"],
 [data-slot="animated-width"],
@@ -983,23 +1001,67 @@ li:not([aria-current="page"]):hover [data-slot="workspace-breadcrumb-text"] {
   transition-property: none;
 }
 
-/* Only `spin` may loop under bdesign; status words and static fills carry the state. */
+/* v0.7.0 activity loops. Status pulse/ping come from the upstream state-gated
+   `motion-safe:animate-status-*` classes, so idle dots stay still. Skeletons sweep one
+   narrow band and shimmer uses the fixed-width linear highlight from the motion tokens. */
+@keyframes bd-skeleton-sweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
 [data-slot="skeleton"],
-[data-status-loop] {
+[data-status-loop="skeleton"] {
+  position: relative;
+  overflow: hidden;
   animation: none;
+}
+
+[data-slot="skeleton"] {
+  background-color: var(--bd-surface-muted);
+}
+
+[data-ghost-bar] {
+  background-color: var(--bd-surface-muted);
+}
+
+[data-slot="skeleton"]::after,
+[data-status-loop="skeleton"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--bd-content-secondary) 22%, transparent) 50%,
+    transparent 100%
+  );
+  background-repeat: no-repeat;
+  background-size: 40% 100%;
+  transform: translateX(-100%);
+  animation: bd-skeleton-sweep var(--bd-motion-skeleton-duration)
+    var(--bd-motion-skeleton-timing-function) infinite;
 }
 
 [data-live-activity-focus],
-[data-live-activity-focus] * {
-  animation: none;
-}
-
-[data-live-activity-focus] {
-  opacity: 0;
+[data-live-activity-focus] > * {
+  animation-duration: var(--bd-motion-shimmer-duration);
+  animation-timing-function: var(--bd-motion-shimmer-timing-function);
 }
 
 [data-live-tool-shine] {
-  animation: none;
-  background-image: none;
-  color: var(--bd-content-primary);
+  animation-duration: var(--bd-motion-shimmer-duration);
+  animation-timing-function: var(--bd-motion-shimmer-timing-function);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="skeleton"]::after,
+  [data-status-loop="skeleton"]::after {
+    animation: none;
+    display: none;
+  }
 }

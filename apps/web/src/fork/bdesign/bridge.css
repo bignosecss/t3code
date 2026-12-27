@@ -41,6 +41,7 @@
   --bd-focus-offset: 2px;
   --bd-state-duration: 150ms;
   --bd-state-easing: cubic-bezier(0.4, 0, 0.2, 1);
+  --bd-blur-delay: 0ms;
   --bd-overlay-shadow: var(--bd-elevation-overlay-shadow);
   --bd-surface-shadow: var(--bd-elevation-sm-shadow);
 
@@ -71,7 +72,7 @@
   --command-active-bg: var(--bd-surface-muted);
   --command-active-fg: var(--bd-content-primary);
 
-  /* T6: only `spin` may loop, and it runs on the 800ms token. */
+  /* Spinner runs on the 800ms spin token. */
   --animate-spin: spin var(--bd-motion-spin-duration) linear infinite;
 }
 

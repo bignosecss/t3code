@@ -230,6 +230,7 @@ import type { Element as HastElement } from "hast";
 import { matchInlineSkills } from "@t3tools/shared/inlineSkills";
 import { collectComposerModelMentions } from "@t3tools/client-runtime/composer-model-mentions";
 import { splitMarkdownStreamBlocks, type MarkdownStreamBlocks } from "./chat/markdownStreamBlocks";
+import { addStreamingBlurUnits } from "./chat/markdownStreamBlur";
 import { MarkdownMermaidCodeBlock } from "./chat/MarkdownMermaidCodeBlock";
 import { MarkdownTable } from "./chat/MarkdownTable";
 import { MarkdownDetails } from "./chat/MarkdownDetails";
@@ -2515,12 +2516,15 @@ const MarkdownSource = memo(function MarkdownSource({
   offset,
   markdown,
   cache,
+  blurUnits = false,
 }: {
   text: string;
   offset: number;
   markdown: WordsHastOptions;
   /** The text will not change again; streamed text would only fill the cache with prefixes. */
   cache: boolean;
+  /** Wrap prose units so newly inserted spans get the bdesign blur-in transition. */
+  blurUnits?: boolean;
 }) {
   const render = markdownRenderer(markdown);
   const entry = render.parse(text, offset);
@@ -2529,11 +2533,14 @@ const MarkdownSource = memo(function MarkdownSource({
     if (cache) render.remember(entry);
   }, [render, entry, cache]);
   const islandState = use(ChatMarkdownRendererContext);
+  const tree = blurUnits ? addStreamingBlurUnits(entry.tree) : entry.tree;
   return (
     <ChatMarkdownTextContext value={text}>
       {islandState
-        ? renderHastWithIslands(entry.tree, markdownIslandOptions(islandState))
-        : render.element(entry)}
+        ? renderHastWithIslands(tree, markdownIslandOptions(islandState))
+        : blurUnits
+          ? render.elementFromTree(tree)
+          : render.element(entry)}
     </ChatMarkdownTextContext>
   );
 });
@@ -2645,6 +2652,7 @@ function ChatMarkdown({
             markdown={markdown}
             // Every block before the last is finished, so its parse can be reused.
             cache={!props.isStreaming}
+            blurUnits={props.isStreaming === true}
           />,
         ];
 

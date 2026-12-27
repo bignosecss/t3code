@@ -1,4 +1,5 @@
 import { BDESIGN_THEME_ID } from "@t3tools/shared/themePalettes";
+import type { CSSProperties } from "react";
 import { describe, expect, it } from "vite-plus/test";
 import { userEvent } from "vite-plus/test/browser";
 
@@ -981,6 +982,38 @@ describe("bdesign audit fixes", () => {
     expect(style.maxWidth).toBe("768px");
     expect(style.paddingLeft).toBe("20px");
     expect(style.paddingTop).toBe("24px");
+  });
+
+  it("drives stream-in blur, skeleton sweep, and status pulse motion", async () => {
+    using _theme = applyBdesignTheme();
+    await using screen = await render(
+      <div>
+        <div data-chat-markdown="" data-streaming="">
+          <p>
+            <span data-bd-blur-unit="" style={{ "--bd-blur-delay": "40ms" } as CSSProperties}>
+              Hello
+            </span>
+          </p>
+        </div>
+        <div data-slot="skeleton" />
+        <span data-status-loop="pulse" className="motion-safe:animate-status-pulse" />
+      </div>,
+    );
+
+    const unit = screen.container.querySelector<HTMLElement>("[data-bd-blur-unit]")!;
+    const style = getComputedStyle(unit);
+    expect(style.transitionProperty).toContain("opacity");
+    expect(style.transitionProperty).toContain("filter");
+    expect(style.transitionDuration).toContain("0.15s");
+    expect(style.transitionDelay).toContain("0.04s");
+
+    const skeleton = screen.container.querySelector<HTMLElement>('[data-slot="skeleton"]')!;
+    const sweep = getComputedStyle(skeleton, "::after");
+    expect(sweep.animationName).toBe("bd-skeleton-sweep");
+    expect(sweep.animationDuration).toBe("1.4s");
+
+    const pulse = screen.container.querySelector<HTMLElement>('[data-status-loop="pulse"]')!;
+    expect(getComputedStyle(pulse).animationName).toBe("status-pulse");
   });
 
   it("renders the right-panel launcher on the muted surface with navigation labels", async () => {
