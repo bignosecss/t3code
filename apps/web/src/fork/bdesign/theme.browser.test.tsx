@@ -1016,6 +1016,83 @@ describe("bdesign audit fixes", () => {
     expect(getComputedStyle(pulse).animationName).toBe("status-pulse");
   });
 
+  it("styles the Git Graph panel, annotations, and preview browser chrome", async () => {
+    using _theme = applyBdesignTheme();
+    await using screen = await render(
+      <div>
+        <div data-git-graph-panel="">
+          <header data-git-graph-header="">Commits</header>
+          <div data-git-graph-row="">
+            <span data-git-graph-ref="">main</span>
+          </div>
+          <div data-git-graph-details="">
+            <button type="button" data-git-graph-file-row="">
+              file.ts
+            </button>
+          </div>
+          <div data-git-graph-message="">No commits yet</div>
+        </div>
+        <div data-diff-comment-annotation="">Comment</div>
+        <div data-image-annotation-toolbar="" className="backdrop-blur-xl">
+          Toolbar
+        </div>
+        <div data-preview-browser-toolbar="">Toolbar</div>
+        <div data-preview-browser-dialog="" className="shadow-lg">
+          Dialog
+        </div>
+        <div data-preview-browser-badge="" className="backdrop-blur-sm">
+          800 × 600
+        </div>
+        <div data-browser-resize-grip="" />
+        <span data-probe="surface" style={{ backgroundColor: "var(--bd-surface-default)" }} />
+        <span data-probe="muted" style={{ backgroundColor: "var(--bd-surface-muted)" }} />
+        <span data-probe="accent" style={{ backgroundColor: "var(--bd-accent-container)" }} />
+        <span data-probe="primary" style={{ color: "var(--bd-content-primary)" }} />
+        <span data-probe="shadow" style={{ boxShadow: "var(--bd-overlay-shadow)" }} />
+      </div>,
+    );
+
+    const probe = (name: string) =>
+      getComputedStyle(screen.container.querySelector<HTMLElement>(`[data-probe="${name}"]`)!);
+    const header = screen.container.querySelector<HTMLElement>("[data-git-graph-header]")!;
+    const row = screen.container.querySelector<HTMLElement>("[data-git-graph-row]")!;
+    const ref = screen.container.querySelector<HTMLElement>("[data-git-graph-ref]")!;
+    const details = screen.container.querySelector<HTMLElement>("[data-git-graph-details]")!;
+    const fileRow = screen.container.querySelector<HTMLButtonElement>("[data-git-graph-file-row]")!;
+
+    expect(getComputedStyle(header).backgroundColor).toBe(probe("surface").backgroundColor);
+    expect(getComputedStyle(row).color).toBe(probe("primary").color);
+    await userEvent.hover(row);
+    await settleTransitions(row);
+    expect(getComputedStyle(row).backgroundColor).toBe(probe("muted").backgroundColor);
+    expect(getComputedStyle(ref).borderRadius).toBe("8px");
+    expect(getComputedStyle(ref).backgroundColor).toBe(probe("muted").backgroundColor);
+    expect(getComputedStyle(details).borderRadius).toBe("10px");
+    await userEvent.hover(fileRow);
+    await settleTransitions(fileRow);
+    expect(getComputedStyle(fileRow).backgroundColor).toBe(probe("muted").backgroundColor);
+
+    const diffComment = screen.container.querySelector<HTMLElement>(
+      "[data-diff-comment-annotation]",
+    )!;
+    expect(getComputedStyle(diffComment).backgroundColor).toBe(probe("accent").backgroundColor);
+
+    const toolbar = screen.container.querySelector<HTMLElement>("[data-image-annotation-toolbar]")!;
+    const dialog = screen.container.querySelector<HTMLElement>("[data-preview-browser-dialog]")!;
+    const badge = screen.container.querySelector<HTMLElement>("[data-preview-browser-badge]")!;
+    for (const element of [toolbar, dialog, badge]) {
+      const style = getComputedStyle(element);
+      expect(style.boxShadow).toBe(probe("shadow").boxShadow);
+      expect(style.backdropFilter).toBe("none");
+    }
+    const browserToolbar = screen.container.querySelector<HTMLElement>(
+      "[data-preview-browser-toolbar]",
+    )!;
+    expect(getComputedStyle(browserToolbar).backgroundColor).toBe(probe("surface").backgroundColor);
+    const grip = screen.container.querySelector<HTMLElement>("[data-browser-resize-grip]")!;
+    expect(getComputedStyle(grip).color).not.toBe("rgba(0, 0, 0, 0)");
+  });
+
   it("renders the right-panel launcher on the muted surface with navigation labels", async () => {
     using _theme = applyBdesignTheme();
     await using screen = await render(

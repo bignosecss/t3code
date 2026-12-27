@@ -45,6 +45,14 @@
   --bd-overlay-shadow: var(--bd-elevation-overlay-shadow);
   --bd-surface-shadow: var(--bd-elevation-sm-shadow);
 
+  /* Git Graph lane palette: semantic bdesign hues instead of raw data-viz colors. */
+  --git-graph-lane-1: var(--bd-info-base);
+  --git-graph-lane-2: var(--bd-warning-base);
+  --git-graph-lane-3: var(--bd-success-base);
+  --git-graph-lane-4: var(--bd-accent-text);
+  --git-graph-lane-5: var(--bd-error-base);
+  --git-graph-lane-6: var(--bd-content-secondary);
+
   /* Compact desktop equivalents of bdesign's 40/48/56px controls. */
   --bd-control-height-xs: 1.5rem;
   --bd-control-height-sm: 1.75rem;

@@ -775,6 +775,174 @@ li:not([aria-current="page"]):hover [data-slot="workspace-breadcrumb-text"] {
 }
 
 /* ============================================================
+   Git Graph
+   ============================================================ */
+
+[data-git-graph-panel] {
+  color: var(--bd-content-primary);
+}
+
+[data-git-graph-message] {
+  color: var(--bd-content-secondary);
+  font-size: 0.875rem;
+  line-height: 1.4286;
+}
+
+[data-git-graph-header] {
+  border-bottom-color: var(--bd-border-default);
+  background-color: var(--bd-surface-default);
+  color: var(--bd-content-secondary);
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+[data-git-graph-row] {
+  background-color: transparent;
+  color: var(--bd-content-primary);
+  transition: background-color var(--bd-state-duration) var(--bd-state-easing);
+}
+
+[data-git-graph-row]:hover,
+[data-git-graph-row]:focus-within {
+  background-color: var(--bd-surface-muted);
+}
+
+[data-git-graph-ref] {
+  border: 1px solid var(--bd-border-default);
+  border-radius: var(--bd-rounded-sm);
+  background-color: var(--bd-surface-muted);
+  color: var(--bd-content-secondary);
+  padding-inline: 0.375rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.3333;
+}
+
+[data-git-graph-details] {
+  border: 1px solid var(--bd-border-default);
+  border-radius: var(--bd-rounded-md);
+  background-color: var(--bd-surface-default);
+}
+
+[data-git-graph-file-row] {
+  border-radius: var(--bd-rounded-sm);
+  color: var(--bd-content-primary);
+  transition: background-color var(--bd-state-duration) var(--bd-state-easing);
+}
+
+[data-git-graph-file-row]:hover {
+  background-color: var(--bd-surface-muted);
+}
+
+[data-git-graph-file-row]:focus-visible {
+  outline: var(--bd-focus-outline);
+  outline-offset: var(--bd-focus-offset);
+  box-shadow: none;
+}
+
+/* ============================================================
+   Diff and image annotations
+   ============================================================ */
+
+[data-diff-comment-annotation] {
+  border-inline-start-color: var(--bd-accent-text);
+  background-color: var(--bd-accent-container);
+  color: var(--bd-accent-container-foreground);
+}
+
+[data-diff-comment-annotation] svg {
+  color: var(--bd-accent-text);
+}
+
+[data-diff-comment-annotation]::selection,
+[data-diff-comment-annotation] *::selection {
+  background-color: var(--bd-accent-base);
+  color: var(--bd-accent-foreground);
+}
+
+[data-image-annotation-label] {
+  border: 1px solid var(--bd-border-default);
+  border-radius: var(--bd-rounded-md);
+  background-color: var(--bd-surface-default);
+  box-shadow: var(--bd-overlay-shadow);
+}
+
+[data-image-annotation-toolbar] {
+  border: 1px solid var(--bd-border-default);
+  border-radius: var(--bd-rounded-lg);
+  background-color: var(--bd-surface-default);
+  color: var(--bd-content-primary);
+  box-shadow: var(--bd-overlay-shadow);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+[data-image-annotation-swatch] {
+  border-radius: var(--bd-rounded-full);
+}
+
+[data-image-annotation-swatch]:hover {
+  background-color: var(--bd-surface-muted);
+}
+
+[data-image-annotation-swatch][aria-checked="true"] {
+  background-color: var(--bd-accent-muted-container);
+}
+
+/* ============================================================
+   Preview browser chrome
+   ============================================================ */
+
+[data-preview-browser-toolbar] {
+  border-color: var(--bd-border-default);
+  background-color: var(--bd-surface-default);
+  color: var(--bd-content-secondary);
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+
+[data-preview-browser-dialog] {
+  border: 1px solid var(--bd-border-default);
+  border-radius: var(--bd-rounded-lg);
+  background-color: var(--bd-surface-default);
+  color: var(--bd-content-primary);
+  box-shadow: var(--bd-overlay-shadow);
+}
+
+[data-preview-browser-overlay] {
+  background-color: var(--bd-surface-page);
+  color: var(--bd-content-primary);
+}
+
+[data-preview-browser-viewport="active"] {
+  box-shadow:
+    0 0 0 1px var(--bd-border-default),
+    var(--bd-elevation-sm-shadow);
+}
+
+[data-preview-browser-badge] {
+  border: 1px solid var(--bd-border-default);
+  border-radius: var(--bd-rounded-md);
+  background-color: var(--bd-surface-default);
+  color: var(--bd-content-primary);
+  box-shadow: var(--bd-overlay-shadow);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  font-size: 0.6875rem;
+  line-height: 1.3333;
+}
+
+[data-browser-resize-grip] {
+  color: var(--bd-content-secondary);
+}
+
+[data-browser-resize-handle]:hover [data-browser-resize-grip],
+[data-browser-resize-handle]:focus-visible [data-browser-resize-grip],
+[data-browser-resize-handle]:active [data-browser-resize-grip] {
+  color: var(--bd-content-primary);
+}
+
+/* ============================================================
    Updates and status surfaces
    ============================================================ */
 

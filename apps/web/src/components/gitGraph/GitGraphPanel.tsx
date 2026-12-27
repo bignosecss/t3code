@@ -32,12 +32,12 @@ const ROW_H = 28;
 const MID_Y = ROW_H / 2;
 const LANE_W = 14;
 const LANE_COLORS = [
-  "light-dark(#2a78d6, #3987e5)",
-  "light-dark(#eb6834, #d95926)",
-  "light-dark(#0aa672, #199e70)",
-  "light-dark(#9c6903, #c98500)",
-  "light-dark(#da6f98, #d55181)",
-  "light-dark(#6250d6, #9085e9)",
+  "var(--git-graph-lane-1, light-dark(#2a78d6, #3987e5))",
+  "var(--git-graph-lane-2, light-dark(#eb6834, #d95926))",
+  "var(--git-graph-lane-3, light-dark(#0aa672, #199e70))",
+  "var(--git-graph-lane-4, light-dark(#9c6903, #c98500))",
+  "var(--git-graph-lane-5, light-dark(#da6f98, #d55181))",
+  "var(--git-graph-lane-6, light-dark(#6250d6, #9085e9))",
 ] as const;
 
 const laneX = (lane: number) => LANE_W / 2 + lane * LANE_W;
@@ -53,7 +53,10 @@ const FILE_CHANGE_KINDS = {
 
 function GitGraphMessage(props: { title: string; onRetry?: (() => void) | undefined }) {
   return (
-    <div className="flex h-full min-h-0 flex-col items-center justify-center gap-3 p-4 text-center text-sm text-muted-foreground">
+    <div
+      data-git-graph-message=""
+      className="flex h-full min-h-0 flex-col items-center justify-center gap-3 p-4 text-center text-sm text-muted-foreground"
+    >
       <p role="status" className="break-words">
         {props.title}
       </p>
@@ -120,6 +123,7 @@ function CommitFiles(props: {
           <li key={`${file.previousPath ?? ""}\u0000${file.path}`}>
             <button
               type="button"
+              data-git-graph-file-row=""
               className="flex w-full cursor-pointer items-center gap-2 rounded-sm px-2 py-1 text-left text-xs outline-none hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70"
               aria-label={`${label}: ${file.path}`}
               onClick={() => props.onOpenCommit(props.sha)}
@@ -175,7 +179,10 @@ function GitGraphRows(props: {
           >
             <SharedTooltipTrigger
               render={
-                <div className="flex min-h-7 items-center gap-2 px-2 focus-within:bg-accent/50 hover:bg-accent/50" />
+                <div
+                  data-git-graph-row=""
+                  className="flex min-h-7 items-center gap-2 px-2 focus-within:bg-accent/50 hover:bg-accent/50"
+                />
               }
               label={
                 <div className="max-h-48 space-y-1 overflow-auto wrap-anywhere">
@@ -239,7 +246,10 @@ function GitGraphRows(props: {
                 </svg>
                 <span className="flex min-w-0 flex-1 items-center gap-2">
                   {refs ? (
-                    <span className="flex min-w-0 max-w-1/2 items-center gap-1 rounded-sm border border-border bg-muted/50 px-1 font-mono text-2xs">
+                    <span
+                      data-git-graph-ref=""
+                      className="flex min-w-0 max-w-1/2 items-center gap-1 rounded-sm border border-border bg-muted/50 px-1 font-mono text-2xs"
+                    >
                       <span className="truncate">{commit.refs[0]}</span>
                       {commit.refs.length > 1 ? (
                         <span className="shrink-0 text-muted-foreground">
@@ -271,7 +281,10 @@ function GitGraphRows(props: {
               </InlineButton>
             </SharedTooltipTrigger>
             {expanded ? (
-              <div className="mx-2 mb-1.5 rounded-sm border border-border/70 bg-muted/20 py-0.5">
+              <div
+                data-git-graph-details=""
+                className="mx-2 mb-1.5 rounded-sm border border-border/70 bg-muted/20 py-0.5"
+              >
                 <div className="flex items-center justify-between gap-2 px-2 py-1 text-xs">
                   <span className="font-medium">
                     <T>Changed files</T>
@@ -373,7 +386,8 @@ export default function GitGraphPanel(props: {
   }
   const data = graph.data;
   if (!data?.commits.length) {
-    if (graph.isPending || (!data && !graph.error)) return <GitGraphMessage title={gt`Loading`} />;
+    if (graph.isPending || (!data && !graph.error))
+      return <GitGraphMessage title={gt`Loading commit graph...`} />;
     return (
       <GitGraphMessage
         title={graph.error ?? (data?.isRepo ? gt`No commits yet` : gt`Not a Git repository`)}
@@ -385,8 +399,15 @@ export default function GitGraphPanel(props: {
   const count = data.commits.length;
   const refreshLabel = graph.isPending ? gt`Refreshing…` : gt`Refresh`;
   return (
-    <div className="flex h-full min-h-0 flex-col" aria-busy={graph.isPending}>
-      <header className="flex items-center justify-between gap-2 border-b border-border px-2 py-1 text-xs text-muted-foreground">
+    <div
+      data-git-graph-panel=""
+      className="flex h-full min-h-0 flex-col"
+      aria-busy={graph.isPending}
+    >
+      <header
+        data-git-graph-header=""
+        className="flex items-center justify-between gap-2 border-b border-border px-2 py-1 text-xs text-muted-foreground"
+      >
         <span role="status" className="min-w-0 wrap-anywhere">
           <T>Commits</T> · {count}
           {data.truncated ? "+" : null}
