@@ -1280,6 +1280,7 @@ function RightPanelTab(
     <div
       data-active-tab={props.active}
       data-selected-tab={props.selected || undefined}
+      data-right-panel-tab=""
       onClick={(event) => {
         if (event.target === event.currentTarget) onActivate(surface, event.shiftKey);
       }}

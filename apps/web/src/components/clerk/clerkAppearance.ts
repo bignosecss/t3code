@@ -30,7 +30,8 @@ export const clerkAppearance = {
   },
   elements: {
     modalBackdrop: "dialog-backdrop z-50",
-    cardBox: "dialog-glass rounded-2xl border",
+    // Clerk elements only accept class names; `bd-floating-card` is the fork's bdesign skin hook.
+    cardBox: "bd-floating-card dialog-glass rounded-2xl border",
     card: "border-0 bg-transparent shadow-none",
     footer: "bg-transparent bg-none",
     header: "items-start text-start",

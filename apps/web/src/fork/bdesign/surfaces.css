@@ -2,6 +2,10 @@
    Targets data-slot / data-* hooks only. Plain CSS for the runtime theme engine:
    no Tailwind directives and no resource-loading declarations. */
 
+body {
+  text-autospace: normal;
+}
+
 /* ============================================================
    App shell and sidebar
    ============================================================ */
@@ -137,8 +141,16 @@ html[data-theme-id] [data-app-sidebar]:is(.dark, .dark *) {
 }
 
 [data-slot="workspace-breadcrumb-text"] {
-  color: var(--bd-content-primary);
+  color: var(--bd-content-navigation);
   font-weight: 500;
+}
+
+[aria-current="page"] [data-slot="workspace-breadcrumb-text"] {
+  color: var(--bd-content-primary);
+}
+
+li:not([aria-current="page"]):hover [data-slot="workspace-breadcrumb-text"] {
+  color: var(--bd-content-primary);
 }
 
 [data-workspace-area="conversation"],
@@ -248,11 +260,19 @@ html[data-theme-id] [data-app-sidebar]:is(.dark, .dark *) {
   line-height: 1.25rem;
 }
 
+[data-chat-markdown] :is(p, ul, ol, blockquote, dl) {
+  max-width: var(--bd-spacing-measure-prose);
+}
+
+:lang(zh) [data-chat-markdown] :is(p, ul, ol, blockquote, dl),
+[data-chat-markdown]:lang(zh) :is(p, ul, ol, blockquote, dl) {
+  max-width: var(--bd-spacing-measure-prose-cjk);
+}
+
 [data-chat-markdown] :is(h1, h2, h3, h4, h5, h6) {
   color: var(--bd-content-primary);
   font-family: var(--font-sans);
   font-weight: 700;
-  letter-spacing: -0.01em;
 }
 
 [data-chat-markdown] h1 {
@@ -382,7 +402,7 @@ html[data-theme-id] [data-app-sidebar]:is(.dark, .dark *) {
 }
 
 [data-slot="composer-host"] {
-  border-radius: var(--bd-rounded-2xl);
+  border-radius: var(--bd-rounded-lg);
   box-shadow: var(--bd-elevation-sm-shadow);
 }
 
@@ -392,11 +412,11 @@ html[data-theme-id] [data-app-sidebar]:is(.dark, .dark *) {
 }
 
 [data-chat-composer-main-surface="true"] {
-  border-radius: var(--bd-rounded-2xl);
+  border-radius: var(--bd-rounded-lg);
 }
 
 [data-chat-composer-surface="true"] {
-  border-radius: var(--bd-rounded-2xl);
+  border-radius: var(--bd-rounded-lg);
 }
 
 [data-chat-composer-form="true"] [contenteditable="true"] {
@@ -444,12 +464,65 @@ html[data-theme-id] [data-app-sidebar]:is(.dark, .dark *) {
 [data-chat-composer-stack="true"] h1 {
   color: var(--bd-content-primary);
   font-weight: 700;
-  letter-spacing: -0.02em;
 }
 
 [data-draft-project-trigger] {
   color: var(--bd-accent-text);
   font-weight: 500;
+}
+
+[data-slot="composer-banner"] {
+  color: var(--bd-content-primary);
+}
+
+[data-composer-banner-surface]::before {
+  border-color: var(--bd-border-default);
+  border-radius: var(--bd-rounded-lg);
+  background: var(--bd-surface-default);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+[data-composer-banner-surface="attached"]::before {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
+[data-composer-banner-surface][data-variant="error"] {
+  color: var(--bd-error-container-foreground);
+}
+
+[data-composer-banner-surface][data-variant="error"]::before {
+  border-color: color-mix(in srgb, var(--bd-error-base) 30%, var(--bd-border-default));
+  background-color: var(--bd-error-container);
+}
+
+[data-composer-banner-surface][data-variant="warning"] {
+  color: var(--bd-warning-container-foreground);
+}
+
+[data-composer-banner-surface][data-variant="warning"]::before {
+  border-color: color-mix(in srgb, var(--bd-warning-base) 30%, var(--bd-border-default));
+  background-color: var(--bd-warning-container);
+}
+
+[data-composer-banner-surface][data-variant="info"] {
+  color: var(--bd-info-container-foreground);
+}
+
+[data-composer-banner-surface][data-variant="info"]::before {
+  border-color: color-mix(in srgb, var(--bd-info-base) 30%, var(--bd-border-default));
+  background-color: var(--bd-info-container);
+}
+
+[data-composer-banner-surface][data-variant="success"] {
+  color: var(--bd-success-container-foreground);
+}
+
+[data-composer-banner-surface][data-variant="success"]::before {
+  border-color: color-mix(in srgb, var(--bd-success-base) 30%, var(--bd-border-default));
+  background-color: var(--bd-success-container);
 }
 
 /* ============================================================
@@ -488,14 +561,13 @@ html[data-theme-id] [data-app-sidebar]:is(.dark, .dark *) {
 }
 
 [data-slot="settings-row"] p {
-  color: var(--bd-content-tertiary);
+  color: var(--bd-content-secondary);
 }
 
 [data-settings-scroll-target] h2 {
   color: var(--bd-content-primary);
   font-size: 1rem;
   font-weight: 700;
-  letter-spacing: -0.01em;
 }
 
 [data-settings-section] {
@@ -528,38 +600,13 @@ html[data-theme-id] [data-app-sidebar]:is(.dark, .dark *) {
    Welcome, onboarding, and empty surfaces
    ============================================================ */
 
-[data-slot="empty"] {
-  border: 0;
-  background-color: transparent;
-}
-
-[data-slot="empty-title"] {
-  color: var(--bd-content-primary);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-[data-slot="empty-description"] {
-  color: var(--bd-content-secondary);
-  font-size: 0.875rem;
-  line-height: 1.5;
-}
-
-[data-slot="empty-media"] {
-  color: var(--bd-accent-text);
-}
-
-[data-slot="empty-content"] {
-  color: var(--bd-content-secondary);
-}
-
 /* ============================================================
    Command palette
    ============================================================ */
 
 [data-command-palette] {
   border-color: var(--bd-border-default);
-  border-radius: var(--bd-rounded-2xl);
+  border-radius: var(--bd-rounded-lg);
   background-color: var(--bd-surface-default);
   color: var(--bd-content-primary);
   box-shadow: var(--bd-overlay-shadow);
@@ -569,7 +616,6 @@ html[data-theme-id] [data-app-sidebar]:is(.dark, .dark *) {
   color: var(--bd-content-tertiary);
   font-size: 0.6875rem;
   font-weight: 600;
-  letter-spacing: 0.01em;
 }
 
 [data-command-palette] [data-slot="command-item"] {
@@ -655,6 +701,18 @@ html[data-theme-id] [data-app-sidebar]:is(.dark, .dark *) {
   color: var(--bd-accent-container-foreground);
 }
 
+[data-right-panel-tab] {
+  color: var(--bd-content-navigation);
+}
+
+[data-right-panel-tab]:not([data-selected-tab]):is(:hover, [data-active-tab="true"]) {
+  color: var(--bd-content-primary);
+}
+
+[data-right-panel-tab][data-selected-tab] {
+  color: var(--bd-accent-container-foreground);
+}
+
 [data-right-panel-surface-content] {
   background-color: var(--bd-surface-page);
 }
@@ -701,6 +759,58 @@ html[data-theme-id] [data-app-sidebar]:is(.dark, .dark *) {
   box-shadow: var(--bd-overlay-shadow);
 }
 
+[data-slot="tooltip-popup"][data-variant="glass"] {
+  border: 1px solid var(--bd-border-default);
+  border-radius: var(--bd-rounded-lg);
+  background-color: var(--bd-surface-default);
+  background-image: none;
+  color: var(--bd-content-primary);
+  box-shadow: var(--bd-overlay-shadow);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  font-size: 0.75rem;
+  line-height: 1.3333;
+  font-weight: 400;
+}
+
+[data-floating-card],
+.bd-floating-card,
+[data-theme-editor-panel] {
+  border: 1px solid var(--bd-border-default);
+  border-radius: var(--bd-rounded-lg);
+  background-color: var(--bd-surface-default);
+  background-image: none;
+  color: var(--bd-content-primary);
+  box-shadow: var(--bd-overlay-shadow);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+[data-context-menu="true"] {
+  --context-menu-fg: var(--bd-content-primary);
+  --context-menu-item-fg: var(--bd-content-primary);
+  --context-menu-item-font-size: 0.75rem;
+  --context-menu-item-line-height: 1rem;
+  --context-menu-highlight-bg: var(--bd-surface-muted);
+  --context-menu-highlight-fg: var(--bd-content-primary);
+  --context-menu-destructive-fg: var(--bd-error-base);
+  --context-menu-destructive-highlight-bg: var(--bd-error-container);
+  --context-menu-destructive-highlight-fg: var(--bd-error-container-foreground);
+  border: 1px solid var(--bd-border-default);
+  border-radius: var(--bd-rounded-lg);
+  background-color: var(--bd-surface-default);
+  background-image: none;
+  color: var(--bd-content-primary);
+  box-shadow: var(--bd-overlay-shadow);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+[data-context-menu="true"] [role="menuitem"],
+[data-context-menu="true"] [role="menuitemradio"] {
+  font-family: var(--font-sans);
+}
+
 /* The zoomable viewport is an image frame, not a panel: keep its 1px edge under the shadow. */
 [data-floating-surface][data-slot="zoomable-image"] {
   box-shadow:
@@ -712,13 +822,11 @@ html[data-theme-id] [data-app-sidebar]:is(.dark, .dark *) {
    Dialogs and toasts
    ============================================================ */
 
-@media (min-width: 40rem) {
-  [data-app-modal] {
-    border: 1px solid var(--bd-border-default);
-    border-radius: var(--bd-rounded-2xl);
-    background-color: var(--bd-surface-page);
-    box-shadow: var(--bd-overlay-shadow);
-  }
+[data-app-modal] {
+  border: 1px solid var(--bd-border-default);
+  border-radius: var(--bd-rounded-lg);
+  background-color: var(--bd-surface-default);
+  box-shadow: var(--bd-overlay-shadow);
 }
 
 [data-slot="dialog-header"],
@@ -753,7 +861,7 @@ html[data-theme-id] [data-app-sidebar]:is(.dark, .dark *) {
 /* An in-page card: the page owns the surface, the card carries no shadow. */
 [data-slot="standalone-page"] > section {
   border-color: var(--bd-border-default);
-  border-radius: var(--bd-rounded-2xl);
+  border-radius: var(--bd-rounded-lg);
   background-color: var(--bd-surface-default);
   box-shadow: none;
   -webkit-backdrop-filter: none;

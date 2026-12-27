@@ -22,6 +22,7 @@ function Empty({
         className,
       )}
       data-slot="empty"
+      data-size={size}
       {...props}
     />
   );

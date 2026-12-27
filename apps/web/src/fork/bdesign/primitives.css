@@ -736,11 +736,15 @@
 [data-slot="tooltip-popup"] {
   border: 1px solid var(--bd-border-default);
   border-radius: var(--bd-rounded-sm);
-  background-color: var(--bd-surface-raised-high);
+  background-color: var(--bd-surface-default);
+  background-image: none;
   color: var(--bd-content-primary);
-  box-shadow: var(--bd-elevation-sm-shadow);
+  box-shadow: var(--bd-overlay-shadow);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   font-size: 0.6875rem;
-  line-height: 1rem;
+  line-height: 1.333;
+  font-weight: 600;
 }
 
 [data-slot="toast-title"] {
@@ -869,20 +873,44 @@
 }
 
 [data-slot="empty"] {
-  border: 1px dashed var(--bd-border-default);
+  border: 0;
   border-radius: var(--bd-rounded-lg);
-  background-color: var(--bd-surface-default);
+  background-color: var(--bd-surface-muted);
 }
 
 [data-slot="empty-title"] {
   color: var(--bd-content-primary);
-  font-size: 0.875rem;
-  font-weight: 600;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.5556;
+}
+
+[data-slot="empty"][data-size="compact"] [data-slot="empty-title"] {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+[data-slot="empty"][data-size="hero"] [data-slot="empty-title"] {
+  font-size: 1.5rem;
+  line-height: 1.3333;
+}
+
+@media (min-width: 40rem) {
+  [data-slot="empty"][data-size="hero"] [data-slot="empty-title"] {
+    font-size: 2rem;
+    line-height: 1.25;
+  }
 }
 
 [data-slot="empty-description"] {
-  color: var(--bd-content-tertiary);
+  color: var(--bd-content-secondary);
+  font-size: 0.875rem;
+  line-height: 1.4286;
+}
+
+[data-slot="empty"][data-size="compact"] [data-slot="empty-description"] {
   font-size: 0.75rem;
+  line-height: 1.3333;
 }
 
 [data-slot="kbd"] {
