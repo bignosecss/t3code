@@ -21,19 +21,26 @@ permissions:
 
 jobs:
   dmg:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     timeout-minutes: 90
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Add Rust targets for cross-arch builds
-        if: inputs.arch != 'arm64'
+      - name: Select Xcode 26
         run: |
           set -euo pipefail
-          rustup target add x86_64-apple-darwin
-          if [ "${{ inputs.arch }}" = "universal" ]; then
+          sudo xcode-select -s /Applications/Xcode_26.3.app/Contents/Developer
+          xcodebuild -version
+
+      - name: Add Rust targets for cross-arch builds
+        run: |
+          set -euo pipefail
+          if [ "${{ inputs.arch }}" = "arm64" ] || [ "${{ inputs.arch }}" = "universal" ]; then
             rustup target add aarch64-apple-darwin
+          fi
+          if [ "${{ inputs.arch }}" = "x64" ] || [ "${{ inputs.arch }}" = "universal" ]; then
+            rustup target add x86_64-apple-darwin
           fi
 
       - name: Setup Vite+
