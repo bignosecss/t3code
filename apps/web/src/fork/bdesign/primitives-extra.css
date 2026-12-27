@@ -630,11 +630,6 @@
   color: var(--bd-content-primary);
 }
 
-[data-slot="dialog-footer"],
-[data-slot="alert-dialog-footer"] {
-  border-top-color: var(--bd-border-default);
-}
-
 [data-slot="dialog-close"],
 [data-slot="alert-dialog-close"],
 [data-slot="popover-close"] {
@@ -801,19 +796,6 @@
 
 [data-slot="sidebar-trigger"][aria-pressed="true"] {
   color: var(--bd-content-primary);
-}
-
-[data-slot="sidebar-rail"]::after {
-  background-color: transparent;
-}
-
-[data-slot="sidebar-rail"]:hover::after {
-  background-color: var(--bd-border-strong);
-}
-
-[data-slot="sidebar-restore-handle"]::before {
-  border-radius: var(--bd-rounded-full);
-  background-color: var(--bd-border-strong);
 }
 
 [data-slot="sidebar-menu-button"],

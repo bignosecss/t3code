@@ -616,6 +616,219 @@ li:not([aria-current="page"]):hover [data-slot="workspace-breadcrumb-text"] {
 }
 
 /* ============================================================
+   Settings tables, diagnostics, and pickers
+   ============================================================ */
+
+[data-settings-table] {
+  color: var(--bd-content-primary);
+  font-size: 0.75rem;
+}
+
+[data-settings-table] thead {
+  background-color: var(--bd-surface-muted);
+  color: var(--bd-content-secondary);
+  font-size: 0.75rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+[data-settings-table] td {
+  color: var(--bd-content-primary);
+}
+
+[data-settings-table] th {
+  color: var(--bd-content-secondary);
+  font-weight: 600;
+}
+
+[data-settings-table] tbody tr {
+  border-color: var(--bd-border-default);
+}
+
+[data-settings-table] tbody tr:hover {
+  background-color: color-mix(in srgb, var(--bd-surface-muted) 55%, transparent);
+}
+
+[data-diagnostics-stat],
+[data-option-tile],
+[data-provider-list] {
+  background-color: var(--bd-surface-default);
+}
+
+[data-diagnostics-stat-label],
+[data-telemetry-stat-label] {
+  color: var(--bd-content-secondary);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+[data-diagnostics-stat-value],
+[data-telemetry-stat-value] {
+  color: var(--bd-content-primary);
+  font-weight: 700;
+}
+
+[data-diagnostics-divider],
+[data-tools-table-group] {
+  border-color: var(--bd-border-default);
+  color: var(--bd-content-secondary);
+}
+
+[data-diagnostics-divider] {
+  background-color: var(--bd-border-default);
+}
+
+[data-telemetry-category] {
+  background-color: var(--bd-success-base);
+}
+
+[data-telemetry-category^="electron-"] {
+  background-color: var(--bd-info-base);
+}
+
+[data-telemetry-category="server"] {
+  background-color: var(--bd-accent-text);
+}
+
+[data-telemetry-category="resource-monitor"] {
+  background-color: var(--bd-warning-base);
+}
+
+[data-telemetry-badge] {
+  border: 1px solid var(--bd-border-default);
+  border-radius: var(--bd-rounded-full);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+[data-telemetry-badge][data-tone="neutral"] {
+  background-color: var(--bd-surface-muted);
+  color: var(--bd-content-secondary);
+}
+
+[data-telemetry-badge][data-tone="default"] {
+  background-color: var(--bd-success-container);
+  color: var(--bd-success-container-foreground);
+  border-color: color-mix(in srgb, var(--bd-success-base) 30%, var(--bd-border-default));
+}
+
+[data-telemetry-badge][data-tone="warning"] {
+  background-color: var(--bd-warning-container);
+  color: var(--bd-warning-container-foreground);
+  border-color: color-mix(in srgb, var(--bd-warning-base) 30%, var(--bd-border-default));
+}
+
+[data-telemetry-badge][data-tone="danger"],
+[data-telemetry-error] {
+  border-color: color-mix(in srgb, var(--bd-error-base) 30%, var(--bd-border-default));
+  background-color: var(--bd-error-container);
+  color: var(--bd-error-container-foreground);
+}
+
+[data-telemetry-header] {
+  border-bottom-color: var(--bd-border-default);
+  background-color: var(--bd-surface-default);
+  background-image: none;
+}
+
+[data-tools-table-header] {
+  border-color: var(--bd-border-default);
+  color: var(--bd-content-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+[data-tools-table-row] {
+  border-color: var(--bd-border-default);
+  transition: background-color var(--bd-state-duration) var(--bd-state-easing);
+}
+
+[data-tools-table-row]:hover {
+  background-color: color-mix(in srgb, var(--bd-surface-muted) 55%, transparent);
+}
+
+[data-usage-chart-tooltip] {
+  border: 1px solid var(--bd-border-default);
+  border-radius: var(--bd-rounded-lg);
+  background-color: var(--bd-surface-default);
+  background-image: none;
+  color: var(--bd-content-primary);
+  box-shadow: var(--bd-overlay-shadow);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+[data-settings-slider]::-webkit-slider-runnable-track {
+  background: linear-gradient(
+    to right,
+    var(--bd-accent-base) 0 var(--settings-slider-fill-position),
+    var(--bd-surface-muted) var(--settings-slider-fill-position) 100%
+  );
+  box-shadow: inset 0 0 0 1px var(--bd-border-default);
+}
+
+[data-settings-slider]::-moz-range-track {
+  background: var(--bd-surface-muted);
+  box-shadow: inset 0 0 0 1px var(--bd-border-default);
+}
+
+[data-settings-slider]::-moz-range-progress {
+  background: var(--bd-accent-base);
+}
+
+[data-settings-slider]::-webkit-slider-thumb,
+[data-settings-slider]::-moz-range-thumb {
+  border-color: var(--bd-accent-base);
+  background-color: var(--bd-surface-default);
+  box-shadow: var(--bd-elevation-sm-shadow);
+}
+
+[data-option-tile] {
+  border: 1px solid var(--bd-border-default);
+  border-radius: var(--bd-rounded-lg);
+  transition:
+    background-color var(--bd-state-duration) var(--bd-state-easing),
+    border-color var(--bd-state-duration) var(--bd-state-easing);
+}
+
+[data-option-tile]:hover {
+  background-color: var(--bd-surface-muted);
+}
+
+[data-option-tile]:is(
+  [data-selected="true"],
+  [data-checked],
+  [aria-pressed="true"],
+  [aria-checked="true"]
+),
+[data-option-tile]:has(:is([data-checked], [aria-checked="true"])) {
+  border-color: var(--bd-accent-base);
+  background-color: var(--bd-accent-container);
+}
+
+[data-option-tile="icon"]:is([aria-pressed="true"]) {
+  background-color: var(--bd-accent-muted-container);
+}
+
+[data-provider-list] {
+  border-color: var(--bd-border-default);
+}
+
+[data-provider-list] > div > div {
+  border-color: var(--bd-border-default);
+}
+
+[data-slot="settings-row"][data-selected="true"] {
+  background-color: var(--bd-accent-muted-container);
+}
+
+[data-labs-warning-backdrop] {
+  background-color: var(--bd-scrim);
+}
+
+/* ============================================================
    Welcome, onboarding, and empty surfaces
    ============================================================ */
 
@@ -1042,33 +1255,6 @@ li:not([aria-current="page"]):hover [data-slot="workspace-breadcrumb-text"] {
 /* ============================================================
    Dialogs and toasts
    ============================================================ */
-
-[data-app-modal] {
-  border: 1px solid var(--bd-border-default);
-  border-radius: var(--bd-rounded-lg);
-  background-color: var(--bd-surface-default);
-  box-shadow: var(--bd-overlay-shadow);
-}
-
-[data-slot="dialog-header"],
-[data-slot="alert-dialog-header"] {
-  color: var(--bd-content-primary);
-}
-
-[data-slot="dialog-footer"],
-[data-slot="alert-dialog-footer"] {
-  border-top-color: var(--bd-border-default);
-}
-
-[data-slot="toast-popup"] {
-  border-color: var(--bd-border-default);
-  border-radius: var(--bd-rounded-lg);
-  background-color: var(--bd-surface-default);
-  color: var(--bd-content-primary);
-  box-shadow: var(--bd-overlay-shadow);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
 
 [data-slot="toast-icon"] {
   color: var(--bd-content-secondary);

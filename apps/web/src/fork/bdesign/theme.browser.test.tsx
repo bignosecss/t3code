@@ -1093,6 +1093,75 @@ describe("bdesign audit fixes", () => {
     expect(getComputedStyle(grip).color).not.toBe("rgba(0, 0, 0, 0)");
   });
 
+  it("styles settings tables, diagnostics, pickers, and provider selection", async () => {
+    using _theme = applyBdesignTheme();
+    await using screen = await render(
+      <div>
+        <table data-settings-table="">
+          <thead>
+            <tr>
+              <th>Name</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Value</td>
+            </tr>
+          </tbody>
+        </table>
+        <div data-slot="settings-row" data-selected="true">
+          Provider
+        </div>
+        <button type="button" data-option-tile="" aria-pressed="true">
+          Tile
+        </button>
+        <div data-diagnostics-stat="">
+          <div data-diagnostics-stat-label="">CPU</div>
+          <div data-diagnostics-stat-value="">42%</div>
+        </div>
+        <div data-telemetry-error="">Failed</div>
+        <div data-telemetry-category="server" />
+        <span data-probe="muted" style={{ backgroundColor: "var(--bd-surface-muted)" }} />
+        <span data-probe="secondary" style={{ color: "var(--bd-content-secondary)" }} />
+        <span data-probe="primary" style={{ color: "var(--bd-content-primary)" }} />
+        <span data-probe="accent" style={{ backgroundColor: "var(--bd-accent-container)" }} />
+        <span
+          data-probe="accent-muted"
+          style={{ backgroundColor: "var(--bd-accent-muted-container)" }}
+        />
+        <span data-probe="error" style={{ backgroundColor: "var(--bd-error-container)" }} />
+      </div>,
+    );
+
+    const probe = (name: string) =>
+      getComputedStyle(screen.container.querySelector<HTMLElement>(`[data-probe="${name}"]`)!);
+    const thead = screen.container.querySelector<HTMLElement>("[data-settings-table] thead")!;
+    expect(getComputedStyle(thead).backgroundColor).toBe(probe("muted").backgroundColor);
+    expect(getComputedStyle(thead).letterSpacing).toBe("normal");
+    expect(getComputedStyle(thead).textTransform).toBe("none");
+    expect(
+      getComputedStyle(screen.container.querySelector("[data-settings-table] th")!).color,
+    ).toBe(probe("secondary").color);
+
+    const selectedRow = screen.container.querySelector<HTMLElement>(
+      '[data-slot="settings-row"][data-selected="true"]',
+    )!;
+    expect(getComputedStyle(selectedRow).backgroundColor).toBe(
+      probe("accent-muted").backgroundColor,
+    );
+
+    const tile = screen.container.querySelector<HTMLElement>("[data-option-tile]")!;
+    expect(getComputedStyle(tile).borderRadius).toBe("12px");
+    expect(getComputedStyle(tile).backgroundColor).toBe(probe("accent").backgroundColor);
+
+    const statValue = screen.container.querySelector<HTMLElement>("[data-diagnostics-stat-value]")!;
+    expect(getComputedStyle(statValue).color).toBe(probe("primary").color);
+    expect(getComputedStyle(statValue).fontWeight).toBe("700");
+
+    const telemetryError = screen.container.querySelector<HTMLElement>("[data-telemetry-error]")!;
+    expect(getComputedStyle(telemetryError).backgroundColor).toBe(probe("error").backgroundColor);
+  });
+
   it("renders the right-panel launcher on the muted surface with navigation labels", async () => {
     using _theme = applyBdesignTheme();
     await using screen = await render(

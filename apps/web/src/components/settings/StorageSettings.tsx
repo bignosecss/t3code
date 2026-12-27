@@ -559,7 +559,7 @@ function CleanupSection() {
           }
           control={
             <Button
-              variant="outline"
+              variant="destructive-outline"
               size="sm"
               disabled={pending || !hasRules || !state.some((entry) => entry.allowed)}
               onClick={() => void deleteNow()}

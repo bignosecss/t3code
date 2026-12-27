@@ -12,8 +12,8 @@ export const clerkAppearance = {
   options: { shimmer: false },
   variables: {
     borderRadius: "0.5rem",
-    // Clerk reuses its primary color for filled buttons and bare links.
-    colorPrimary: "var(--update-foreground)",
+    // Clerk reuses its primary color for filled buttons and bare links; bdesign uses accent.text.
+    colorPrimary: "var(--bd-accent-text, var(--update-foreground))",
     colorPrimaryForeground: "var(--card)",
     colorDanger: "var(--error)",
     colorSuccess: "var(--success)",

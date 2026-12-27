@@ -13,7 +13,9 @@ const generatedThemePath = NodePath.join(repoRoot, "packages/shared/src/themeBde
 const uiComponentsDir = NodePath.join(repoRoot, "apps/web/src/components/ui");
 const appComponentsDir = NodePath.join(repoRoot, "apps/web/src");
 
-const SKIN_CSS_BUDGET_BYTES = 100_000;
+// Full v0.7.0 surface coverage (shell, chat, settings, diagnostics, Git Graph) plus the
+// generated token sheet stays a single ~104 KB adopted stylesheet.
+const SKIN_CSS_BUDGET_BYTES = 120_000;
 const GENERATED_CSS_FILE = "tokens.generated.css";
 // Every hand-written sheet a person may edit. The generated token sheet is
 // rebuilt by scripts/fork/sync-bdesign.mjs and gets hashed, not linted.
@@ -52,6 +54,11 @@ const REQUIRED_DATA_ATTRIBUTES = [
   "data-context-chip",
   "data-context-menu",
   "data-composer-sync-status",
+  "data-diagnostics-divider",
+  "data-diagnostics-stat",
+  "data-diagnostics-stat-label",
+  "data-diagnostics-stat-value",
+  "data-diagnostics-stats-grid",
   "data-diff-comment-annotation",
   "data-draft-project-trigger",
   "data-floating-card",
@@ -69,8 +76,11 @@ const REQUIRED_DATA_ATTRIBUTES = [
   "data-image-annotation-swatch",
   "data-image-annotation-toolbar",
   "data-footnote-ref",
+  "data-labs-warning-backdrop",
   "data-live-activity-focus",
   "data-live-tool-shine",
+  "data-option-tile",
+  "data-provider-list",
   "data-footnotes",
   "data-markdown-alert",
   "data-markdown-alert-label",
@@ -98,12 +108,22 @@ const REQUIRED_DATA_ATTRIBUTES = [
   "data-settings-page-scroll",
   "data-settings-scroll-target",
   "data-settings-section",
+  "data-settings-slider",
+  "data-settings-table",
   'data-slot="field-shell"',
   "data-sidebar-control",
   "data-sidebar-row",
   "data-status-loop",
   "data-streaming",
   "data-surface-subheader",
+  "data-telemetry-badge",
+  "data-telemetry-category",
+  "data-telemetry-error",
+  "data-telemetry-header",
+  "data-telemetry-stat",
+  "data-telemetry-stat-detail",
+  "data-telemetry-stat-label",
+  "data-telemetry-stat-value",
   "data-terminal-owner",
   "data-theme-color-role",
   "data-theme-editor-panel",
@@ -117,6 +137,10 @@ const REQUIRED_DATA_ATTRIBUTES = [
   "data-thread-terminal-drawer",
   "data-timeline-root",
   "data-timeline-row-kind",
+  "data-tools-table-group",
+  "data-tools-table-header",
+  "data-tools-table-row",
+  "data-usage-chart-tooltip",
   "data-user-message-attribution",
   "data-user-message-body",
   "data-user-message-bubble",

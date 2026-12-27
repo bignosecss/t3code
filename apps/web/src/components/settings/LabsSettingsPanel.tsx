@@ -79,7 +79,10 @@ function LabsWarning({ targetHash }: { readonly targetHash: string }) {
     if (targetHash !== "") void navigate({ to: ".", hash: targetHash, replace: true });
   };
   return (
-    <div className="absolute inset-0 flex items-center-safe justify-center overflow-y-auto scrollbar-gutter-both bg-background/40 px-4 py-10">
+    <div
+      data-labs-warning-backdrop=""
+      className="absolute inset-0 flex items-center-safe justify-center overflow-y-auto scrollbar-gutter-both bg-background/40 px-4 py-10"
+    >
       <section
         role="dialog"
         aria-labelledby="labs-warning-title"
@@ -88,7 +91,7 @@ function LabsWarning({ targetHash }: { readonly targetHash: string }) {
         className="dialog-glass w-full max-w-md rounded-2xl border p-6"
       >
         <FlaskConicalIcon className="size-6 text-muted-foreground" aria-hidden />
-        <h2 id="labs-warning-title" className="mt-4 text-lg leading-tight font-semibold">
+        <h2 id="labs-warning-title" className="mt-4 text-lg leading-tight font-bold">
           <T>Labs features are not stable</T>
         </h2>
         <div id="labs-warning-description" className="mt-2 space-y-2 text-sm text-muted-foreground">

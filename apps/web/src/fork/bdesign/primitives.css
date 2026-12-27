@@ -628,6 +628,8 @@
   color: var(--bd-content-primary);
   box-shadow: var(--bd-overlay-shadow);
   outline: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 /* The dialog's inner scroll body is not a floating layer of its own. */

@@ -120,7 +120,7 @@ function categoryLabel(
 function categoryDotClass(category: ResourceTelemetryProcessCategory): string {
   if (category === "resource-monitor") return "bg-warning";
   if (category.startsWith("electron-")) return "bg-info";
-  if (category === "server") return "bg-violet-500";
+  if (category === "server") return "bg-info";
   return "bg-success";
 }
 
@@ -173,6 +173,8 @@ function SourceStatusBadge({
   const tone = presentation?.tone ?? sourceStatusTone(status);
   return (
     <span
+      data-telemetry-badge=""
+      data-tone={tone}
       className={cn(
         "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-3xs font-semibold uppercase tracking-widest",
         tone === "neutral" && "border-border/70 bg-muted/45 text-muted-foreground",
@@ -243,14 +245,18 @@ function IconStat({
   tone?: "default" | "warning" | "danger";
 }) {
   return (
-    <div className="group min-w-0 px-4 py-4 sm:px-5">
-      <div className="flex items-center gap-2 text-3xs font-semibold uppercase tracking-widest text-muted-foreground/70">
+    <div data-telemetry-stat="" className="group min-w-0 px-4 py-4 sm:px-5">
+      <div
+        data-telemetry-stat-label=""
+        className="flex items-center gap-2 text-3xs font-semibold uppercase tracking-widest text-muted-foreground/70"
+      >
         <span className="text-muted-foreground/55 transition-colors group-hover:text-foreground/65">
           {icon}
         </span>
         <span className="min-w-0 break-words">{label}</span>
       </div>
       <div
+        data-telemetry-stat-value=""
         className={cn(
           "mt-2.5 truncate font-mono text-2xl font-semibold tracking-tighter tabular-nums text-foreground",
           tone === "warning" && "text-warning-foreground",
@@ -260,7 +266,12 @@ function IconStat({
         {value}
       </div>
       {detail ? (
-        <div className="mt-1.5 truncate text-3xs text-muted-foreground/60">{detail}</div>
+        <div
+          data-telemetry-stat-detail=""
+          className="mt-1.5 truncate text-3xs text-muted-foreground/60"
+        >
+          {detail}
+        </div>
       ) : null}
     </div>
   );
@@ -512,7 +523,10 @@ function ProcessTreeName({
       ) : (
         <span className="size-5" aria-hidden />
       )}
-      <span className={cn("size-1.5 rounded-full", categoryDotClass(process.category))} />
+      <span
+        data-telemetry-category={process.category}
+        className={cn("size-1.5 rounded-full", categoryDotClass(process.category))}
+      />
       <SharedTooltipTrigger
         render={<span className="min-w-0 truncate font-medium text-foreground">{name}</span>}
         label={process.command || process.name}
@@ -588,7 +602,10 @@ function ProcessTable({
         hideScrollbars
         className="max-h-[min(68vh,48rem)] w-full max-w-full"
       >
-        <table className="w-full min-w-[1320px] table-fixed text-left text-xs">
+        <table
+          data-settings-table=""
+          className="w-full min-w-[1320px] table-fixed text-left text-xs"
+        >
           <colgroup>
             <col className="w-[20%]" />
             <col className="w-[10%]" />
@@ -717,7 +734,10 @@ function HistoryProcessTable({
         hideScrollbars
         className="max-h-[28rem] w-full max-w-full"
       >
-        <table className="w-full min-w-[1020px] table-fixed text-left text-xs">
+        <table
+          data-settings-table=""
+          className="w-full min-w-[1020px] table-fixed text-left text-xs"
+        >
           <colgroup>
             <col className="w-[24%]" />
             <col className="w-[11%]" />
@@ -817,7 +837,7 @@ function HistoryProcessTable({
 function AttributionTable({ entries }: { entries: ReadonlyArray<ResourceAttributionEntry> }) {
   return (
     <div className="overflow-x-auto border-t border-border/60">
-      <table className="w-full min-w-[720px] table-fixed text-left text-xs">
+      <table data-settings-table="" className="w-full min-w-[720px] table-fixed text-left text-xs">
         <colgroup>
           <col className="w-[22%]" />
           <col className="w-[28%]" />
@@ -1087,7 +1107,10 @@ function ResourceTelemetryDiagnosticsBody({
         }
       >
         <div className="overflow-hidden rounded-[inherit]">
-          <div className="flex flex-col gap-3 border-b border-border/60 bg-linear-to-r from-muted/45 via-muted/20 to-transparent px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+          <div
+            data-telemetry-header=""
+            className="flex flex-col gap-3 border-b border-border/60 bg-linear-to-r from-muted/45 via-muted/20 to-transparent px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5"
+          >
             <div>
               <div className="text-3xs font-semibold uppercase tracking-widest text-muted-foreground/70">
                 <T>T3 system footprint</T>
@@ -1192,7 +1215,10 @@ function ResourceTelemetryDiagnosticsBody({
             />
           </div>
           {telemetry.error ? (
-            <div className="flex items-start gap-2 border-t border-destructive/20 bg-destructive/5 px-4 py-3 text-xs text-destructive sm:px-5">
+            <div
+              data-telemetry-error=""
+              className="flex items-start gap-2 border-t border-destructive/20 bg-destructive/5 px-4 py-3 text-xs text-destructive sm:px-5"
+            >
               <AlertTriangleIcon className="size-3.5 h-lh shrink-0" />
               <span>{telemetry.error}</span>
             </div>
@@ -1379,7 +1405,10 @@ function ResourceTelemetryDiagnosticsBody({
       >
         <div className="overflow-hidden rounded-[inherit]">
           {history.error ? (
-            <div className="flex items-start gap-2 border-b border-destructive/20 bg-destructive/5 px-4 py-3 text-xs text-destructive sm:px-5">
+            <div
+              data-telemetry-error=""
+              className="flex items-start gap-2 border-b border-destructive/20 bg-destructive/5 px-4 py-3 text-xs text-destructive sm:px-5"
+            >
               <AlertTriangleIcon className="size-3.5 h-lh shrink-0" />
               <span>{history.error}</span>
             </div>

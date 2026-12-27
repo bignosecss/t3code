@@ -468,6 +468,7 @@ function SelectableTile({
     <button
       type="button"
       aria-pressed={selected}
+      data-option-tile=""
       onClick={onSelect}
       className={cn(
         "flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg border px-3 py-2 text-left outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background",

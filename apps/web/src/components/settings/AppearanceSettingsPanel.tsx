@@ -201,6 +201,7 @@ export function AppearanceSettingsPanel() {
               </output>
               <input
                 aria-label={gt`Contrast`}
+                data-settings-slider=""
                 className="settings-slider min-w-0 flex-1"
                 id="appearance-contrast"
                 max={MAX_APPEARANCE_CONTRAST}
@@ -247,6 +248,7 @@ export function AppearanceSettingsPanel() {
               </output>
               <input
                 aria-label={gt`Glass opacity`}
+                data-settings-slider=""
                 className="settings-slider min-w-0 flex-1"
                 id="glass-opacity"
                 max={MAX_GLASS_OPACITY}
@@ -446,6 +448,7 @@ export function AppearanceSettingsPanel() {
                   </output>
                   <input
                     aria-label={gt`Panel animation duration`}
+                    data-settings-slider=""
                     className="settings-slider min-w-0 flex-1"
                     id="panel-animation-duration"
                     max={MAX_PANEL_ANIMATION_DURATION_MS}
