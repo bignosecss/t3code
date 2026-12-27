@@ -561,6 +561,7 @@ function CleanupSection() {
             <Button
               variant="outline"
               size="sm"
+              data-bdesign-destructive="outline"
               disabled={pending || !hasRules || !state.some((entry) => entry.allowed)}
               onClick={() => void deleteNow()}
             >

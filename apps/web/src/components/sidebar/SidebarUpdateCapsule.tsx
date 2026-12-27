@@ -124,6 +124,7 @@ export function SidebarUpdateCapsule({
   return (
     <Popover>
       <div
+        data-sidebar-update-capsule=""
         className={cn(
           "relative ml-auto flex h-8 w-8 shrink-0 items-center justify-end rounded-full bg-sidebar-control-surface text-sidebar-foreground transition-[width] duration-200 ease-out motion-reduce:transition-none @min-[5rem]/sidebar-update:w-full",
           view.tone === "slow" && "ring-1 ring-warning/40 ring-inset",

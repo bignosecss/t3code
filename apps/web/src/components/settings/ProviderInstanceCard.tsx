@@ -1230,6 +1230,7 @@ export function ProviderInstanceCard({
     return (
       <div
         data-slot="settings-row"
+        data-selected={selected ? "true" : undefined}
         className={cn(
           "group relative flex min-h-18 items-center gap-3 px-3 py-3 transition-colors sm:px-4",
           selected

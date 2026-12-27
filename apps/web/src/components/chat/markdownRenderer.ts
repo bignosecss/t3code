@@ -86,19 +86,23 @@ export function createMarkdownRenderer({
     return { key, tree };
   };
 
+  const renderTree = (tree: Root): ReactElement =>
+    toJsxRuntime(tree, {
+      Fragment,
+      components,
+      ignoreInvalidStyle: true,
+      jsx,
+      jsxs,
+      passKeys: true,
+      passNode: true,
+    });
+
   return {
     /** A cached entry, or a fresh one that `remember` can keep. Cached trees are shared, so callers must not change them. */
     parse,
-    element: (entry: Rendered): ReactElement =>
-      (entry.element ??= toJsxRuntime(entry.tree, {
-        Fragment,
-        components,
-        ignoreInvalidStyle: true,
-        jsx,
-        jsxs,
-        passKeys: true,
-        passNode: true,
-      })),
+    element: (entry: Rendered): ReactElement => (entry.element ??= renderTree(entry.tree)),
+    /** Renders a one-off tree (e.g. the transformed streaming tail) without caching it. */
+    elementFromTree: renderTree,
     remember(entry: Rendered) {
       if (!rendered.has(entry.key)) remember(entry.key, entry);
     },

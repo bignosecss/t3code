@@ -11,6 +11,7 @@ let started = false;
 
 async function activate(selection: ReturnType<typeof resolveWebLocaleSelection>): Promise<void> {
   let next = selection.formattingLocale;
+  let locale = selection.catalogLocale;
   try {
     await setLocale(selection.catalogLocale);
   } catch (error) {
@@ -19,10 +20,13 @@ async function activate(selection: ReturnType<typeof resolveWebLocaleSelection>)
     // A failed switch keeps the working catalog. On startup a stale cookie isn't a loaded catalog.
     if (started) return;
     await setLocale(DEFAULT_LOCALE);
+    locale = DEFAULT_LOCALE;
     next = undefined;
   }
   if (requested !== selection) return;
   started = true;
+  // Typography rules (CJK measure, autospace, tracking) key off the document language.
+  if (typeof document !== "undefined") document.documentElement.lang = locale;
   applyFormatting(next);
 }
 

@@ -574,6 +574,7 @@ function RightPanelEmptyState(props: {
   return (
     <div
       data-workspace-focus-default
+      data-right-panel-launcher=""
       tabIndex={0}
       onKeyDown={handleKeyDown}
       role="group"
@@ -586,8 +587,11 @@ function RightPanelEmptyState(props: {
         "pb-(--workspace-topbar-height)",
       )}
     >
-      <div className="w-full max-w-xs py-6">
-        <h3 className="mb-3 text-center font-medium text-foreground text-sm">
+      <div data-right-panel-launcher-card="" className="w-full max-w-xs py-6">
+        <h3
+          data-right-panel-launcher-title=""
+          className="mb-3 text-center font-medium text-foreground text-sm"
+        >
           <T>Open a surface</T>
         </h3>
         <div className="flex flex-col gap-0.5">
@@ -605,6 +609,8 @@ function RightPanelEmptyState(props: {
               >
                 <button
                   type="button"
+                  data-right-panel-launcher-action=""
+                  data-highlighted={isHighlighted(action) ? "true" : undefined}
                   onPointerEnter={"onPreload" in action ? action.onPreload : undefined}
                   onFocus={"onPreload" in action ? action.onPreload : undefined}
                   onClick={action.onClick}
@@ -663,6 +669,7 @@ function RightPanelEmptyState(props: {
                     role="button"
                     tabIndex={0}
                     aria-disabled="true"
+                    data-right-panel-launcher-action=""
                     className="flex h-8 w-full cursor-default items-center gap-2.5 rounded-(--control-radius) px-2.5 text-left text-sm opacity-50"
                   >
                     {actionIcon(action, "size-4")}
@@ -1280,6 +1287,7 @@ function RightPanelTab(
     <div
       data-active-tab={props.active}
       data-selected-tab={props.selected || undefined}
+      data-right-panel-tab=""
       onClick={(event) => {
         if (event.target === event.currentTarget) onActivate(surface, event.shiftKey);
       }}

@@ -1,10 +1,13 @@
 import { BDESIGN_THEME_ID } from "@t3tools/shared/themePalettes";
+import type { CSSProperties } from "react";
 import { describe, expect, it } from "vite-plus/test";
 import { userEvent } from "vite-plus/test/browser";
 
 import "~/index.css";
 import { AnimatedHeight } from "~/components/AnimatedHeight";
 import { ContextChip } from "~/components/ContextChip";
+import { WorkspacePageContainer } from "~/components/WorkspacePageContainer";
+import { Skeleton } from "~/components/ui/skeleton";
 import { Avatar } from "~/components/ui/avatar";
 import { Dot } from "~/components/ui/dot";
 import { Field } from "~/components/ui/field";
@@ -14,6 +17,7 @@ import { Calendar } from "~/components/ui/calendar";
 import { Button } from "~/components/ui/button";
 import { Checkbox } from "~/components/ui/checkbox";
 import { Collapsible, CollapsiblePanel } from "~/components/ui/collapsible";
+import { Empty, EmptyDescription, EmptyTitle } from "~/components/ui/empty";
 import { Input } from "~/components/ui/input";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "~/components/ui/input-group";
 import {
@@ -131,6 +135,28 @@ describe("bdesign skin", () => {
     expect(document.documentElement.style.getPropertyValue("--app-theme-canvas")).toBe("");
     expect(getComputedStyle(button).borderRadius).not.toBe("9999px");
     expect(readAppliedThemeCss()).not.toContain('[data-slot="button"]');
+  });
+});
+
+describe("bdesign token sync", () => {
+  it("exposes the v0.7.0 roles, measures, and motion tokens", () => {
+    using _theme = applyBdesignTheme();
+    const root = getComputedStyle(document.documentElement);
+    const value = (name: string) => root.getPropertyValue(name).trim();
+
+    expect(value("--bd-content-navigation")).not.toBe("");
+    expect(value("--bd-content-navigation")).not.toBe(value("--bd-content-secondary"));
+    expect(value("--bd-decoration-grid")).not.toBe("");
+    expect(value("--bd-spacing-content-max-width")).toBe("48rem");
+    expect(value("--bd-spacing-measure-prose")).toBe("65ch");
+    expect(value("--bd-spacing-measure-prose-cjk")).toBe("40ic");
+    expect(value("--bd-motion-stream-in-duration")).toBe("600ms");
+    expect(value("--bd-motion-stream-in-timing-function")).toBe("ease-out");
+    expect(value("--bd-motion-blur-in-duration")).toBe("150ms");
+    expect(value("--bd-motion-shimmer-duration")).toBe("1800ms");
+    expect(value("--bd-motion-skeleton-duration")).toBe("1400ms");
+    expect(value("--workspace-gutter")).toBe("20px");
+    expect(value("--chat-content-max-width")).toBe("48rem");
   });
 });
 
@@ -742,5 +768,519 @@ describe("bdesign variants and surfaces", () => {
 
     expect(getComputedStyle(floating).boxShadow).not.toBe("none");
     expect(getComputedStyle(floating).boxShadow).toBe(getComputedStyle(probe).boxShadow);
+  });
+});
+
+describe("bdesign audit fixes", () => {
+  it("styles tooltips and glass hover cards as opaque floating layers", async () => {
+    using _theme = applyBdesignTheme();
+    await using screen = await render(
+      <div>
+        <div data-slot="tooltip-popup" data-variant="default">
+          Tip
+        </div>
+        <div data-slot="tooltip-popup" data-variant="glass" className="dropdown-glass">
+          Card
+        </div>
+        <span data-probe="surface" style={{ backgroundColor: "var(--bd-surface-default)" }} />
+        <span data-probe="shadow" style={{ boxShadow: "var(--bd-overlay-shadow)" }} />
+      </div>,
+    );
+
+    const tooltip = screen.container.querySelector<HTMLElement>(
+      '[data-slot="tooltip-popup"][data-variant="default"]',
+    );
+    const hoverCard = screen.container.querySelector<HTMLElement>(
+      '[data-slot="tooltip-popup"][data-variant="glass"]',
+    );
+    const surface = screen.container.querySelector<HTMLElement>('[data-probe="surface"]')!;
+    const shadow = screen.container.querySelector<HTMLElement>('[data-probe="shadow"]')!;
+    if (!tooltip || !hoverCard) throw new Error("Expected the tooltips to render");
+
+    for (const popup of [tooltip, hoverCard]) {
+      const style = getComputedStyle(popup);
+      expect(style.backgroundColor).toBe(getComputedStyle(surface).backgroundColor);
+      expect(style.boxShadow).toBe(getComputedStyle(shadow).boxShadow);
+      expect(style.backdropFilter).toBe("none");
+    }
+    expect(getComputedStyle(tooltip).fontSize).toBe("11px");
+    expect(getComputedStyle(tooltip).fontWeight).toBe("600");
+    expect(getComputedStyle(hoverCard).fontWeight).toBe("400");
+  });
+
+  it("renders empty states on the muted surface at their size roles", async () => {
+    using _theme = applyBdesignTheme();
+    await using screen = await render(
+      <div>
+        <Empty>
+          <EmptyTitle>Default</EmptyTitle>
+          <EmptyDescription>Description</EmptyDescription>
+        </Empty>
+        <Empty size="compact">
+          <EmptyTitle>Compact</EmptyTitle>
+        </Empty>
+        <Empty size="hero">
+          <EmptyTitle>Hero</EmptyTitle>
+        </Empty>
+        <span data-probe="muted" style={{ backgroundColor: "var(--bd-surface-muted)" }} />
+        <span data-probe="secondary" style={{ color: "var(--bd-content-secondary)" }} />
+      </div>,
+    );
+
+    const empties = [...screen.container.querySelectorAll<HTMLElement>('[data-slot="empty"]')];
+    expect(empties.map((empty) => empty.dataset.size)).toEqual(["default", "compact", "hero"]);
+    for (const empty of empties) {
+      expect(getComputedStyle(empty).backgroundColor).toBe(
+        getComputedStyle(screen.container.querySelector('[data-probe="muted"]')!).backgroundColor,
+      );
+      expect(getComputedStyle(empty).borderTopWidth).toBe("0px");
+    }
+    const titles = [...screen.container.querySelectorAll<HTMLElement>('[data-slot="empty-title"]')];
+    expect(titles.map((title) => getComputedStyle(title).fontSize)).toEqual([
+      "18px",
+      "16px",
+      "24px",
+    ]);
+    const description = screen.container.querySelector<HTMLElement>(
+      '[data-slot="empty-description"]',
+    )!;
+    expect(getComputedStyle(description).color).toBe(
+      getComputedStyle(screen.container.querySelector('[data-probe="secondary"]')!).color,
+    );
+  });
+
+  it("uses the navigation role at rest and primary on hover/active", async () => {
+    using _theme = applyBdesignTheme();
+    await using screen = await render(
+      <div>
+        <div data-right-panel-tab="" data-active-tab="false">
+          Inactive
+        </div>
+        <div data-right-panel-tab="" data-active-tab="true">
+          Active
+        </div>
+        <div data-right-panel-tab="" data-selected-tab="true">
+          Selected
+        </div>
+        <span data-probe="nav" style={{ color: "var(--bd-content-navigation)" }} />
+        <span data-probe="primary" style={{ color: "var(--bd-content-primary)" }} />
+        <span data-probe="selected" style={{ color: "var(--bd-accent-container-foreground)" }} />
+      </div>,
+    );
+
+    const tabs = [...screen.container.querySelectorAll<HTMLElement>("[data-right-panel-tab]")];
+    const probe = (name: string) =>
+      getComputedStyle(screen.container.querySelector<HTMLElement>(`[data-probe="${name}"]`)!)
+        .color;
+    expect(getComputedStyle(tabs[0]!).color).toBe(probe("nav"));
+    expect(getComputedStyle(tabs[1]!).color).toBe(probe("primary"));
+    expect(getComputedStyle(tabs[2]!).color).toBe(probe("selected"));
+  });
+
+  it("neutralizes dialog-glass cards and app modals onto bdesign surfaces", async () => {
+    using _theme = applyBdesignTheme();
+    await using screen = await render(
+      <div>
+        <section data-floating-card="" className="dialog-glass rounded-2xl border" />
+        <div
+          data-slot="dialog-popup"
+          data-app-modal=""
+          data-floating-surface=""
+          className="sm:rounded-2xl sm:border sm:shadow-2xl/40"
+        />
+        <span data-probe="surface" style={{ backgroundColor: "var(--bd-surface-default)" }} />
+        <span data-probe="shadow" style={{ boxShadow: "var(--bd-overlay-shadow)" }} />
+      </div>,
+    );
+
+    const card = screen.container.querySelector<HTMLElement>("[data-floating-card]")!;
+    const modal = screen.container.querySelector<HTMLElement>("[data-app-modal]")!;
+    const surface = getComputedStyle(
+      screen.container.querySelector<HTMLElement>('[data-probe="surface"]')!,
+    ).backgroundColor;
+    const shadow = getComputedStyle(
+      screen.container.querySelector<HTMLElement>('[data-probe="shadow"]')!,
+    ).boxShadow;
+    for (const element of [card, modal]) {
+      const style = getComputedStyle(element);
+      expect(style.borderRadius).toBe("12px");
+      expect(style.backgroundColor).toBe(surface);
+      expect(style.boxShadow).toBe(shadow);
+      expect(style.backdropFilter).toBe("none");
+    }
+  });
+
+  it("skins the context menu fallback through its hooks", async () => {
+    using _theme = applyBdesignTheme();
+    await using screen = await render(
+      <div data-context-menu="true" className="dropdown-glass">
+        <button
+          type="button"
+          role="menuitem"
+          style={{ fontSize: "var(--context-menu-item-font-size, 0.875rem)" }}
+        >
+          Open
+        </button>
+        <span data-probe="surface" style={{ backgroundColor: "var(--bd-surface-default)" }} />
+      </div>,
+    );
+
+    const menu = screen.container.querySelector<HTMLElement>('[data-context-menu="true"]')!;
+    const item = screen.container.querySelector<HTMLButtonElement>('[role="menuitem"]')!;
+    expect(getComputedStyle(menu).borderRadius).toBe("12px");
+    expect(getComputedStyle(menu).backgroundColor).toBe(
+      getComputedStyle(screen.container.querySelector('[data-probe="surface"]')!).backgroundColor,
+    );
+    expect(getComputedStyle(item).fontSize).toBe("12px");
+  });
+
+  it("caps prose with the language-aware measure", async () => {
+    using _theme = applyBdesignTheme();
+    await using screen = await render(
+      <div>
+        <div data-chat-markdown="">
+          <p data-probe="latin">Some prose</p>
+        </div>
+        <div lang="zh">
+          <div data-chat-markdown="">
+            <p data-probe="cjk">中文段落</p>
+          </div>
+        </div>
+      </div>,
+    );
+
+    const latin = getComputedStyle(
+      screen.container.querySelector<HTMLElement>('[data-probe="latin"]')!,
+    ).maxWidth;
+    const cjk = getComputedStyle(
+      screen.container.querySelector<HTMLElement>('[data-probe="cjk"]')!,
+    ).maxWidth;
+    expect(latin).not.toBe("none");
+    expect(cjk).not.toBe("none");
+    expect(latin).not.toBe(cjk);
+  });
+
+  it("keeps settings descriptions on the secondary ink", async () => {
+    using _theme = applyBdesignTheme();
+    await using screen = await render(
+      <div data-slot="settings-row">
+        <p>Description</p>
+        <span data-probe="secondary" style={{ color: "var(--bd-content-secondary)" }} />
+      </div>,
+    );
+
+    const description = screen.container.querySelector("p")!;
+    expect(getComputedStyle(description).color).toBe(
+      getComputedStyle(screen.container.querySelector('[data-probe="secondary"]')!).color,
+    );
+  });
+
+  it("caps readable workspace pages to 48rem and preserves wide/expanded widths", async () => {
+    using _theme = applyBdesignTheme();
+    await using screen = await render(
+      <div>
+        <WorkspacePageContainer width="readable" data-probe="readable" />
+        <WorkspacePageContainer width="wide" data-probe="wide" />
+        <WorkspacePageContainer width="expanded" data-probe="expanded" />
+      </div>,
+    );
+
+    const page = (name: string) =>
+      getComputedStyle(screen.container.querySelector<HTMLElement>(`[data-probe="${name}"]`)!);
+    expect(page("readable").maxWidth).toBe("768px");
+    expect(page("wide").maxWidth).toBe("1024px");
+    expect(page("expanded").maxWidth).toBe("1152px");
+    for (const name of ["readable", "wide", "expanded"]) {
+      expect(page(name).paddingLeft).toBe("20px");
+      expect(page(name).paddingTop).toBe("24px");
+    }
+  });
+
+  it("drives stream-in blur, skeleton sweep, and status pulse motion", async () => {
+    using _theme = applyBdesignTheme();
+    await using screen = await render(
+      <div>
+        <div data-chat-markdown="" data-streaming="">
+          <p>
+            <span
+              data-bd-blur-unit=""
+              data-bd-blur-new=""
+              style={{ "--bd-blur-delay": "40ms" } as CSSProperties}
+            >
+              Hello
+            </span>
+          </p>
+        </div>
+        <div data-slot="skeleton" />
+        <Skeleton data-probe="registered-skeleton" />
+        <span data-status-loop="pulse" className="motion-safe:animate-status-pulse" />
+      </div>,
+    );
+
+    const unit = screen.container.querySelector<HTMLElement>("[data-bd-blur-unit]")!;
+    const style = getComputedStyle(unit);
+    expect(style.transitionProperty).toContain("opacity");
+    expect(style.transitionProperty).toContain("filter");
+    expect(style.transitionDuration).toContain("0.15s");
+    expect(style.transitionDelay).toContain("0.04s");
+
+    const skeleton = screen.container.querySelector<HTMLElement>('[data-slot="skeleton"]')!;
+    const sweep = getComputedStyle(skeleton, "::after");
+    expect(sweep.animationName).toBe("bd-skeleton-sweep");
+    expect(sweep.animationDuration).toBe("1.4s");
+    expect(sweep.animationPlayState).toBe("paused");
+
+    const registered = screen.container.querySelector<HTMLElement>(
+      '[data-probe="registered-skeleton"]',
+    )!;
+    const visibleState = registered.style.getPropertyValue("--visible-animation-state");
+    expect(["paused", "running"]).toContain(visibleState);
+    expect(getComputedStyle(registered, "::after").animationPlayState).toBe(visibleState);
+
+    const pulse = screen.container.querySelector<HTMLElement>('[data-status-loop="pulse"]')!;
+    expect(getComputedStyle(pulse).animationName).toBe("status-pulse");
+  });
+
+  it("gates bdesign headings, CJK tracking, CTA, destructive, and tone hooks", async () => {
+    using _theme = applyBdesignTheme();
+    await using screen = await render(
+      <div>
+        <h1 data-bdesign-heading="" data-probe="heading" className="tracking-tight">
+          Welcome
+        </h1>
+        <div lang="zh">
+          <h1 data-probe="zh-heading" className="tracking-tight">
+            中文标题
+          </h1>
+          <span data-probe="zh-label" className="tracking-widest">
+            标签
+          </span>
+        </div>
+        <div data-bdesign-tracking="" data-probe="tracked" className="tracking-tight">
+          Draft
+        </div>
+        <Button size="sm" data-bdesign-hero-cta="" data-probe="hero">
+          Add project
+        </Button>
+        <span data-probe="tone" className={["bd", "tone", "success"].join("-")}>
+          Open
+        </span>
+        <Button
+          variant="outline"
+          data-bdesign-destructive="outline"
+          data-probe="destructive-outline"
+        >
+          Delete now
+        </Button>
+        <Button data-bdesign-destructive="filled" data-probe="destructive-filled">
+          Restart and reclaim
+        </Button>
+        <span data-probe="success-token" style={{ color: "var(--bd-success-base)" }} />
+        <span data-probe="error-token" style={{ color: "var(--bd-error-base)" }} />
+        <span data-probe="error-bg" style={{ backgroundColor: "var(--bd-error-base)" }} />
+      </div>,
+    );
+
+    const probe = (name: string) =>
+      getComputedStyle(screen.container.querySelector<HTMLElement>(`[data-probe="${name}"]`)!);
+    const tracking = (element: Element) => {
+      const value = getComputedStyle(element).letterSpacing;
+      return value === "normal" ? 0 : Number.parseFloat(value);
+    };
+
+    expect(probe("heading").fontWeight).toBe("700");
+    expect(tracking(screen.container.querySelector('[data-probe="heading"]')!)).toBe(0);
+    expect(tracking(screen.container.querySelector('[data-probe="zh-heading"]')!)).toBe(0);
+    expect(tracking(screen.container.querySelector('[data-probe="zh-label"]')!)).toBe(0);
+    expect(tracking(screen.container.querySelector('[data-probe="tracked"]')!)).toBe(0);
+    expect(probe("hero").height).toBe("32px");
+    expect(probe("tone").color).toBe(probe("success-token").color);
+    expect(probe("destructive-outline").color).toBe(probe("error-token").color);
+    expect(probe("destructive-filled").backgroundColor).toBe(probe("error-bg").backgroundColor);
+
+    const bdesignToneColor = probe("tone").color;
+    applyThemePalette("t3-chat");
+    try {
+      expect(probe("tone").color).not.toBe(bdesignToneColor);
+      expect(probe("heading").fontWeight).not.toBe("700");
+    } finally {
+      applyThemePalette(BDESIGN_THEME_ID);
+    }
+  });
+
+  it("styles the Git Graph panel, annotations, and preview browser chrome", async () => {
+    using _theme = applyBdesignTheme();
+    await using screen = await render(
+      <div>
+        <div data-git-graph-panel="">
+          <header data-git-graph-header="">Commits</header>
+          <div data-git-graph-row="">
+            <span data-git-graph-ref="">main</span>
+          </div>
+          <div data-git-graph-details="">
+            <button type="button" data-git-graph-file-row="">
+              file.ts
+            </button>
+          </div>
+          <div data-git-graph-message="">No commits yet</div>
+        </div>
+        <div data-diff-comment-annotation="">Comment</div>
+        <div data-image-annotation-toolbar="" className="backdrop-blur-xl">
+          Toolbar
+        </div>
+        <div data-preview-browser-toolbar="">Toolbar</div>
+        <div data-preview-browser-dialog="" className="shadow-lg">
+          Dialog
+        </div>
+        <div data-preview-browser-badge="" className="backdrop-blur-sm">
+          800 × 600
+        </div>
+        <div data-browser-resize-grip="" />
+        <span data-probe="surface" style={{ backgroundColor: "var(--bd-surface-default)" }} />
+        <span data-probe="muted" style={{ backgroundColor: "var(--bd-surface-muted)" }} />
+        <span data-probe="accent" style={{ backgroundColor: "var(--bd-accent-container)" }} />
+        <span data-probe="primary" style={{ color: "var(--bd-content-primary)" }} />
+        <span data-probe="shadow" style={{ boxShadow: "var(--bd-overlay-shadow)" }} />
+      </div>,
+    );
+
+    const probe = (name: string) =>
+      getComputedStyle(screen.container.querySelector<HTMLElement>(`[data-probe="${name}"]`)!);
+    const header = screen.container.querySelector<HTMLElement>("[data-git-graph-header]")!;
+    const row = screen.container.querySelector<HTMLElement>("[data-git-graph-row]")!;
+    const ref = screen.container.querySelector<HTMLElement>("[data-git-graph-ref]")!;
+    const details = screen.container.querySelector<HTMLElement>("[data-git-graph-details]")!;
+    const fileRow = screen.container.querySelector<HTMLButtonElement>("[data-git-graph-file-row]")!;
+
+    expect(getComputedStyle(header).backgroundColor).toBe(probe("surface").backgroundColor);
+    expect(getComputedStyle(row).color).toBe(probe("primary").color);
+    await userEvent.hover(row);
+    await settleTransitions(row);
+    expect(getComputedStyle(row).backgroundColor).toBe(probe("muted").backgroundColor);
+    expect(getComputedStyle(ref).borderRadius).toBe("8px");
+    expect(getComputedStyle(ref).backgroundColor).toBe(probe("muted").backgroundColor);
+    expect(getComputedStyle(details).borderRadius).toBe("10px");
+    await userEvent.hover(fileRow);
+    await settleTransitions(fileRow);
+    expect(getComputedStyle(fileRow).backgroundColor).toBe(probe("muted").backgroundColor);
+
+    const diffComment = screen.container.querySelector<HTMLElement>(
+      "[data-diff-comment-annotation]",
+    )!;
+    expect(getComputedStyle(diffComment).backgroundColor).toBe(probe("accent").backgroundColor);
+
+    const toolbar = screen.container.querySelector<HTMLElement>("[data-image-annotation-toolbar]")!;
+    const dialog = screen.container.querySelector<HTMLElement>("[data-preview-browser-dialog]")!;
+    const badge = screen.container.querySelector<HTMLElement>("[data-preview-browser-badge]")!;
+    for (const element of [toolbar, dialog, badge]) {
+      const style = getComputedStyle(element);
+      expect(style.boxShadow).toBe(probe("shadow").boxShadow);
+      expect(style.backdropFilter).toBe("none");
+    }
+    const browserToolbar = screen.container.querySelector<HTMLElement>(
+      "[data-preview-browser-toolbar]",
+    )!;
+    expect(getComputedStyle(browserToolbar).backgroundColor).toBe(probe("surface").backgroundColor);
+    const grip = screen.container.querySelector<HTMLElement>("[data-browser-resize-grip]")!;
+    expect(getComputedStyle(grip).color).not.toBe("rgba(0, 0, 0, 0)");
+  });
+
+  it("styles settings tables, diagnostics, pickers, and provider selection", async () => {
+    using _theme = applyBdesignTheme();
+    await using screen = await render(
+      <div>
+        <table data-settings-table="">
+          <thead>
+            <tr>
+              <th>Name</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Value</td>
+            </tr>
+          </tbody>
+        </table>
+        <div data-slot="settings-row" data-selected="true">
+          Provider
+        </div>
+        <button type="button" data-option-tile="" aria-pressed="true">
+          Tile
+        </button>
+        <div data-diagnostics-stat="">
+          <div data-diagnostics-stat-label="">CPU</div>
+          <div data-diagnostics-stat-value="">42%</div>
+        </div>
+        <div data-telemetry-error="">Failed</div>
+        <div data-telemetry-category="server" />
+        <span data-probe="muted" style={{ backgroundColor: "var(--bd-surface-muted)" }} />
+        <span data-probe="secondary" style={{ color: "var(--bd-content-secondary)" }} />
+        <span data-probe="primary" style={{ color: "var(--bd-content-primary)" }} />
+        <span data-probe="accent" style={{ backgroundColor: "var(--bd-accent-container)" }} />
+        <span
+          data-probe="accent-muted"
+          style={{ backgroundColor: "var(--bd-accent-muted-container)" }}
+        />
+        <span data-probe="error" style={{ backgroundColor: "var(--bd-error-container)" }} />
+      </div>,
+    );
+
+    const probe = (name: string) =>
+      getComputedStyle(screen.container.querySelector<HTMLElement>(`[data-probe="${name}"]`)!);
+    const thead = screen.container.querySelector<HTMLElement>("[data-settings-table] thead")!;
+    expect(getComputedStyle(thead).backgroundColor).toBe(probe("muted").backgroundColor);
+    expect(getComputedStyle(thead).letterSpacing).toBe("normal");
+    expect(getComputedStyle(thead).textTransform).toBe("none");
+    expect(
+      getComputedStyle(screen.container.querySelector("[data-settings-table] th")!).color,
+    ).toBe(probe("secondary").color);
+
+    const selectedRow = screen.container.querySelector<HTMLElement>(
+      '[data-slot="settings-row"][data-selected="true"]',
+    )!;
+    expect(getComputedStyle(selectedRow).backgroundColor).toBe(
+      probe("accent-muted").backgroundColor,
+    );
+
+    const tile = screen.container.querySelector<HTMLElement>("[data-option-tile]")!;
+    expect(getComputedStyle(tile).borderRadius).toBe("12px");
+    expect(getComputedStyle(tile).backgroundColor).toBe(probe("accent").backgroundColor);
+
+    const statValue = screen.container.querySelector<HTMLElement>("[data-diagnostics-stat-value]")!;
+    expect(getComputedStyle(statValue).color).toBe(probe("primary").color);
+    expect(getComputedStyle(statValue).fontWeight).toBe("700");
+
+    const telemetryError = screen.container.querySelector<HTMLElement>("[data-telemetry-error]")!;
+    expect(getComputedStyle(telemetryError).backgroundColor).toBe(probe("error").backgroundColor);
+  });
+
+  it("renders the right-panel launcher on the muted surface with navigation labels", async () => {
+    using _theme = applyBdesignTheme();
+    await using screen = await render(
+      <div data-right-panel-launcher="">
+        <div data-right-panel-launcher-card="">
+          <h3 data-right-panel-launcher-title="">Open a surface</h3>
+          <button type="button" data-right-panel-launcher-action="" data-highlighted="true">
+            Files
+          </button>
+        </div>
+        <span data-probe="muted" style={{ backgroundColor: "var(--bd-surface-muted)" }} />
+        <span data-probe="surface" style={{ backgroundColor: "var(--bd-surface-default)" }} />
+      </div>,
+    );
+
+    const card = screen.container.querySelector<HTMLElement>("[data-right-panel-launcher-card]")!;
+    const title = screen.container.querySelector<HTMLElement>("[data-right-panel-launcher-title]")!;
+    const action = screen.container.querySelector<HTMLElement>(
+      "[data-right-panel-launcher-action]",
+    )!;
+    const probe = (name: string) =>
+      getComputedStyle(screen.container.querySelector<HTMLElement>(`[data-probe="${name}"]`)!);
+    expect(getComputedStyle(card).backgroundColor).toBe(probe("muted").backgroundColor);
+    expect(getComputedStyle(card).borderRadius).toBe("12px");
+    expect(getComputedStyle(title).fontSize).toBe("16px");
+    expect(getComputedStyle(title).fontWeight).toBe("700");
+    expect(getComputedStyle(action).backgroundColor).toBe(probe("surface").backgroundColor);
+    expect(getComputedStyle(action).borderRadius).toBe("9999px");
   });
 });

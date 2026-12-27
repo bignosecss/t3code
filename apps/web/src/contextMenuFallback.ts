@@ -461,7 +461,7 @@ export function showContextMenuFallback<T extends string>(
       menu.className =
         "dropdown-glass fixed z-[10000] min-w-32 max-w-sm overflow-hidden rounded-lg bg-clip-padding text-popover-foreground outline-none [-webkit-app-region:no-drag]";
       menu.style.cssText =
-        "position:fixed;z-index:10000;min-width:8rem;max-width:min(24rem, calc(100vw - 0.5rem));overflow:hidden;border-radius:var(--radius-lg);background-clip:padding-box;color:var(--contrast-popover-foreground);outline:none;pointer-events:auto;";
+        "position:fixed;z-index:10000;min-width:8rem;max-width:min(24rem, calc(100vw - 0.5rem));overflow:hidden;border-radius:var(--radius-lg);background-clip:padding-box;color:var(--context-menu-fg, var(--contrast-popover-foreground));outline:none;pointer-events:auto;";
       if (level === 0 && minWidth !== undefined) {
         menu.style.minWidth = `min(${minWidth}px, calc(100vw - 0.5rem))`;
       }
@@ -522,9 +522,9 @@ export function showContextMenuFallback<T extends string>(
             ? `${rowBase} text-destructive-foreground hover:bg-destructive/10 hover:text-destructive-foreground`
             : `${rowBase} text-foreground hover:bg-accent hover:text-accent-foreground`;
         button.style.cssText =
-          "display:flex;width:100%;min-height:1.75rem;align-items:center;gap:0.5rem;border:0;border-radius:var(--radius-sm);background:transparent;padding:0.25rem 0.5rem;color:var(--contrast-foreground);font-family:var(--font-sans,system-ui,sans-serif);font-size:0.875rem;line-height:1.25rem;text-align:left;cursor:default;";
+          "display:flex;width:100%;min-height:1.75rem;align-items:center;gap:0.5rem;border:0;border-radius:var(--radius-sm);background:transparent;padding:0.25rem 0.5rem;color:var(--context-menu-item-fg, var(--contrast-foreground));font-family:var(--font-sans,system-ui,sans-serif);font-size:var(--context-menu-item-font-size, 0.875rem);line-height:var(--context-menu-item-line-height, 1.25rem);text-align:left;cursor:default;";
         if (isLeafDestructive) {
-          button.style.color = "var(--destructive-foreground)";
+          button.style.color = "var(--context-menu-destructive-fg, var(--destructive-foreground))";
         }
         if (isDisabled) {
           button.style.color = "var(--contrast-muted-foreground)";
@@ -594,18 +594,19 @@ export function showContextMenuFallback<T extends string>(
           let isFocused = false;
           const updateHighlight = () => {
             const isHighlighted = isHovered || isFocused;
+            button.toggleAttribute("data-highlighted", isHighlighted);
             button.style.background = isHighlighted
               ? isLeafDestructive
-                ? "color-mix(in srgb, var(--destructive) 10%, transparent)"
-                : "var(--accent)"
+                ? "var(--context-menu-destructive-highlight-bg, color-mix(in srgb, var(--destructive) 10%, transparent))"
+                : "var(--context-menu-highlight-bg, var(--accent))"
               : "transparent";
             button.style.color = isHighlighted
               ? isLeafDestructive
-                ? "var(--destructive-foreground)"
-                : "var(--contrast-accent-foreground)"
+                ? "var(--context-menu-destructive-highlight-fg, var(--destructive-foreground))"
+                : "var(--context-menu-highlight-fg, var(--contrast-accent-foreground))"
               : isLeafDestructive
-                ? "var(--destructive-foreground)"
-                : "var(--contrast-foreground)";
+                ? "var(--context-menu-destructive-fg, var(--destructive-foreground))"
+                : "var(--context-menu-item-fg, var(--contrast-foreground))";
           };
           const openSubmenu = (focusFirstItem = false) => {
             if (submenuTriggerStack[level + 1] !== button || !menuStack[level + 1]) {

@@ -60,12 +60,14 @@ function ResizeHandle(props: {
     <button
       type="button"
       aria-label={gt`${{ label }}. Use arrow keys to resize.`}
+      data-browser-resize-handle=""
       className={cn(EDGE_BUTTON_CLASS, kind === "corner" && "z-30", cursorClassName)}
       style={style}
       onPointerDown={(event) => onPointerDown(direction, event)}
       onKeyDown={(event) => onKeyDown(direction, event)}
     >
       <span
+        data-browser-resize-grip=""
         className={cn(
           EDGE_GRIP_CLASS,
           kind === "vertical" && "h-8 w-1.5",

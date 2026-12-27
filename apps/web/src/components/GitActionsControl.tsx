@@ -372,6 +372,7 @@ function GitActionProgressButtonContent({
         <GitActionElapsedTime startedAtMs={progress.startedAtMs} />
       ) : null}
       <div
+        data-git-action-detail=""
         className={cn(
           "col-start-2 grid min-w-0 transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none",
           hasOutput ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
@@ -408,6 +409,7 @@ function GitActionSuccessButtonContent({ success }: { success: InlineGitActionSu
         {success.title}
       </p>
       <div
+        data-git-action-detail=""
         className={cn(
           "col-start-2 grid min-w-0 transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none",
           hasDescription ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",

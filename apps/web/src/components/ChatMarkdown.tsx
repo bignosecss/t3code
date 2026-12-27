@@ -86,6 +86,7 @@ import React, {
   use,
   memo,
   useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -230,6 +231,11 @@ import type { Element as HastElement } from "hast";
 import { matchInlineSkills } from "@t3tools/shared/inlineSkills";
 import { collectComposerModelMentions } from "@t3tools/client-runtime/composer-model-mentions";
 import { splitMarkdownStreamBlocks, type MarkdownStreamBlocks } from "./chat/markdownStreamBlocks";
+import {
+  addStreamingBlurUnits,
+  getStreamingBlurUnitCount,
+  setStreamingBlurUnitCount,
+} from "./chat/markdownStreamBlur";
 import { MarkdownMermaidCodeBlock } from "./chat/MarkdownMermaidCodeBlock";
 import { MarkdownTable } from "./chat/MarkdownTable";
 import { MarkdownDetails } from "./chat/MarkdownDetails";
@@ -2515,12 +2521,15 @@ const MarkdownSource = memo(function MarkdownSource({
   offset,
   markdown,
   cache,
+  blurStreamKey,
 }: {
   text: string;
   offset: number;
   markdown: WordsHastOptions;
   /** The text will not change again; streamed text would only fill the cache with prefixes. */
   cache: boolean;
+  /** Bdesign-only key for the streaming tail block; absent on every official theme. */
+  blurStreamKey?: string | undefined;
 }) {
   const render = markdownRenderer(markdown);
   const entry = render.parse(text, offset);
@@ -2528,12 +2537,33 @@ const MarkdownSource = memo(function MarkdownSource({
   useEffect(() => {
     if (cache) render.remember(entry);
   }, [render, entry, cache]);
+  const [animatedDelays, setAnimatedDelays] = useState<ReadonlyMap<number, number>>(
+    () => new Map(),
+  );
+  const blurResult =
+    blurStreamKey === undefined
+      ? null
+      : addStreamingBlurUnits(entry.tree, {
+          firstNewUnit: getStreamingBlurUnitCount(blurStreamKey),
+          animatedDelays,
+        });
+  if (blurResult?.addedUnits) setAnimatedDelays(blurResult.animatedDelays);
+  const blurUnitCount = blurResult?.unitCount;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- commits seen unit progress outside React so a remounted stream never replays completed units
+  useEffect(() => {
+    if (blurStreamKey === undefined || blurUnitCount === undefined) return;
+    setStreamingBlurUnitCount(blurStreamKey, blurUnitCount);
+  }, [blurStreamKey, blurUnitCount]);
   const islandState = use(ChatMarkdownRendererContext);
+  const tree = blurResult?.tree ?? entry.tree;
   return (
     <ChatMarkdownTextContext value={text}>
-      {islandState
-        ? renderHastWithIslands(entry.tree, markdownIslandOptions(islandState))
-        : render.element(entry)}
+      {blurResult
+        ? // React-rendered so per-unit spans reconcile in place; static HTML would remount them.
+          render.elementFromTree(tree)
+        : islandState
+          ? renderHastWithIslands(tree, markdownIslandOptions(islandState))
+          : render.element(entry)}
     </ChatMarkdownTextContext>
   );
 });
@@ -2576,6 +2606,12 @@ function getFinishedMarkdownElements(
   return elements;
 }
 
+function isBdesignDesignKitActive(): boolean {
+  return (
+    typeof document !== "undefined" && document.documentElement.dataset.designKit === "bdesign"
+  );
+}
+
 function ChatMarkdown({
   text,
   className,
@@ -2586,6 +2622,7 @@ function ChatMarkdown({
   renderInsights = false,
   ...props
 }: ChatMarkdownProps) {
+  const instanceId = useId();
   const { isStreaming, streamingId } = props;
   // Merging the blocks at completion would clear the reader's selection and reset code wrapping.
   const [streamedId, setStreamedId] = useState(isStreaming ? streamingId : undefined);
@@ -2610,6 +2647,10 @@ function ChatMarkdown({
       { text, inline, ...props },
       canSplitStreamingBlocks ? streamingBlocks : undefined,
     );
+  const blurStreamKey =
+    streamingBlocks !== null && isStreaming && isBdesignDesignKitActive()
+      ? `${streamingId ?? `anon:${instanceId}`}:${streamingBlocks.finished.length}`
+      : undefined;
   const Root = inline ? "span" : "div";
   const bindMarkdownRef = (node: HTMLElement | null) => {
     markdownRef.current = node;
@@ -2645,6 +2686,7 @@ function ChatMarkdown({
             markdown={markdown}
             // Every block before the last is finished, so its parse can be reused.
             cache={!props.isStreaming}
+            blurStreamKey={blurStreamKey}
           />,
         ];
 

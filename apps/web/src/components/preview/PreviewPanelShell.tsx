@@ -213,6 +213,7 @@ function PreviewPanelShellFrame(
             } as CSSProperties)
           : undefined
       }
+      data-preview-panel-shell=""
       data-preview-panel-mode={props.mode}
       data-preview-panel-maximized={maximized ? "true" : "false"}
     >

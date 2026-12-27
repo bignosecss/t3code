@@ -13,10 +13,13 @@
   --font-sans: var(--bd-font-sans);
   --font-mono: var(--bd-font-mono);
 
-  --workspace-gutter: 1rem;
+  /* bdesign's 20px page gutter and 48rem reading column. Wide/full chat widths stay
+     explicit user overrides from index.css's higher-specificity [data-chat-width] rules. */
+  --workspace-gutter: var(--bd-spacing-page-gutter);
   --workspace-gutter-start: calc(env(safe-area-inset-left) + var(--workspace-gutter));
   --workspace-gutter-end: calc(env(safe-area-inset-right) + var(--workspace-gutter));
   --workspace-topbar-height: 3rem;
+  --chat-content-max-width: var(--bd-spacing-content-max-width);
 
   --app-scrollbar-width: 8px;
   --shadow-composer: var(--bd-elevation-sm-shadow);
@@ -24,7 +27,9 @@
   --glass-opacity: 100%;
   --glass-blur: 0px;
 
-  /* Keep the appearance-contrast setting effective inside the skin. */
+  /* Keep the appearance-contrast setting effective inside the skin. `--bd-content-navigation`
+     stays on the generated role: it already clears AA on every surface, and there is no
+     matching `--contrast-*` role to bridge without aliasing it to secondary. */
   --bd-content-primary: var(--contrast-foreground);
   --bd-content-secondary: var(--contrast-muted-foreground);
   --bd-content-tertiary: var(--contrast-icon-muted);
@@ -36,8 +41,17 @@
   --bd-focus-offset: 2px;
   --bd-state-duration: 150ms;
   --bd-state-easing: cubic-bezier(0.4, 0, 0.2, 1);
+  --bd-blur-delay: 0ms;
   --bd-overlay-shadow: var(--bd-elevation-overlay-shadow);
   --bd-surface-shadow: var(--bd-elevation-sm-shadow);
+
+  /* Git Graph lane palette: semantic bdesign hues instead of raw data-viz colors. */
+  --git-graph-lane-1: var(--bd-info-base);
+  --git-graph-lane-2: var(--bd-warning-base);
+  --git-graph-lane-3: var(--bd-success-base);
+  --git-graph-lane-4: var(--bd-accent-text);
+  --git-graph-lane-5: var(--bd-error-base);
+  --git-graph-lane-6: var(--bd-content-secondary);
 
   /* Compact desktop equivalents of bdesign's 40/48/56px controls. */
   --bd-control-height-xs: 1.5rem;
@@ -66,7 +80,7 @@
   --command-active-bg: var(--bd-surface-muted);
   --command-active-fg: var(--bd-content-primary);
 
-  /* T6: only `spin` may loop, and it runs on the 800ms token. */
+  /* Spinner runs on the 800ms spin token. */
   --animate-spin: spin var(--bd-motion-spin-duration) linear infinite;
 }
 

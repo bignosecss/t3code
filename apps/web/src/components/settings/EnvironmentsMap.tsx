@@ -1032,7 +1032,8 @@ function FleetCanvas({
             ? undefined
             : {
                 height: size.height,
-                backgroundImage: "radial-gradient(circle, var(--border) 1px, transparent 1.5px)",
+                backgroundImage:
+                  "radial-gradient(circle, var(--bd-decoration-grid, var(--border)) 1px, transparent 1.5px)",
                 backgroundSize: `${24 * view.scale}px ${24 * view.scale}px`,
                 backgroundPosition: `${view.x}px ${view.y}px`,
               }

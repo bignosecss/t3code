@@ -89,8 +89,11 @@ export function StatBlock({
 }) {
   const gt = useGT();
   return (
-    <div className="min-w-0 border-border/60 px-4 py-3 sm:px-5">
-      <div className="flex min-w-0 items-center gap-1.5 text-2xs font-medium uppercase tracking-widest text-muted-foreground/70">
+    <div data-diagnostics-stat="" className="min-w-0 border-border/60 px-4 py-3 sm:px-5">
+      <div
+        data-diagnostics-stat-label=""
+        className="flex min-w-0 items-center gap-1.5 text-2xs font-medium uppercase tracking-widest text-muted-foreground/70"
+      >
         <span className="min-w-0 truncate">{label}</span>
         {tooltip ? (
           <SharedTooltipTrigger
@@ -108,6 +111,7 @@ export function StatBlock({
         ) : null}
       </div>
       <div
+        data-diagnostics-stat-value=""
         className={cn(
           "mt-1 truncate font-mono text-lg font-semibold tabular-nums text-foreground",
           tone === "warning" && "text-warning-foreground",
@@ -122,20 +126,24 @@ export function StatBlock({
 
 function StatsGrid({ children }: { children: ReactNode }) {
   return (
-    <div className="relative grid grid-cols-2 sm:grid-cols-4">
+    <div data-diagnostics-stats-grid="" className="relative grid grid-cols-2 sm:grid-cols-4">
       <span
+        data-diagnostics-divider=""
         className="pointer-events-none absolute inset-y-0 left-1/2 w-px bg-border/60"
         aria-hidden
       />
       <span
+        data-diagnostics-divider=""
         className="pointer-events-none absolute inset-x-0 top-1/2 h-px bg-border/60 sm:hidden"
         aria-hidden
       />
       <span
+        data-diagnostics-divider=""
         className="pointer-events-none absolute inset-y-0 left-1/4 hidden w-px bg-border/60 sm:block"
         aria-hidden
       />
       <span
+        data-diagnostics-divider=""
         className="pointer-events-none absolute inset-y-0 left-3/4 hidden w-px bg-border/60 sm:block"
         aria-hidden
       />
@@ -168,6 +176,7 @@ function DiagnosticsTable({
       className="w-full max-w-full"
     >
       <table
+        data-settings-table=""
         className={cn("w-full text-left text-xs", minTableWidth, columnWidths && "table-fixed")}
       >
         {columnWidths ? (
@@ -352,7 +361,10 @@ function ProcessDiagnosticsTable({
         hideScrollbars
         className="max-h-[min(64vh,44rem)] w-full max-w-full"
       >
-        <table className="w-full min-w-[1040px] table-fixed text-left text-xs">
+        <table
+          data-settings-table=""
+          className="w-full min-w-[1040px] table-fixed text-left text-xs"
+        >
           <colgroup>
             <col className="w-[24%]" />
             <col className="w-[8%]" />
@@ -577,7 +589,10 @@ function ProcessResourceHistoryTable({
         hideScrollbars
         className="max-h-[min(64vh,44rem)] w-full max-w-full"
       >
-        <table className="w-full min-w-[980px] table-fixed text-left text-xs">
+        <table
+          data-settings-table=""
+          className="w-full min-w-[980px] table-fixed text-left text-xs"
+        >
           <colgroup>
             <col className="w-[24%]" />
             <col className="w-[10%]" />
@@ -1288,7 +1303,10 @@ function DiagnosticsSettingsBody() {
             hideScrollbars
             className="w-full max-w-full"
           >
-            <table className="w-full min-w-[920px] table-fixed text-left text-xs">
+            <table
+              data-settings-table=""
+              className="w-full min-w-[920px] table-fixed text-left text-xs"
+            >
               <colgroup>
                 <col className="w-[11%]" />
                 <col className="w-[9%]" />

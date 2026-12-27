@@ -94,13 +94,13 @@ export function reviewDecisionPresentation(decision: PullRequestReviewDecision) 
       return {
         Icon: UserRoundXIcon,
         label: msg("Changes requested"),
-        toneClassName: "text-amber-600/90 dark:text-amber-400/80",
+        toneClassName: "text-amber-600/90 dark:text-amber-400/80 bd-tone-warning",
       };
     case "review-required":
       return {
         Icon: UserRoundIcon,
         label: msg("Awaiting review"),
-        toneClassName: "text-muted-foreground/60",
+        toneClassName: "text-muted-foreground/60 bd-tone-subtle",
       };
   }
 }
@@ -232,17 +232,17 @@ const CHECK_STATUS_PRESENTATION = {
   pending: {
     label: msg({ context: "check status" })`Running`,
     Icon: Spinner,
-    toneClassName: "text-amber-500",
+    toneClassName: "text-amber-500 bd-tone-warning",
   },
   "action-required": {
     label: msg("Awaiting action"),
     Icon: CircleDotIcon,
-    toneClassName: "text-amber-600 dark:text-amber-400/90",
+    toneClassName: "text-amber-600 dark:text-amber-400/90 bd-tone-warning",
   },
   success: {
     label: msg({ context: "check status" })`Passed`,
     Icon: CircleCheckIcon,
-    toneClassName: "text-emerald-600 dark:text-emerald-300/90",
+    toneClassName: "text-emerald-600 dark:text-emerald-300/90 bd-tone-success",
   },
   failure: {
     label: msg({ context: "check status" })`Failed`,
@@ -252,17 +252,17 @@ const CHECK_STATUS_PRESENTATION = {
   cancelled: {
     label: msg({ context: "check status" })`Cancelled`,
     Icon: OctagonXIcon,
-    toneClassName: "text-muted-foreground/70",
+    toneClassName: "text-muted-foreground/70 bd-tone-subtle",
   },
   skipped: {
     label: msg({ context: "check status" })`Skipped`,
     Icon: CircleSlashIcon,
-    toneClassName: "text-muted-foreground/70",
+    toneClassName: "text-muted-foreground/70 bd-tone-subtle",
   },
   neutral: {
     label: msg({ context: "check status" })`Neutral`,
     Icon: CircleDashedIcon,
-    toneClassName: "text-muted-foreground/70",
+    toneClassName: "text-muted-foreground/70 bd-tone-subtle",
   },
 } as const satisfies Record<
   PullRequestCheckStatus,
@@ -310,7 +310,7 @@ const CHECKS_STATE_PRESENTATION = {
   pending: {
     label: msg("Some checks haven't completed yet"),
     Icon: CircleDotIcon,
-    toneClassName: "text-amber-600 dark:text-amber-400/90",
+    toneClassName: "text-amber-600 dark:text-amber-400/90 bd-tone-warning",
   },
 } as const satisfies Record<
   PullRequestChecksState,
@@ -342,11 +342,11 @@ const REVIEW_OUTCOME_PRESENTATION = {
       context: "tooltip: this approval was given before the latest commits were pushed",
     })`Approved earlier changes`,
     Icon: CircleCheckIcon,
-    toneClassName: "text-emerald-600 dark:text-emerald-300/90",
-    ringClassName: "ring-2 ring-emerald-500 dark:ring-emerald-400",
+    toneClassName: "text-emerald-600 dark:text-emerald-300/90 bd-tone-success",
+    ringClassName: "ring-2 ring-emerald-500 dark:ring-emerald-400 bd-review-ring-success",
     staleRingClassName:
-      "ring-2 ring-[color-mix(in_srgb,var(--color-emerald-500)_35%,var(--background))] dark:ring-[color-mix(in_srgb,var(--color-emerald-400)_35%,var(--background))]",
-    fillClassName: "fill-emerald-500 dark:fill-emerald-400",
+      "ring-2 ring-[color-mix(in_srgb,var(--color-emerald-500)_35%,var(--background))] dark:ring-[color-mix(in_srgb,var(--color-emerald-400)_35%,var(--background))] bd-review-ring-stale-success",
+    fillClassName: "fill-emerald-500 dark:fill-emerald-400 bd-review-fill-success",
     badgeVariant: "success",
   },
   "changes-requested": {

@@ -670,7 +670,7 @@ export function PreviewView({
             {
               id: "copy-path",
               props: {
-                children: pathCopied ? gt`Copied!` : gt`Copy path`,
+                children: pathCopied ? gt`Copied` : gt`Copy path`,
                 disabled: pathCopied,
                 onClick: copyPath,
               },

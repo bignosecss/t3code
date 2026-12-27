@@ -12,8 +12,8 @@ export const clerkAppearance = {
   options: { shimmer: false },
   variables: {
     borderRadius: "0.5rem",
-    // Clerk reuses its primary color for filled buttons and bare links.
-    colorPrimary: "var(--update-foreground)",
+    // Clerk reuses its primary color for filled buttons and bare links; bdesign uses accent.text.
+    colorPrimary: "var(--bd-accent-text, var(--update-foreground))",
     colorPrimaryForeground: "var(--card)",
     colorDanger: "var(--error)",
     colorSuccess: "var(--success)",
@@ -30,7 +30,8 @@ export const clerkAppearance = {
   },
   elements: {
     modalBackdrop: "dialog-backdrop z-50",
-    cardBox: "dialog-glass rounded-2xl border",
+    // Clerk elements only accept class names; `bd-floating-card` is the fork's bdesign skin hook.
+    cardBox: "bd-floating-card dialog-glass rounded-2xl border",
     card: "border-0 bg-transparent shadow-none",
     footer: "bg-transparent bg-none",
     header: "items-start text-start",

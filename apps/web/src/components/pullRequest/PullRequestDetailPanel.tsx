@@ -1981,6 +1981,7 @@ export function PullRequestDetailPanel({
         </div>
 
         <div
+          data-pr-detail-collapsible=""
           className={cn(
             "col-span-2 grid",
             condensed
@@ -2072,6 +2073,7 @@ export function PullRequestDetailPanel({
         </div>
 
         <div
+          data-pr-detail-collapsible=""
           className={cn(
             "col-span-2 grid",
             condensed

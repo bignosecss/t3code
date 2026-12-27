@@ -107,6 +107,7 @@ function IconGrid({
           type="button"
           aria-label={iconLabel(name)}
           aria-pressed={selected === name}
+          data-option-tile="icon"
           className={cn(
             OPTION_CLASS_NAME,
             selected === name && [SELECTED_OPTION_CLASS_NAME, colorClassName],
@@ -250,6 +251,7 @@ function EmojiPane({
                       type="button"
                       aria-label={m(option.label)}
                       aria-pressed={draft.emoji === option.emoji}
+                      data-option-tile="icon"
                       className={cn(
                         OPTION_CLASS_NAME,
                         "text-xl",

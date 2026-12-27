@@ -12,6 +12,8 @@ import {
 } from "lucide-react";
 import { msg, T, useGT, useMessages, Var, select, plural, part } from "gt-react";
 import type { ReactNode } from "react";
+
+import { observeVisibleAnimation } from "~/lib/visibleAnimation";
 import {
   sourceControlClients,
   type ChangeRequestTerminology,
@@ -43,7 +45,13 @@ import { resolveFilterOptions } from "./pullRequestListOptions";
 import { changeRequestTermKind } from "./changeRequestTerm";
 
 export function GhostBar({ className }: { className?: string | undefined }) {
-  return <span aria-hidden className={cn("block h-3 rounded bg-muted-foreground/15", className)} />;
+  return (
+    <span
+      aria-hidden
+      data-ghost-bar=""
+      className={cn("block h-3 rounded bg-muted-foreground/15", className)}
+    />
+  );
 }
 
 const TITLE_WIDTHS = ["w-3/5", "w-2/5", "w-1/2", "w-2/3", "w-2/5", "w-3/5", "w-1/2"];
@@ -62,7 +70,11 @@ export function PullRequestListGhost({ rows = 7, caption }: { rows?: number; cap
       {caption ? (
         <p className="px-3 pb-1 text-xs font-medium text-muted-foreground">{caption}</p>
       ) : null}
-      <div className="motion-safe:animate-skeleton space-y-0.5" data-status-loop="skeleton">
+      <div
+        ref={observeVisibleAnimation}
+        className="motion-safe:animate-skeleton space-y-0.5"
+        data-status-loop="skeleton"
+      >
         {Array.from({ length: rows }, (_, index) => (
           <div
             key={index}
@@ -143,6 +155,7 @@ export function PullRequestDetailGhost({
 
   return (
     <div
+      ref={observeVisibleAnimation}
       role="status"
       aria-label={gt`Loading ${select(
         { term: changeRequestTermKind(terminology) },
@@ -478,6 +491,7 @@ export function PullRequestPeopleGhost({ rows = 4 }: { rows?: number }) {
   const gt = useGT();
   return (
     <div
+      ref={observeVisibleAnimation}
       role="status"
       aria-label={gt`Loading people`}
       className="motion-safe:animate-skeleton space-y-1 p-1"
@@ -497,6 +511,7 @@ export function PullRequestTimelineGhost({ rows = 6 }: { rows?: number }) {
   const gt = useGT();
   return (
     <div
+      ref={observeVisibleAnimation}
       role="status"
       aria-label={gt`Loading timeline`}
       className="motion-safe:animate-skeleton px-4 py-5"
@@ -525,6 +540,7 @@ export function PullRequestConversationGhost({
   const gt = useGT();
   return (
     <div
+      ref={observeVisibleAnimation}
       role="status"
       aria-label={gt`Loading ${select(
         { term: changeRequestTermKind(terminology) },

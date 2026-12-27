@@ -581,6 +581,7 @@ export function ImageAnnotationOverlay({
       </svg>
       {labelDraft ? (
         <div
+          data-image-annotation-label=""
           className="absolute z-10 w-48 rounded-md bg-popover"
           style={{
             left: `clamp(0px, ${(labelDraft.anchor.x / naturalSize.width) * 100}%, calc(100% - 12rem))`,
@@ -618,6 +619,7 @@ export function ImageAnnotationOverlay({
       <div
         className="absolute bottom-full left-1/2 z-10 mb-2 flex w-max max-w-[calc(100vw-7rem)] -translate-x-1/2 flex-col items-center gap-1 rounded-lg border border-border bg-popover/95 p-1 text-popover-foreground shadow-lg backdrop-blur-xl"
         data-floating-surface=""
+        data-image-annotation-toolbar=""
       >
         <div className="flex flex-wrap items-center justify-center gap-1">
           <ToggleGroup
@@ -659,6 +661,7 @@ export function ImageAnnotationOverlay({
                 role="radio"
                 aria-checked={color === swatch}
                 aria-label={colorLabels[swatch]}
+                data-image-annotation-swatch=""
                 onClick={() => {
                   setColor(swatch);
                   if (tool === "erase") setTool("draw");

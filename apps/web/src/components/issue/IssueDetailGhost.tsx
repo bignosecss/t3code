@@ -2,6 +2,7 @@ import type { IssueListEntry } from "@t3tools/contracts";
 import { T, useGT, useMessages, Var } from "gt-react";
 import { ExternalLinkIcon } from "lucide-react";
 
+import { observeVisibleAnimation } from "~/lib/visibleAnimation";
 import { cn } from "~/lib/utils";
 import { formatRelativeTimeLabel } from "~/timestampFormat";
 
@@ -22,6 +23,7 @@ export function IssueDetailGhost({ seed }: { seed?: IssueListEntry | null }) {
   const tracker = seed ? issueTrackerPresentation(seed.tracker) : null;
   return (
     <div
+      ref={observeVisibleAnimation}
       role="status"
       aria-label={gt`Loading issue`}
       className={cn(
@@ -108,6 +110,7 @@ export function IssueDetailGhost({ seed }: { seed?: IssueListEntry | null }) {
         </>
       )}
       <div
+        ref={observeVisibleAnimation}
         className={cn("flex flex-col gap-4", seed && "motion-safe:animate-skeleton")}
         data-status-loop="skeleton"
       >
