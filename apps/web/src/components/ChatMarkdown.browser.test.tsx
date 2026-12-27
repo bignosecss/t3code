@@ -1873,3 +1873,72 @@ it("follows a link to a heading in a separate reply in the same pop-out", async 
   expect(popoutScroll).toHaveBeenCalledOnce();
   expect(mainScroll).not.toHaveBeenCalled();
 });
+
+describe("ChatMarkdown streaming blur", () => {
+  it("renders no blur spans for official themes", async () => {
+    setup();
+    delete document.documentElement.dataset.designKit;
+    await using screen = await render(
+      <ChatMarkdown
+        cwd={undefined}
+        text="Hello world"
+        streamingId="blur-official-theme"
+        isStreaming
+      />,
+    );
+
+    expect(screen.container.querySelector("[data-bd-blur-unit]")).toBeNull();
+    expect(screen.container.querySelector("[data-bd-blur-new]")).toBeNull();
+  });
+
+  it("staggers only newly arrived units and does not replay them after a remount", async () => {
+    setup();
+    document.documentElement.dataset.designKit = "bdesign";
+    try {
+      const base = "one two three four five six seven eight nine ten eleven twelve";
+      const message = (text: string) => (
+        <ChatMarkdown cwd={undefined} text={text} streamingId="blur-bdesign-theme" isStreaming />
+      );
+      await using screen = await render(message(base));
+      const initiallyNew = [
+        ...screen.container.querySelectorAll<HTMLElement>("[data-bd-blur-new]"),
+      ];
+      expect(initiallyNew).toHaveLength(12);
+      expect(initiallyNew.map((unit) => unit.style.getPropertyValue("--bd-blur-delay"))).toEqual([
+        "0ms",
+        "40ms",
+        "80ms",
+        "120ms",
+        "160ms",
+        "200ms",
+        "240ms",
+        "280ms",
+        "320ms",
+        "320ms",
+        "320ms",
+        "320ms",
+      ]);
+
+      await screen.rerender(message(`${base} thirteen`));
+      const afterAppend = [...screen.container.querySelectorAll<HTMLElement>("[data-bd-blur-new]")];
+      expect(afterAppend).toHaveLength(13);
+      expect(afterAppend.slice(0, 12).every((unit, index) => unit === initiallyNew[index])).toBe(
+        true,
+      );
+      expect(afterAppend[12]!.style.getPropertyValue("--bd-blur-delay")).toBe("0ms");
+
+      await screen.unmount();
+      await using remounted = await render(message(`${base} thirteen`));
+      expect(remounted.container.querySelectorAll("[data-bd-blur-unit]")).toHaveLength(0);
+
+      await remounted.rerender(message(`${base} thirteen fourteen`));
+      const remountedNew = [
+        ...remounted.container.querySelectorAll<HTMLElement>("[data-bd-blur-new]"),
+      ];
+      expect(remountedNew).toHaveLength(1);
+      expect(remountedNew[0]!.style.getPropertyValue("--bd-blur-delay")).toBe("0ms");
+    } finally {
+      delete document.documentElement.dataset.designKit;
+    }
+  });
+});

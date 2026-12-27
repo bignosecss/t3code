@@ -196,9 +196,14 @@ li:not([aria-current="page"]):hover [data-slot="workspace-breadcrumb-text"] {
 }
 
 [data-workspace-page-container] {
-  max-width: var(--bd-spacing-content-max-width);
   padding-inline: var(--bd-spacing-page-gutter);
   padding-block: var(--bd-spacing-page-block);
+}
+
+[data-workspace-page-container]:not([data-workspace-page-width="wide"]):not(
+    [data-workspace-page-width="expanded"]
+  ) {
+  max-width: var(--bd-spacing-content-max-width);
 }
 
 /* ============================================================
@@ -991,6 +996,88 @@ li:not([aria-current="page"]):hover [data-slot="workspace-breadcrumb-text"] {
    Git Graph
    ============================================================ */
 
+/* Official themes keep their palette utility classes; these hook classes carry the
+   semantic bdesign tone without changing the shared class strings. */
+.bd-tone-success {
+  color: var(--bd-success-base);
+}
+
+.bd-tone-warning {
+  color: var(--bd-warning-base);
+}
+
+.bd-tone-error {
+  color: var(--bd-error-base);
+}
+
+.bd-tone-info {
+  color: var(--bd-info-base);
+}
+
+.bd-tone-muted {
+  color: var(--bd-content-secondary);
+}
+
+.bd-tone-subtle {
+  color: color-mix(in srgb, var(--bd-content-secondary) 65%, transparent);
+}
+
+.bd-review-ring-success {
+  box-shadow: 0 0 0 2px var(--bd-success-base);
+}
+
+.bd-review-ring-stale-success {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--bd-success-base) 35%, var(--bd-surface-page));
+}
+
+.bd-review-fill-success {
+  fill: var(--bd-success-base);
+}
+
+/* Bdesign headline roles are 700 with no tracking; shared classes keep the official look. */
+[data-bdesign-heading] {
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+/* v0.7.0 ships tracking only on display-lg (unused here); all UI roles and CJK stay at 0. */
+[data-bdesign-tracking],
+:root * {
+  letter-spacing: 0;
+}
+
+[data-slot="button"][data-size="sm"][data-bdesign-hero-cta] {
+  height: var(--bd-control-height-md);
+  padding-inline: 0.75rem;
+  font-size: 0.875rem;
+}
+
+[data-slot="button"][data-bdesign-destructive="outline"] {
+  border-color: color-mix(in srgb, var(--bd-error-base) 40%, transparent);
+  background-color: color-mix(in srgb, var(--bd-error-container) 45%, transparent);
+  color: var(--bd-error-base);
+}
+
+[data-slot="button"][data-bdesign-destructive="outline"]:hover:not(
+    :disabled,
+    [aria-disabled="true"]
+  ) {
+  background-color: color-mix(in srgb, var(--bd-error-container) 70%, transparent);
+}
+
+[data-slot="button"][data-bdesign-destructive="filled"] {
+  border-color: transparent;
+  background-color: var(--bd-error-base);
+  color: var(--bd-error-foreground);
+}
+
+[data-slot="button"][data-bdesign-destructive="filled"]:hover:not(
+    :disabled,
+    [aria-disabled="true"]
+  ) {
+  background-color: color-mix(in srgb, var(--bd-error-base) 92%, var(--bd-error-foreground));
+}
+
 [data-git-graph-panel] {
   color: var(--bd-content-primary);
 }
@@ -1165,6 +1252,10 @@ li:not([aria-current="page"]):hover [data-slot="workspace-breadcrumb-text"] {
 }
 
 /* The pill clips its children, so the ring is drawn on the pill rather than the button. */
+[data-slot="provider-update-pill"] {
+  transition-property: transform, opacity;
+}
+
 [data-slot="provider-update-pill"]:has(:focus-visible) {
   outline: var(--bd-focus-outline);
   outline-offset: var(--bd-focus-offset);
@@ -1312,7 +1403,7 @@ li:not([aria-current="page"]):hover [data-slot="workspace-breadcrumb-text"] {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  [data-chat-markdown][data-streaming] [data-bd-blur-unit] {
+  [data-chat-markdown][data-streaming] [data-bd-blur-unit][data-bd-blur-new] {
     filter: blur(0);
     transition:
       opacity var(--bd-motion-blur-in-duration) var(--bd-motion-blur-in-timing-function)
@@ -1322,7 +1413,7 @@ li:not([aria-current="page"]):hover [data-slot="workspace-breadcrumb-text"] {
   }
 
   @starting-style {
-    [data-chat-markdown][data-streaming] [data-bd-blur-unit] {
+    [data-chat-markdown][data-streaming] [data-bd-blur-unit][data-bd-blur-new] {
       opacity: 0;
       filter: blur(4px);
     }
@@ -1399,6 +1490,7 @@ li:not([aria-current="page"]):hover [data-slot="workspace-breadcrumb-text"] {
   transform: translateX(-100%);
   animation: bd-skeleton-sweep var(--bd-motion-skeleton-duration)
     var(--bd-motion-skeleton-timing-function) infinite;
+  animation-play-state: var(--visible-animation-state, paused);
 }
 
 [data-live-activity-focus],

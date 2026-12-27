@@ -6,6 +6,8 @@ import { userEvent } from "vite-plus/test/browser";
 import "~/index.css";
 import { AnimatedHeight } from "~/components/AnimatedHeight";
 import { ContextChip } from "~/components/ContextChip";
+import { WorkspacePageContainer } from "~/components/WorkspacePageContainer";
+import { Skeleton } from "~/components/ui/skeleton";
 import { Avatar } from "~/components/ui/avatar";
 import { Dot } from "~/components/ui/dot";
 import { Field } from "~/components/ui/field";
@@ -973,15 +975,25 @@ describe("bdesign audit fixes", () => {
     );
   });
 
-  it("caps workspace pages to the 48rem reading column with the 20px page gutter", async () => {
+  it("caps readable workspace pages to 48rem and preserves wide/expanded widths", async () => {
     using _theme = applyBdesignTheme();
-    await using screen = await render(<div data-workspace-page-container="" data-probe="page" />);
+    await using screen = await render(
+      <div>
+        <WorkspacePageContainer width="readable" data-probe="readable" />
+        <WorkspacePageContainer width="wide" data-probe="wide" />
+        <WorkspacePageContainer width="expanded" data-probe="expanded" />
+      </div>,
+    );
 
-    const page = screen.container.querySelector<HTMLElement>('[data-probe="page"]')!;
-    const style = getComputedStyle(page);
-    expect(style.maxWidth).toBe("768px");
-    expect(style.paddingLeft).toBe("20px");
-    expect(style.paddingTop).toBe("24px");
+    const page = (name: string) =>
+      getComputedStyle(screen.container.querySelector<HTMLElement>(`[data-probe="${name}"]`)!);
+    expect(page("readable").maxWidth).toBe("768px");
+    expect(page("wide").maxWidth).toBe("1024px");
+    expect(page("expanded").maxWidth).toBe("1152px");
+    for (const name of ["readable", "wide", "expanded"]) {
+      expect(page(name).paddingLeft).toBe("20px");
+      expect(page(name).paddingTop).toBe("24px");
+    }
   });
 
   it("drives stream-in blur, skeleton sweep, and status pulse motion", async () => {
@@ -990,12 +1002,17 @@ describe("bdesign audit fixes", () => {
       <div>
         <div data-chat-markdown="" data-streaming="">
           <p>
-            <span data-bd-blur-unit="" style={{ "--bd-blur-delay": "40ms" } as CSSProperties}>
+            <span
+              data-bd-blur-unit=""
+              data-bd-blur-new=""
+              style={{ "--bd-blur-delay": "40ms" } as CSSProperties}
+            >
               Hello
             </span>
           </p>
         </div>
         <div data-slot="skeleton" />
+        <Skeleton data-probe="registered-skeleton" />
         <span data-status-loop="pulse" className="motion-safe:animate-status-pulse" />
       </div>,
     );
@@ -1011,9 +1028,84 @@ describe("bdesign audit fixes", () => {
     const sweep = getComputedStyle(skeleton, "::after");
     expect(sweep.animationName).toBe("bd-skeleton-sweep");
     expect(sweep.animationDuration).toBe("1.4s");
+    expect(sweep.animationPlayState).toBe("paused");
+
+    const registered = screen.container.querySelector<HTMLElement>(
+      '[data-probe="registered-skeleton"]',
+    )!;
+    const visibleState = registered.style.getPropertyValue("--visible-animation-state");
+    expect(["paused", "running"]).toContain(visibleState);
+    expect(getComputedStyle(registered, "::after").animationPlayState).toBe(visibleState);
 
     const pulse = screen.container.querySelector<HTMLElement>('[data-status-loop="pulse"]')!;
     expect(getComputedStyle(pulse).animationName).toBe("status-pulse");
+  });
+
+  it("gates bdesign headings, CJK tracking, CTA, destructive, and tone hooks", async () => {
+    using _theme = applyBdesignTheme();
+    await using screen = await render(
+      <div>
+        <h1 data-bdesign-heading="" data-probe="heading" className="tracking-tight">
+          Welcome
+        </h1>
+        <div lang="zh">
+          <h1 data-probe="zh-heading" className="tracking-tight">
+            中文标题
+          </h1>
+          <span data-probe="zh-label" className="tracking-widest">
+            标签
+          </span>
+        </div>
+        <div data-bdesign-tracking="" data-probe="tracked" className="tracking-tight">
+          Draft
+        </div>
+        <Button size="sm" data-bdesign-hero-cta="" data-probe="hero">
+          Add project
+        </Button>
+        <span data-probe="tone" className={["bd", "tone", "success"].join("-")}>
+          Open
+        </span>
+        <Button
+          variant="outline"
+          data-bdesign-destructive="outline"
+          data-probe="destructive-outline"
+        >
+          Delete now
+        </Button>
+        <Button data-bdesign-destructive="filled" data-probe="destructive-filled">
+          Restart and reclaim
+        </Button>
+        <span data-probe="success-token" style={{ color: "var(--bd-success-base)" }} />
+        <span data-probe="error-token" style={{ color: "var(--bd-error-base)" }} />
+        <span data-probe="error-bg" style={{ backgroundColor: "var(--bd-error-base)" }} />
+      </div>,
+    );
+
+    const probe = (name: string) =>
+      getComputedStyle(screen.container.querySelector<HTMLElement>(`[data-probe="${name}"]`)!);
+    const tracking = (element: Element) => {
+      const value = getComputedStyle(element).letterSpacing;
+      return value === "normal" ? 0 : Number.parseFloat(value);
+    };
+
+    expect(probe("heading").fontWeight).toBe("700");
+    expect(tracking(screen.container.querySelector('[data-probe="heading"]')!)).toBe(0);
+    expect(tracking(screen.container.querySelector('[data-probe="zh-heading"]')!)).toBe(0);
+    expect(tracking(screen.container.querySelector('[data-probe="zh-label"]')!)).toBe(0);
+    expect(tracking(screen.container.querySelector('[data-probe="tracked"]')!)).toBe(0);
+    expect(probe("hero").height).toBe("32px");
+    expect(probe("tone").color).toBe(probe("success-token").color);
+    expect(probe("destructive-outline").color).toBe(probe("error-token").color);
+    expect(probe("destructive-filled").backgroundColor).toBe(probe("error-bg").backgroundColor);
+
+    const bdesignToneColor = probe("tone").color;
+    applyThemePalette("t3-chat");
+    try {
+      expect(probe("tone").color).not.toBe(bdesignToneColor);
+      expect(probe("heading").fontWeight).not.toBe("700");
+    } finally {
+      applyThemePalette(BDESIGN_THEME_ID);
+    }
   });
 
   it("styles the Git Graph panel, annotations, and preview browser chrome", async () => {

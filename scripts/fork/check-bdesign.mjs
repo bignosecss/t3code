@@ -47,9 +47,12 @@ const REQUIRED_DATA_ATTRIBUTES = [
   "data-chat-markdown-artifact-template",
   "data-chat-thread-status-line",
   "data-background-work-details",
+  "data-bdesign-destructive",
+  "data-bdesign-heading",
+  "data-bdesign-hero-cta",
+  "data-bdesign-tracking",
   "data-browser-resize-grip",
   "data-browser-resize-handle",
-  "data-chat-header",
   "data-command-palette",
   "data-context-chip",
   "data-context-menu",
@@ -149,6 +152,7 @@ const REQUIRED_DATA_ATTRIBUTES = [
   "data-workspace-area",
   "data-workspace-page-container",
   "data-workspace-page-header",
+  "data-workspace-page-width",
   "data-workspace-titlebar-controls",
 ];
 

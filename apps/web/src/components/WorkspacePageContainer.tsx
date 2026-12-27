@@ -18,6 +18,7 @@ export function WorkspacePageContainer({
   return (
     <div
       data-workspace-page-container=""
+      data-workspace-page-width={width}
       className={cn(
         "mx-auto flex w-full flex-col gap-6 px-5 pt-6 pb-12 sm:px-6",
         WIDTH_CLASS[width],

@@ -213,7 +213,7 @@ function ReclaimRow({
                 <AlertDialogClose render={<Button variant="outline" />}>
                   <T>Cancel</T>
                 </AlertDialogClose>
-                <Button variant="destructive" onClick={() => void start()}>
+                <Button data-bdesign-destructive="filled" onClick={() => void start()}>
                   <T>Restart and reclaim</T>
                 </Button>
               </AlertDialogFooter>

@@ -27,9 +27,29 @@ const SKIPPED_DATA_PROPERTIES = [
 ];
 const CJK_CHARACTER = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
 const WHITESPACE = /\s/u;
-const MAX_BLUR_DELAY_MS = 320;
 const BLUR_DELAY_STEP_MS = 40;
-const BLUR_DELAY_PHASES = Math.floor(MAX_BLUR_DELAY_MS / BLUR_DELAY_STEP_MS) + 1;
+const MAX_BLUR_DELAY_MS = 320;
+const MAX_TRACKED_STREAMS = 64;
+
+/**
+ * Session-level unit counts for streaming tail blocks. Bounded and keyed by stream + block,
+ * so a remounted stream (thread switch, virtualized row) knows which units already arrived.
+ */
+const streamingBlurUnitCounts = new Map<string, number>();
+
+export function getStreamingBlurUnitCount(streamKey: string): number {
+  return streamingBlurUnitCounts.get(streamKey) ?? 0;
+}
+
+export function setStreamingBlurUnitCount(streamKey: string, unitCount: number): void {
+  streamingBlurUnitCounts.delete(streamKey);
+  streamingBlurUnitCounts.set(streamKey, unitCount);
+  while (streamingBlurUnitCounts.size > MAX_TRACKED_STREAMS) {
+    const oldest = streamingBlurUnitCounts.keys().next().value;
+    if (oldest === undefined) break;
+    streamingBlurUnitCounts.delete(oldest);
+  }
+}
 
 let graphemeSegmenter: Intl.Segmenter | null = null;
 
@@ -85,8 +105,29 @@ function isSkippedElement(node: Element): boolean {
   return SKIPPED_DATA_PROPERTIES.some((property) => property in node.properties);
 }
 
+export interface StreamingBlurOptions {
+  /** First prose unit index that arrived after the previous rendered chunk. */
+  readonly firstNewUnit?: number;
+  /** Delays assigned earlier in this mounted tail block; keeps their spans stable. */
+  readonly animatedDelays?: ReadonlyMap<number, number>;
+}
+
+export interface StreamingBlurResult {
+  readonly tree: Root;
+  readonly unitCount: number;
+  readonly animatedDelays: ReadonlyMap<number, number>;
+  readonly addedUnits: boolean;
+}
+
 interface Walk {
   unitIndex: number;
+  firstNewUnit: number;
+  animatedDelays: Map<number, number>;
+  addedUnits: boolean;
+}
+
+function streamingBlurDelay(unitIndex: number, firstNewUnit: number): number {
+  return Math.min(MAX_BLUR_DELAY_MS, (unitIndex - firstNewUnit) * BLUR_DELAY_STEP_MS);
 }
 
 function transformChildren(
@@ -101,26 +142,41 @@ function transformChildren(
         output.push(child);
         continue;
       }
+      let pendingText = "";
+      const flushPendingText = () => {
+        if (pendingText === "") return;
+        output.push({ type: "text", value: pendingText });
+        pendingText = "";
+      };
       for (const piece of pieces) {
         if (!piece.unit) {
-          output.push({ type: "text", value: piece.value });
+          pendingText += piece.value;
           continue;
         }
         const unitIndex = walk.unitIndex++;
-        const delay = Math.min(
-          MAX_BLUR_DELAY_MS,
-          (unitIndex % BLUR_DELAY_PHASES) * BLUR_DELAY_STEP_MS,
-        );
+        let delay = walk.animatedDelays.get(unitIndex);
+        if (delay === undefined && unitIndex >= walk.firstNewUnit) {
+          delay = streamingBlurDelay(unitIndex, walk.firstNewUnit);
+          walk.animatedDelays.set(unitIndex, delay);
+          walk.addedUnits = true;
+        }
+        if (delay === undefined) {
+          pendingText += piece.value;
+          continue;
+        }
+        flushPendingText();
         output.push({
           type: "element",
           tagName: "span",
           properties: {
             dataBdBlurUnit: "",
+            dataBdBlurNew: "",
             style: `--bd-blur-delay: ${delay}ms`,
           },
           children: [{ type: "text", value: piece.value }],
         });
       }
+      flushPendingText();
       continue;
     }
     if (child.type === "element" && !isSkippedElement(child)) {
@@ -136,10 +192,28 @@ function transformChildren(
 }
 
 /**
- * Wraps running prose in word/CJK-grapheme units for the bdesign blur-in transition.
- * Deterministic per tree so React keeps existing unit spans across streaming updates.
+ * Wraps the newly arrived prose suffix in word/CJK-grapheme unit spans. Units from earlier
+ * chunks keep their assigned delay (and its span); units known to have arrived before a
+ * remount stay plain text, so only the new suffix enters `@starting-style`.
  */
-export function addStreamingBlurUnits(tree: Root): Root {
-  const walk: Walk = { unitIndex: 0 };
-  return { ...tree, children: transformChildren(tree.children, walk) as RootContent[] };
+export function addStreamingBlurUnits(
+  tree: Root,
+  { firstNewUnit = 0, animatedDelays = new Map<number, number>() }: StreamingBlurOptions = {},
+): StreamingBlurResult {
+  const walk: Walk = {
+    unitIndex: 0,
+    firstNewUnit,
+    animatedDelays: new Map(animatedDelays),
+    addedUnits: false,
+  };
+  const nextTree: Root = {
+    ...tree,
+    children: transformChildren(tree.children, walk) as RootContent[],
+  };
+  return {
+    tree: nextTree,
+    unitCount: walk.unitIndex,
+    animatedDelays: walk.animatedDelays,
+    addedUnits: walk.addedUnits,
+  };
 }

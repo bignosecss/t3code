@@ -39,13 +39,19 @@ export function NoProjectsHero() {
                   : gt`Add a project, or start without one.`}
               </EmptyDescription>
               <div className="mt-6 flex justify-center gap-2">
-                <Button onClick={() => openCommandPalette({ open: "add-project" })}>
+                <Button
+                  size="sm"
+                  data-bdesign-hero-cta=""
+                  onClick={() => openCommandPalette({ open: "add-project" })}
+                >
                   <PlusIcon className="size-4" />
                   <T>Add project</T>
                 </Button>
                 {scratchTargetEnvironmentId === null ? null : (
                   <Button
+                    size="sm"
                     variant="outline"
+                    data-bdesign-hero-cta=""
                     onClick={() => void startScratchThread(scratchTargetEnvironmentId)}
                   >
                     <MessageSquareDashedIcon className="size-4" />
