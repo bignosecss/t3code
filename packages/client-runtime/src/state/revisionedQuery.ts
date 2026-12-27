@@ -112,6 +112,13 @@ export function revisionedQuery<A>(
 }
 
 /**
+ * A `detail` for a commit graph read: a checkout, commit or fetch moves the branch or HEAD
+ * without a workspace mutation id, so the graph follows the checkout's status as well.
+ */
+export const commitGraphStatusRevision = (status: VcsStatusResult | null | undefined) =>
+  status ? JSON.stringify([status.isRepo, status.headSha ?? null, status.refName]) : undefined;
+
+/**
  * A `detail` for a working-tree diff read: a commit or checkout from the Git menu changes Git
  * status but not the workspace mutation id, so the Uncommitted list follows status as well.
  */

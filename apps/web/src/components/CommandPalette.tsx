@@ -72,6 +72,7 @@ import {
   CornerLeftUpIcon,
   FileSearchIcon,
   FolderGit2Icon,
+  GitGraphIcon,
   FolderIcon,
   FolderPlusIcon,
   MessageSquareDashedIcon,
@@ -90,7 +91,11 @@ import {
   WorkflowIcon,
 } from "lucide-react";
 import { openThreadFind } from "./chat/threadFindStore";
-import { preloadThreadPullRequestsPanel } from "./chat/rightPanelSurfacePreload";
+import {
+  preloadGitGraphPanel,
+  preloadThreadPullRequestsPanel,
+} from "./chat/rightPanelSurfacePreload";
+import { recallCheckoutIsRepo } from "./ChatView.logic";
 import { dispatchPreviewAction } from "./preview/previewActionBus";
 import { previewBridge } from "./preview/previewBridge";
 import {
@@ -1851,6 +1856,22 @@ function OpenCommandPaletteDialog(props: {
 
   if (activeThread != null) {
     const threadRef = scopeThreadRef(activeThread.environmentId, activeThread.id);
+    const checkoutCwd = activeThread.worktreePath ?? currentProject?.workspaceRoot ?? null;
+    if (
+      activeThreadServerConfig?.environment.capabilities.commitGraph === true &&
+      recallCheckoutIsRepo(activeThread.environmentId, checkoutCwd) === true
+    ) {
+      actionItems.push({
+        kind: "action",
+        value: "action:open-thread-git-graph",
+        searchTerms: ["git", "graph", "history", "commits", "log", "branches", "panel"],
+        title: gt`Show Git graph`,
+        icon: <GitGraphIcon className={ITEM_ICON_CLASS} />,
+        run: async () => {
+          useRightPanelStore.getState().open(threadRef, "git-graph");
+        },
+      });
+    }
     const hasSubagents =
       activeThread.pendingBackgroundTasks.some((task) => task.kind === "subagent") ||
       (activeThread.runningSubagentCount ?? 0) > 0 ||
@@ -3723,6 +3744,7 @@ function OpenCommandPaletteDialog(props: {
         highlightClearedRef.current = false;
         setHighlightedItemValue(typeof value === "string" ? value : null);
         if (value === "action:open-thread-pull-requests") preloadThreadPullRequestsPanel();
+        if (value === "action:open-thread-git-graph") preloadGitGraphPanel();
         if (
           (eventDetails.reason === "keyboard" || eventDetails.reason === "pointer") &&
           threadSearchQuery.length > 0
