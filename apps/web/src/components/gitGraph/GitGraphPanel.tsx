@@ -387,7 +387,7 @@ export default function GitGraphPanel(props: {
   const data = graph.data;
   if (!data?.commits.length) {
     if (graph.isPending || (!data && !graph.error))
-      return <GitGraphMessage title={gt`Loading commit graph...`} />;
+      return <GitGraphMessage title={gt`Loading commit graph…`} />;
     return (
       <GitGraphMessage
         title={graph.error ?? (data?.isRepo ? gt`No commits yet` : gt`Not a Git repository`)}
