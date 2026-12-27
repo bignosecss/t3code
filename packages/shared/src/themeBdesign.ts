@@ -1,4 +1,4 @@
-// GENERATED FILE - do not edit. Source: bdesign 0.7.0 (073e8df55a35020919b12119098d504ab948e68c).
+// GENERATED FILE - do not edit. Source: bdesign 0.7.0 (8d451ec634e3cf22e9ad70223f24ea66f5ee0c56).
 // Regenerate: vp run fork:sync
 import type { ThemeDefinition } from "./themePalettes.ts";
 
