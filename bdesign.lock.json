@@ -1,13 +1,13 @@
 {
   "repository": "bignosecss/bdesign",
   "version": "0.7.0",
-  "commit": "f88ccc3f3d04d4518624865e4a6fb7c4458d00b4",
+  "commit": "073e8df55a35020919b12119098d504ab948e68c",
   "source": {
     "tokensJson": "c02b4ba32b27be5f3f7db4894479d28b5f4bcbfa32720d0df33d479d52145181",
     "tokensCss": "cc0207c1c369993f2db2391696bcde960a2adff5d7dd6f25b6b8f18342edb3fa"
   },
   "generated": {
-    "tokensCss": "f8c8831ae3d61d0b9014d17bbcd8469b555bbbf55bf656cfd8f6b6a1d5ca7646",
-    "themeTs": "c1c50a00d8e876afd77d82e66d0388306676859d26784836b3b5118b17187f10"
+    "tokensCss": "f41fca01c663285d1a6da2c11ab2df6307637fed3c2926baa7a25a815fd322a3",
+    "themeTs": "d5e268661f7870ef0e8fc715dadf922f3c775ca8fb30cf0cb7d9c5a9ae3880cf"
   }
 }
