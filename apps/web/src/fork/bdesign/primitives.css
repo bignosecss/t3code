@@ -265,7 +265,7 @@
 }
 
 [data-slot="button"][data-variant="ghost-muted"] {
-  color: var(--bd-content-tertiary);
+  color: var(--bd-content-secondary);
 }
 
 [data-slot="button"][data-variant="ghost-destructive"] {
@@ -377,7 +377,7 @@
 }
 
 [data-slot="inline-button"][data-tone="muted"] {
-  color: var(--bd-content-tertiary);
+  color: var(--bd-content-secondary);
 }
 
 [data-slot="inline-button"][data-tone="destructive"] {

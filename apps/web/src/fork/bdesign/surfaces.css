@@ -22,6 +22,19 @@ html[data-theme-id] [data-app-sidebar]:is(.dark, .dark *) {
   border-inline-end-color: var(--bd-border-default);
 }
 
+/* The sidebar paints surface.default; keep every --sidebar-* consumer on the same roles. */
+html[data-theme-id] [data-app-sidebar] {
+  --sidebar: var(--bd-surface-default);
+  --sidebar-foreground: var(--bd-content-primary);
+  --sidebar-muted-foreground: var(--bd-content-secondary);
+  --sidebar-control-surface: var(--bd-surface-raised);
+  --sidebar-row-hover: var(--bd-surface-muted);
+  --sidebar-row-active: var(--bd-accent-muted-container);
+  --sidebar-row-selected: var(--bd-accent-container);
+  --sidebar-border: var(--bd-border-default);
+  --sidebar-stage-fade: var(--bd-surface-default);
+}
+
 [data-slot="sidebar-wrapper"] {
   background-color: var(--bd-surface-page);
 }
@@ -180,6 +193,12 @@ li:not([aria-current="page"]):hover [data-slot="workspace-breadcrumb-text"] {
 [data-right-panel-tabbar] {
   border-bottom: 1px solid var(--bd-border-default);
   background-color: var(--bd-surface-default);
+}
+
+[data-workspace-page-container] {
+  max-width: var(--bd-spacing-content-max-width);
+  padding-inline: var(--bd-spacing-page-gutter);
+  padding-block: var(--bd-spacing-page-block);
 }
 
 /* ============================================================
@@ -713,6 +732,40 @@ li:not([aria-current="page"]):hover [data-slot="workspace-breadcrumb-text"] {
   color: var(--bd-accent-container-foreground);
 }
 
+[data-right-panel-launcher] {
+  color: var(--bd-content-primary);
+}
+
+[data-right-panel-launcher-card] {
+  padding: 1rem;
+  border-radius: var(--bd-rounded-lg);
+  background-color: var(--bd-surface-muted);
+}
+
+[data-right-panel-launcher-title] {
+  color: var(--bd-content-primary);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+[data-right-panel-launcher-action] {
+  border-radius: var(--bd-rounded-full);
+  background-color: transparent;
+  color: var(--bd-content-navigation);
+  transition:
+    background-color var(--bd-state-duration) var(--bd-state-easing),
+    color var(--bd-state-duration) var(--bd-state-easing);
+}
+
+[data-right-panel-launcher-action]:not([aria-disabled="true"]):is(
+    :hover,
+    [data-highlighted="true"]
+  ) {
+  background-color: var(--bd-surface-default);
+  color: var(--bd-content-primary);
+}
+
 [data-right-panel-surface-content] {
   background-color: var(--bd-surface-page);
 }
@@ -909,6 +962,25 @@ li:not([aria-current="page"]):hover [data-slot="workspace-breadcrumb-text"] {
 [data-slot="animated-width"],
 [data-slot="collapsible-panel"] {
   transition: none;
+}
+
+/* Layout properties never animate: keep only opacity/transform on these panels. */
+[data-slot="sidebar-gap"],
+[data-slot="sidebar-container"],
+[data-preview-panel-shell],
+[data-sidebar-update-capsule],
+[data-pr-detail-collapsible],
+[data-git-action-detail],
+[data-background-work-details],
+[data-terminal-stack],
+[data-model-picker-selected-indicator],
+[data-thread-details-panel] {
+  transition-property: opacity;
+}
+
+[data-chat-header],
+[data-workspace-page-header] {
+  transition-property: none;
 }
 
 /* Only `spin` may loop under bdesign; status words and static fills carry the state. */

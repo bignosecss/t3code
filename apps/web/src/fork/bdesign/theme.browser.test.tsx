@@ -971,4 +971,45 @@ describe("bdesign audit fixes", () => {
       getComputedStyle(screen.container.querySelector('[data-probe="secondary"]')!).color,
     );
   });
+
+  it("caps workspace pages to the 48rem reading column with the 20px page gutter", async () => {
+    using _theme = applyBdesignTheme();
+    await using screen = await render(<div data-workspace-page-container="" data-probe="page" />);
+
+    const page = screen.container.querySelector<HTMLElement>('[data-probe="page"]')!;
+    const style = getComputedStyle(page);
+    expect(style.maxWidth).toBe("768px");
+    expect(style.paddingLeft).toBe("20px");
+    expect(style.paddingTop).toBe("24px");
+  });
+
+  it("renders the right-panel launcher on the muted surface with navigation labels", async () => {
+    using _theme = applyBdesignTheme();
+    await using screen = await render(
+      <div data-right-panel-launcher="">
+        <div data-right-panel-launcher-card="">
+          <h3 data-right-panel-launcher-title="">Open a surface</h3>
+          <button type="button" data-right-panel-launcher-action="" data-highlighted="true">
+            Files
+          </button>
+        </div>
+        <span data-probe="muted" style={{ backgroundColor: "var(--bd-surface-muted)" }} />
+        <span data-probe="surface" style={{ backgroundColor: "var(--bd-surface-default)" }} />
+      </div>,
+    );
+
+    const card = screen.container.querySelector<HTMLElement>("[data-right-panel-launcher-card]")!;
+    const title = screen.container.querySelector<HTMLElement>("[data-right-panel-launcher-title]")!;
+    const action = screen.container.querySelector<HTMLElement>(
+      "[data-right-panel-launcher-action]",
+    )!;
+    const probe = (name: string) =>
+      getComputedStyle(screen.container.querySelector<HTMLElement>(`[data-probe="${name}"]`)!);
+    expect(getComputedStyle(card).backgroundColor).toBe(probe("muted").backgroundColor);
+    expect(getComputedStyle(card).borderRadius).toBe("12px");
+    expect(getComputedStyle(title).fontSize).toBe("16px");
+    expect(getComputedStyle(title).fontWeight).toBe("700");
+    expect(getComputedStyle(action).backgroundColor).toBe(probe("surface").backgroundColor);
+    expect(getComputedStyle(action).borderRadius).toBe("9999px");
+  });
 });
