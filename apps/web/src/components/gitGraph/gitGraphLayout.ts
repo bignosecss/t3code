@@ -1,6 +1,7 @@
 import type { VcsGraphCommit } from "@t3tools/contracts";
 
-// Commits precede their parents (`git log --date-order`). Each pending SHA owns one lane.
+// Commits precede their parents (`git log --date-order`). A lane carries a pending edge; merging
+// edges keep their own lane until the parent row so curves always land on the lower-index node.
 export function layoutGitGraph<T extends Pick<VcsGraphCommit, "sha" | "parents">>(
   commits: readonly T[],
 ) {
@@ -10,11 +11,24 @@ export function layoutGitGraph<T extends Pick<VcsGraphCommit, "sha" | "parents">
     const index = lanes.indexOf(null);
     return index === -1 ? lanes.length : index;
   };
+  const allocateAtOrAfter = (from: number) => {
+    if (lanes[from] === null || lanes[from] === undefined) return from;
+    for (let index = from + 1; index < lanes.length; index++) {
+      if (lanes[index] === null) return index;
+    }
+    return lanes.length;
+  };
   let maxLanes = 0;
   const rows = commits.map((commit) => {
-    const incoming = lanes.indexOf(commit.sha);
-    const lane = incoming === -1 ? freeLane() : incoming;
-    lanes[lane] = null;
+    const inputLanes: number[] = [];
+    lanes.forEach((sha, index) => {
+      if (sha === commit.sha) inputLanes.push(index);
+    });
+    const incoming = inputLanes.length > 0;
+    const lane = incoming ? inputLanes[0]! : freeLane();
+    const incomingExtra = incoming ? inputLanes.slice(1) : [];
+    for (const index of inputLanes) lanes[index] = null;
+    if (!incoming) lanes[lane] = null;
     const passing: number[] = [];
     lanes.forEach((sha, index) => {
       if (sha !== null) passing.push(index);
@@ -22,16 +36,24 @@ export function layoutGitGraph<T extends Pick<VcsGraphCommit, "sha" | "parents">
     const outgoing: number[] = [];
     for (const parent of commit.parents) {
       if (!visible.has(parent)) continue;
-      let target = lanes.indexOf(parent);
-      if (target === -1) {
-        target = outgoing.length === 0 ? lane : freeLane();
-        lanes[target] = parent;
+      const existing = lanes.indexOf(parent);
+      if (existing !== -1) {
+        if (existing >= lane) {
+          outgoing.push(existing);
+        } else {
+          const duplicate = allocateAtOrAfter(lane);
+          lanes[duplicate] = parent;
+          outgoing.push(duplicate);
+        }
+        continue;
       }
+      const target = allocateAtOrAfter(lane);
+      lanes[target] = parent;
       outgoing.push(target);
     }
     maxLanes = Math.max(maxLanes, lanes.length);
     while (lanes.at(-1) === null) lanes.pop();
-    return { commit, lane, passing, incoming: incoming !== -1, outgoing };
+    return { commit, lane, passing, incoming, incomingExtra, outgoing };
   });
   return { rows, maxLanes };
 }

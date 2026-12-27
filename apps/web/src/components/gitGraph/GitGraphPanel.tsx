@@ -26,11 +26,16 @@ import { DiffStatLabel } from "../chat/DiffStatLabel";
 import { Button, InlineButton } from "../ui/button";
 import { RefreshIcon } from "../ui/refresh-icon";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import {
+  GIT_GRAPH_LANE_WIDTH,
+  GIT_GRAPH_MID_Y as MID_Y,
+  GIT_GRAPH_ROW_HEIGHT as ROW_H,
+  gitGraphIncomingLanePath,
+  gitGraphLanePath,
+  gitGraphLaneX as laneX,
+} from "./gitGraphGeometry";
 import { layoutGitGraph } from "./gitGraphLayout";
 
-const ROW_H = 28;
-const MID_Y = ROW_H / 2;
-const LANE_W = 14;
 const LANE_COLORS = [
   "var(--git-graph-lane-1, light-dark(#2a78d6, #3987e5))",
   "var(--git-graph-lane-2, light-dark(#eb6834, #d95926))",
@@ -40,7 +45,6 @@ const LANE_COLORS = [
   "var(--git-graph-lane-6, light-dark(#6250d6, #9085e9))",
 ] as const;
 
-const laneX = (lane: number) => LANE_W / 2 + lane * LANE_W;
 const laneColor = (lane: number) => LANE_COLORS[lane % LANE_COLORS.length]!;
 
 const FILE_CHANGE_KINDS = {
@@ -163,10 +167,10 @@ function GitGraphRows(props: {
   const messages = useMessages();
   const copyLabel = messages(msg("Copy commit SHA"));
   const { rows, maxLanes } = layoutGitGraph(props.commits);
-  const width = maxLanes * LANE_W;
+  const width = maxLanes * GIT_GRAPH_LANE_WIDTH;
   return (
     <ol className="min-h-0 flex-1 overflow-auto overscroll-contain py-1 text-xs">
-      {rows.map(({ commit, lane, passing, incoming, outgoing }) => {
+      {rows.map(({ commit, lane, passing, incoming, incomingExtra, outgoing }) => {
         const shortSha = commit.sha.slice(0, 7);
         const refs = commit.refs.join(", ");
         const parents = commit.parents.map((sha) => sha.slice(0, 7)).join(", ");
@@ -210,11 +214,13 @@ function GitGraphRows(props: {
                   width={width}
                   height={ROW_H}
                   viewBox={`0 0 ${width} ${ROW_H}`}
-                  preserveAspectRatio="none"
                   fill="none"
                   strokeWidth={1.5}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  shapeRendering="geometricPrecision"
                   aria-hidden="true"
-                  className="max-w-[35%] shrink-0 [&_path]:[vector-effect:non-scaling-stroke]"
+                  className="shrink-0 [&_path]:[vector-effect:non-scaling-stroke]"
                 >
                   {passing.map((l) => (
                     <path key={`p${l}`} d={`M${laneX(l)} 0V${ROW_H}`} stroke={laneColor(l)} />
@@ -222,10 +228,21 @@ function GitGraphRows(props: {
                   {incoming && !outgoing.includes(lane) ? (
                     <path d={`M${laneX(lane)} 0V${MID_Y}`} stroke={laneColor(lane)} />
                   ) : null}
+                  {incomingExtra.map((l) => (
+                    <path
+                      key={`i${l}`}
+                      d={gitGraphIncomingLanePath(l, lane)}
+                      stroke={laneColor(l)}
+                    />
+                  ))}
                   {outgoing.map((l) => (
                     <path
                       key={`o${l}`}
-                      d={`M${laneX(lane)} ${incoming && l === lane ? 0 : MID_Y}L${laneX(l)} ${ROW_H}`}
+                      d={
+                        incoming && l === lane
+                          ? `M${laneX(lane)} 0V${ROW_H}`
+                          : gitGraphLanePath(lane, l)
+                      }
                       stroke={laneColor(l)}
                     />
                   ))}

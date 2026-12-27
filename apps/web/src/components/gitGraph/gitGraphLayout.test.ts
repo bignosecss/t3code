@@ -9,7 +9,8 @@ const r = (
   passing: number[],
   incoming: boolean,
   outgoing: number[],
-) => ({ sha, lane, passing, incoming, outgoing });
+  incomingExtra: number[] = [],
+) => ({ sha, lane, passing, incoming, outgoing, incomingExtra });
 
 describe("layoutGitGraph", () => {
   it.each([
@@ -42,11 +43,22 @@ describe("layoutGitGraph", () => {
       [
         r("o", 0, [], false, [0, 1, 2]),
         r("p1", 0, [1, 2], true, [0]),
-        r("p2", 1, [0, 2], true, [0]),
-        r("p3", 2, [0], true, [0]),
-        r("r", 0, [], true, []),
+        r("p2", 1, [0, 2], true, [1]),
+        r("p3", 2, [0, 1], true, [2]),
+        r("r", 0, [], true, [], [1, 2]),
       ],
       3,
+    ],
+    [
+      "keeps a merging lane until its parent row",
+      [c("m", "a", "f"), c("a", "r"), c("f", "r"), c("r")],
+      [
+        r("m", 0, [], false, [0, 1]),
+        r("a", 0, [1], true, [0]),
+        r("f", 1, [0], true, [1]),
+        r("r", 0, [], true, [], [1]),
+      ],
+      2,
     ],
     [
       "reuses a released middle lane",
