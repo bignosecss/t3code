@@ -1,4 +1,4 @@
-import type { VcsGraphCommit } from "@t3tools/contracts";
+import type { VcsGraphCommit } from "@t3tools/contracts/git";
 
 // Commits precede their parents (`git log --date-order`). A lane carries a pending edge; merging
 // edges keep their own lane until the parent row so curves always land on the lower-index node.

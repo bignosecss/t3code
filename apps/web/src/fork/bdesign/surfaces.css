@@ -829,8 +829,8 @@ li:not([aria-current="page"]):hover [data-slot="workspace-breadcrumb-text"] {
   background-color: var(--bd-accent-muted-container);
 }
 
-[data-labs-warning-backdrop] {
-  background-color: var(--bd-scrim);
+[data-provider-list] [data-selected="true"] {
+  background-color: var(--bd-accent-muted-container);
 }
 
 /* ============================================================

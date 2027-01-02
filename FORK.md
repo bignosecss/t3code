@@ -109,9 +109,22 @@ a new release into `build`:
 - `apps/web/src/hooks/useTheme.ts` — default theme / appearance.
 - `apps/web/index.html` — boot script defaults and splash palette.
 - `apps/web/src/components/settings/ThemeSettings.tsx` — theme library entry.
-- `apps/web/src/components/ui/{button,badge,standalone-page,toggle}.tsx` — additive `data-*` attributes/hooks.
-- `apps/web/src/components/ChatMarkdown.tsx` — `data-chat-markdown` hook.
+- `apps/web/src/components/settings/LabsSettingsPanel.tsx` — bdesign hooks on the labs notice.
+- `apps/web/src/components/settings/AddProviderInstanceDialog.tsx` — `data-option-tile` and token classes.
+- `apps/web/src/components/settings/ChatGptAccountPicker.tsx` — `data-option-tile` hooks.
+- `apps/web/src/components/settings/ProviderSettingsPanel.tsx` — `data-provider-list` hook.
+- `apps/web/src/components/ui/{button,badge,standalone-page,toggle,command}.tsx` — additive `data-*` attributes/hooks and `--command-active-*` vars.
+- `apps/web/src/components/ChatMarkdown.tsx` — `data-chat-markdown` hook and streaming blur-in.
+- `apps/web/src/components/CommandPalette.tsx` — Git graph action and preload.
+- `apps/web/src/components/ThreadStatusIndicators.tsx` — `data-status-loop` hooks.
+- `apps/web/src/components/chat/AssistantSelectionToolbar.tsx` — `data-floating-surface` (moved into `AssistantSelectionMenu.tsx` when upstream extracts the menu).
+- `apps/web/src/components/chat/RightPanelSurfaceContent.tsx` and `chat/rightPanelSurfacePreload.ts` — lazy Git graph panel.
+- `apps/web/src/components/chat/TimelineWorkGroupRows.tsx` — `data-live-tool-shine` hook.
+- `apps/web/src/components/browser/ServerBrowserSurface.tsx` — `data-preview-browser-*` hooks.
+- `apps/web/src/components/media/MediaActions.tsx` — delayed copy-image toast fix.
 - `apps/web/src/components/WorkspacePageHeader.tsx` — `data-workspace-page-header` hook.
+- `apps/server/src/review/ReviewService.ts` and `apps/server/src/vcs/GitVcsDriver.ts` — read-only Git graph RPC.
+- `apps/web/src/i18n/translations/*.json` — fork strings (Git graph, copy-image toast); regenerate with `gt generate` in `apps/web` after resolving, keeping fork translations.
 - `apps/web/src/themeBoot.test.ts` — boot/runtime default parity for bdesign.
 - `apps/desktop/package.json` — fork product name.
 - `apps/desktop/src/app/DesktopEnvironment.ts` — fork display name.
@@ -127,6 +140,10 @@ a new release into `build`:
   generated mobile theme names.
 - `vite.config.ts` — formatter ignores for generated artifacts.
 - `package.json` — `fork:sync`, `fork:sync:check`, `fork:check` scripts.
+
+Upstream component extractions can move a fork hook into a new file: `AssistantSelectionMenu.tsx`
+and `ProviderInstanceRow.tsx` were added in v0.1.18. Re-check their fork hooks on the next
+merge (`fork:check` fails when a required hook disappears).
 
 If upstream adds a built-in theme, decide whether mobile should render it:
 

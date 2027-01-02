@@ -1,9 +1,7 @@
-import type {
-  EnvironmentId,
-  ReviewDiffFileStat,
-  ScopedThreadRef,
-  VcsGraphCommit,
-} from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { VcsGraphCommit } from "@t3tools/contracts/git";
+import type { ReviewDiffFileStat } from "@t3tools/contracts/review";
 import {
   commitGraphStatusRevision,
   revisionedQuery,
