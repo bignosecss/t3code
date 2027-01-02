@@ -86,15 +86,21 @@ machine.
 ## Design system source
 
 bdesign lives at `bignosecss/bdesign` (default checkout: `/home/petro/dev/own/bdesign`).
-The repo is not consumed at build time; generated artifacts are committed.
+The repo is not consumed at build time; generated artifacts are committed and pinned to
+`v0.9.0` (`775233ea790ba9a63472b2ed2d88ce8af753ac5d`) in `scripts/fork/sync-bdesign.mjs`.
 
 ```sh
-BDESIGN_DIR=/path/to/bdesign vp run fork:sync        # regenerate
-BDESIGN_DIR=/path/to/bdesign vp run fork:sync:check  # verify freshness (needs checkout)
+BDESIGN_DIR=/path/to/bdesign vp run fork:sync        # regenerate at the pinned commit
+BDESIGN_DIR=/path/to/bdesign vp run fork:sync:check  # verify against the pinned commit
 vp run fork:check                                    # verify committed artifacts + skin
 ```
 
-`bdesign.lock.json` pins the bdesign version, commit, and SHA-256 of the generated files.
+`fork:sync` and `fork:sync:check` read the token files from the pinned commit in the
+bdesign git object store (`git show <commit>:...`), so the checkout's HEAD does not matter.
+Without a bdesign clone, `fork:sync:check` still verifies the committed artifacts against
+the pinned metadata and SHA-256 hashes in `bdesign.lock.json`. Bump the pin constants in
+`sync-bdesign.mjs` only after updating `BDESIGN_VERSION`/`BDESIGN_COMMIT`/`BDESIGN_TAG`,
+then regenerate and commit all three artifacts together.
 
 ## Upstream merge fences
 

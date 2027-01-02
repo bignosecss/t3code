@@ -655,9 +655,13 @@ li:not([aria-current="page"]):hover [data-slot="workspace-breadcrumb-text"] {
 }
 
 [data-diagnostics-stat],
-[data-option-tile],
-[data-provider-list] {
+[data-option-tile] {
   background-color: var(--bd-surface-default);
+}
+
+/* v0.9.0 surface ownership: the provider pane inherits its settings frame surface. */
+[data-provider-list] {
+  background-color: transparent;
 }
 
 [data-diagnostics-stat-label],
@@ -1040,7 +1044,7 @@ li:not([aria-current="page"]):hover [data-slot="workspace-breadcrumb-text"] {
   letter-spacing: 0;
 }
 
-/* v0.7.0 ships tracking only on display-lg (unused here); all UI roles and CJK stay at 0. */
+/* v0.9.0 ships tracking only on display-lg (unused here); all UI roles and CJK stay at 0. */
 [data-bdesign-tracking],
 :root * {
   letter-spacing: 0;
@@ -1402,14 +1406,14 @@ li:not([aria-current="page"]):hover [data-slot="workspace-breadcrumb-text"] {
   transition-timing-function: var(--bd-motion-stream-in-timing-function);
 }
 
-@media (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
   [data-chat-markdown][data-streaming] [data-bd-blur-unit][data-bd-blur-new] {
     filter: blur(0);
     transition:
       opacity var(--bd-motion-blur-in-duration) var(--bd-motion-blur-in-timing-function)
-        var(--bd-blur-delay, 0ms),
+        var(--bd-blur-delay, var(--bd-motion-blur-in-delay, 0ms)),
       filter var(--bd-motion-blur-in-duration) var(--bd-motion-blur-in-timing-function)
-        var(--bd-blur-delay, 0ms);
+        var(--bd-blur-delay, var(--bd-motion-blur-in-delay, 0ms));
   }
 
   @starting-style {

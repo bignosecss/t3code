@@ -139,7 +139,7 @@ describe("bdesign skin", () => {
 });
 
 describe("bdesign token sync", () => {
-  it("exposes the v0.7.0 roles, measures, and motion tokens", () => {
+  it("exposes the v0.9.0 roles, measures, and motion tokens", () => {
     using _theme = applyBdesignTheme();
     const root = getComputedStyle(document.documentElement);
     const value = (name: string) => root.getPropertyValue(name).trim();
@@ -152,7 +152,10 @@ describe("bdesign token sync", () => {
     expect(value("--bd-spacing-measure-prose-cjk")).toBe("40ic");
     expect(value("--bd-motion-stream-in-duration")).toBe("600ms");
     expect(value("--bd-motion-stream-in-timing-function")).toBe("ease-out");
+    expect(value("--bd-text-label-lg")).toBe("16px");
+    expect(value("--bd-text-label-lg--line-height")).toBe("1.5");
     expect(value("--bd-motion-blur-in-duration")).toBe("150ms");
+    expect(value("--bd-motion-blur-in-delay")).toBe("0ms");
     expect(value("--bd-motion-shimmer-duration")).toBe("1800ms");
     expect(value("--bd-motion-skeleton-duration")).toBe("1400ms");
     expect(value("--workspace-gutter")).toBe("20px");

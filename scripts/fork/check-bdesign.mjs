@@ -13,7 +13,7 @@ const generatedThemePath = NodePath.join(repoRoot, "packages/shared/src/themeBde
 const uiComponentsDir = NodePath.join(repoRoot, "apps/web/src/components/ui");
 const appComponentsDir = NodePath.join(repoRoot, "apps/web/src");
 
-// Full v0.7.0 surface coverage (shell, chat, settings, diagnostics, Git Graph) plus the
+// Full v0.9.0 surface coverage (shell, chat, settings, diagnostics, Git Graph) plus the
 // generated token sheet stays a single ~104 KB adopted stylesheet.
 const SKIN_CSS_BUDGET_BYTES = 120_000;
 const GENERATED_CSS_FILE = "tokens.generated.css";

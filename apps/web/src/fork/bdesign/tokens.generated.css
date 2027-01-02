@@ -1,10 +1,10 @@
 /* GENERATED FILE - do not edit.
- * Source: bdesign 0.7.0 (f08a8204beb1a0be3b0af7396c98fa6c92b9936d).
+ * Source: bdesign 0.9.0 (775233ea790ba9a63472b2ed2d88ce8af753ac5d).
  * Regenerate: vp run fork:sync
  */
 /* GENERATED FILE - do not edit.
  * Source: DESIGN.md
- * Regenerate: pnpm --bd-filter @pterosaurscannotfly/bdesign build
+ * Regenerate: pnpm --bd-filter bdesign-tokens build
  */
 
 :root {
@@ -15,20 +15,20 @@
   --bd-brand-plum-light: oklch(84.30885% 0.12907 334.22332);
 
   /* Semantic roles - light */
-  --bd-surface-page: oklch(99.1786% 0.00318 197.10616);
-  --bd-surface-default: oklch(98.35894% 0.00212 197.12314);
-  --bd-surface-raised: oklch(94.78744% 0.00254 228.78554);
-  --bd-surface-raised-high: oklch(92.97485% 0.00255 228.78638);
-  --bd-surface-raised-highest: oklch(91.42899% 0.00216 197.11978);
-  --bd-surface-muted: oklch(91.42899% 0.00216 197.11978);
-  --bd-content-primary: oklch(22.36917% 0.00495 219.69098);
-  --bd-content-secondary: oklch(39.42824% 0.0122 212.58151);
-  --bd-content-navigation: oklch(49.96745% 0.01158 212.55207);
-  --bd-content-tertiary: oklch(54.51136% 0.01136 212.54491);
-  --bd-border-default: oklch(82.6401% 0.01031 212.5255);
-  --bd-border-strong: oklch(56.80518% 0.01209 204.04843);
-  --bd-border-control: oklch(56.80518% 0.01209 204.04843);
-  --bd-decoration-grid: oklch(93.95698% 0.00554 211.03924);
+  --bd-surface-page: oklch(100% 0 0);
+  --bd-surface-default: oklch(97.91294% 0 0);
+  --bd-surface-raised: oklch(94.61053% 0 0);
+  --bd-surface-raised-high: oklch(92.79706% 0 0);
+  --bd-surface-raised-highest: oklch(91.27904% 0 0);
+  --bd-surface-muted: oklch(91.27904% 0 0);
+  --bd-content-primary: oklch(21.77865% 0 0);
+  --bd-content-secondary: oklch(39.04208% 0 0);
+  --bd-content-navigation: oklch(48.54972% 0 0);
+  --bd-content-tertiary: oklch(53.82367% 0 0);
+  --bd-border-default: oklch(82.03188% 0 0);
+  --bd-border-strong: oklch(56.58363% 0 0);
+  --bd-border-control: oklch(56.58363% 0 0);
+  --bd-decoration-grid: oklch(94.30889% 0 0);
   --bd-accent-base: var(--bd-brand-primary);
   --bd-accent-foreground: var(--bd-brand-on-primary);
   --bd-accent-container: oklch(92.09884% 0.05727 336.99684);
@@ -191,20 +191,20 @@
 
 .dark {
   /* Semantic roles - dark */
-  --bd-surface-page: oklch(18.73832% 0.00657 214.47313);
-  --bd-surface-default: oklch(18.73832% 0.00657 214.47313);
-  --bd-surface-raised: oklch(24.08149% 0.00486 219.67241);
-  --bd-surface-raised-high: oklch(28.50909% 0.0057 196.8379);
-  --bd-surface-raised-highest: oklch(32.6412% 0.00453 219.61503);
-  --bd-surface-muted: oklch(32.6412% 0.00453 219.61503);
-  --bd-content-primary: oklch(91.42899% 0.00216 197.11978);
-  --bd-content-secondary: oklch(82.6401% 0.01031 212.5255);
-  --bd-content-navigation: oklch(70.08255% 0.01289 209.80012);
-  --bd-content-tertiary: oklch(66.64311% 0.01084 212.53316);
-  --bd-border-default: oklch(39.42824% 0.0122 212.58151);
-  --bd-border-strong: oklch(65.32391% 0.01089 212.53409);
-  --bd-border-control: oklch(65.32391% 0.01089 212.53409);
-  --bd-decoration-grid: oklch(25.89209% 0.00884 208.74509);
+  --bd-surface-page: oklch(17.30423% 0 0);
+  --bd-surface-default: oklch(17.30423% 0 0);
+  --bd-surface-raised: oklch(23.50311% 0 0);
+  --bd-surface-raised-high: oklch(28.09402% 0 0);
+  --bd-surface-raised-highest: oklch(32.10925% 0 0);
+  --bd-surface-muted: oklch(32.10925% 0 0);
+  --bd-content-primary: oklch(92.49395% 0 0);
+  --bd-content-secondary: oklch(81.40636% 0 0);
+  --bd-content-navigation: oklch(69.92607% 0 0);
+  --bd-content-tertiary: oklch(66.65481% 0 0);
+  --bd-border-default: oklch(36.76811% 0 0);
+  --bd-border-strong: oklch(64.00868% 0 0);
+  --bd-border-control: oklch(64.00868% 0 0);
+  --bd-decoration-grid: oklch(23.92924% 0 0);
   --bd-accent-base: var(--bd-brand-primary);
   --bd-accent-foreground: var(--bd-brand-on-primary);
   --bd-accent-container: oklch(41.29299% 0.12617 332.90564);
