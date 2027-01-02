@@ -126,7 +126,7 @@ a new release into `build`:
 - `apps/web/src/components/chat/AssistantSelectionToolbar.tsx` — `data-floating-surface` (moved into `AssistantSelectionMenu.tsx` when upstream extracts the menu).
 - `apps/web/src/components/chat/RightPanelSurfaceContent.tsx` and `chat/rightPanelSurfacePreload.ts` — lazy Git graph panel.
 - `apps/web/src/components/chat/TimelineWorkGroupRows.tsx` — `data-live-tool-shine` hook.
-- `apps/web/src/components/browser/ServerBrowserSurface.tsx` — `data-preview-browser-*` hooks.
+- `apps/web/src/browser/ServerBrowserSurface.tsx` — `data-preview-browser-*` hooks.
 - `apps/web/src/components/media/MediaActions.tsx` — delayed copy-image toast fix.
 - `apps/web/src/components/WorkspacePageHeader.tsx` — `data-workspace-page-header` hook.
 - `apps/server/src/review/ReviewService.ts` and `apps/server/src/vcs/GitVcsDriver.ts` — read-only Git graph RPC.
@@ -171,17 +171,22 @@ Fork-owned new files:
 ## Merge procedure
 
 ```sh
-git fetch upstream --tags
+# preferred: local automation builds and gates a candidate branch, then pushes on accept
+vp run fork:sync-upstream
+vp run fork:sync-upstream -- --accept vX.Y.Z
+
+# manual path:
+git fetch --no-tags upstream refs/tags/vX.Y.Z:refs/tags/vX.Y.Z
 # in the main checkout: advance the clean release mirror
 git switch main
-git merge --ff-only <release-commit>   # e.g. the latest chore(release): prepare vX.Y.Z on upstream/main
+git merge --ff-only refs/tags/vX.Y.Z
 git push origin main
 # in the build checkout:
 git switch build
-git merge main
+git merge vX.Y.Z
 # resolve only the fence files above; keep fork intent while adopting new upstream APIs
 vp run fork:check
-vp run fork:sync:check           # if the bdesign checkout is available
+vp run fork:sync:check
 vp run check:changed
 vp test run packages/shared/src/themeBdesign.test.ts \
   apps/web/src/fork/bdesign/*.test.* \
@@ -191,6 +196,34 @@ vp run dev                       # switch themes both ways, light/dark
 
 `git rerere` is useful here. If upstream renames a `data-slot`, `fork:check` fails before
 packaging instead of silently losing part of the skin.
+
+## Automation
+
+Local upstream sync runs on this host. GitHub Actions minutes stay at zero: no workflow is added
+or changed for it.
+
+- `vp run fork:sync-upstream` (or `node scripts/fork/sync-upstream.mjs`) lists upstream tags with
+  `git ls-remote` (stable `vMAJOR.MINOR.PATCH` only), fetches just the chosen tag with `--no-tags`,
+  fast-forwards and pushes `main`, creates `sync/upstream-<tag>` in the build checkout, merges the
+  tag, installs deps only when `pnpm-lock.yaml` changed, and runs the gates: `fork:check`,
+  `fork:sync:check`, `check:changed`, and the theme tests (`packages/shared/src/themeBdesign.test.ts`,
+  `apps/web/src/fork/bdesign/theme.browser.test.tsx`, `apps/web/src/themeBoot.test.ts`). A clean
+  run records candidate metadata and restores the build checkout to `build`; conflicts abort the
+  merge and exit 1; gate failures keep the candidate branch for inspection and exit 1.
+- `--dry-run`: reports the latest tag and planned steps without modifying refs, branches,
+  checkouts, or remotes.
+- `--accept <tag>`: verifies the recorded passing candidate matches `sync/upstream-<tag>`, requires
+  a clean `build` checkout on `build`, fast-forwards `build`, and pushes `origin build`.
+- State/reports live under `~/.local/state/t3code-fork-sync/`: `latest.md` (atomic), `latest.json`,
+  `history.log`, `candidates/<tag>.json`, and per-gate logs under `logs/`. Nothing is written into
+  either git checkout.
+- Daily timer: templates live in `scripts/fork/systemd/`. Install without enabling with
+  `node scripts/fork/install-systemd.mjs`, then enable the 09:00 local-time run with
+  `node scripts/fork/install-systemd.mjs --enable` (or `systemctl --user enable --now
+  t3code-upstream-sync.timer`). Disable with `node scripts/fork/install-systemd.mjs --disable`.
+- Overrides: `T3CODE_MAIN_DIR`, `T3CODE_BUILD_DIR`, `T3CODE_STATE_DIR`,
+  `T3CODE_UPSTREAM_REMOTE`, `T3CODE_ORIGIN_REMOTE`; fixture tests override the gate list with
+  `T3CODE_GATE_CMD`.
 
 ## Packaging
 

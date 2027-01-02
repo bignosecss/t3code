@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily T3 Code fork upstream sync
+
+[Timer]
+OnCalendar=*-*-* 09:00:00
+Persistent=true
+RandomizedDelaySec=15m
+Unit=t3code-upstream-sync.service
+
+[Install]
+WantedBy=timers.target

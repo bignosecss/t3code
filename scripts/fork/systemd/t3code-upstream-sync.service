@@ -1,0 +1,15 @@
+[Unit]
+Description=T3 Code fork upstream sync candidate
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=@BUILD_DIR@
+Environment="PATH=@PATH@"
+Environment="T3CODE_MAIN_DIR=@MAIN_DIR@"
+Environment="T3CODE_BUILD_DIR=@BUILD_DIR@"
+Environment="T3CODE_STATE_DIR=@STATE_DIR@"
+Environment="T3CODE_UPSTREAM_REMOTE=@UPSTREAM_REMOTE@"
+Environment="T3CODE_ORIGIN_REMOTE=@ORIGIN_REMOTE@"
+ExecStart=@NODE_BIN@ @SCRIPT_PATH@
