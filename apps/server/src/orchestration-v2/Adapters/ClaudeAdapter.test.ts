@@ -62,6 +62,10 @@ import {
   T3_CODE_DEVICE_TOOL_INSTRUCTIONS_WITH_TOOL_SEARCH,
 } from "@t3tools/provider-core/server/orchestrationInstructions";
 import * as AdapterHarness from "@t3tools/provider-testing/adapterHarness";
+import {
+  expandAssistantCitationsForProvider,
+  serializeAssistantCitation,
+} from "@t3tools/shared/assistantCitations";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { formatClaudeResumeCompactionQuestion } from "@t3tools/shared/claudeCompaction";
 import { backgroundWorkHoldsCompletion } from "@t3tools/shared/orchestrationV2PendingBackgroundWork";
@@ -1895,22 +1899,34 @@ describe("ClaudeAdapter approvals, permissions, settings restrictions & plan mod
 
         const safetyReason =
           "Dangerous rm operation not ruled out — the shell may read this command differently than it was parsed";
-        for (const [index, { askRule, reason }] of [
-          { askRule: false, reason: safetyReason },
-          { askRule: true, reason: safetyReason },
+        const shell = {
+          toolName: "Bash",
+          command: "for pair in a b; do echo $pair; done",
+          reason: safetyReason,
+        };
+        for (const [index, { askRule, toolName, command, reason }] of [
+          { ...shell, askRule: false },
+          // Claude Code 2.1.358 sends no reason with its PowerShell check.
+          {
+            toolName: "PowerShell",
+            command: "Write-Output '#requires'",
+            reason: undefined,
+            askRule: false,
+          },
+          { ...shell, askRule: true },
         ].entries()) {
           const decision = yield* h.claude
             .requestToolPermission({
-              toolName: "Bash",
-              toolInput: { command: "for pair in a b; do echo $pair; done" },
+              toolName,
+              toolInput: { command },
               toolUseID: `tool-shell-safety-${index}`,
-              decisionReason: `\u001b[33m${reason}\u001b[39m`,
+              ...(reason === undefined ? {} : { decisionReason: `\u001b[33m${reason}\u001b[39m` }),
               suppressAlwaysAllowRule: true,
               ...(askRule
                 ? {
                     matchedAskRule: {
                       source: "userSettings" as const,
-                      toolName: "Bash",
+                      toolName,
                       ruleContent: "*",
                     },
                   }
@@ -1929,7 +1945,7 @@ describe("ClaudeAdapter approvals, permissions, settings restrictions & plan mod
           if (first.type === "decision") {
             assert.equal(first.result?.behavior, "deny");
             if (first.result?.behavior === "deny") {
-              assert.include(first.result.message, reason);
+              assert.include(first.result.message, reason ?? "PowerShell safety check denied");
               assert.notInclude(first.result.message, "\u001b[");
             }
           } else {
@@ -4178,6 +4194,7 @@ describe("ClaudeAdapter attachments, native fork & background compaction", () =>
         ),
       );
       let copyPath: string | undefined;
+      let stopWorker = true;
       const notification =
         "<task-notification>\n<task-id>bg-build</task-id>\n<status>stopped</status>\n" +
         "<summary>Background shell command didn't finish before the previous session ended</summary>\n" +
@@ -4189,7 +4206,14 @@ describe("ClaudeAdapter attachments, native fork & background compaction", () =>
         runtimePolicy: { cwd: configDir },
         query: {
           sessionId: sourceSessionId,
-          onForkSession: realRunner.forkSession,
+          // A worker stopped after writing the copy never reports its id.
+          onForkSession: (input) =>
+            realRunner.forkSession(input).pipe(
+              Effect.filterOrElse(
+                () => !stopWorker,
+                () => Effect.interrupt,
+              ),
+            ),
           onOpen: (input, ctrl, processIndex) =>
             Effect.gen(function* () {
               const copyId = input.options.resume;
@@ -4256,7 +4280,7 @@ describe("ClaudeAdapter attachments, native fork & background compaction", () =>
       yield* h.awaitTerminal(1);
       yield* fileSystem.writeFileString(sourcePath, `${transcript.join("\n")}\n`);
 
-      const exit = yield* Effect.exit(
+      const prepare = Effect.exit(
         Effect.scoped(
           h.runtime.prepareCompaction!({
             providerThread: h.providerThread,
@@ -4264,6 +4288,10 @@ describe("ClaudeAdapter attachments, native fork & background compaction", () =>
           }),
         ),
       );
+      assert.isTrue(Exit.isFailure(yield* prepare));
+      assert.deepEqual(yield* fileSystem.readDirectory(projectDir), [`${sourceSessionId}.jsonl`]);
+      stopWorker = false;
+      const exit = yield* prepare;
       assert.isTrue(Exit.isFailure(exit));
       assert.include(String(exit), "did not report the copy's size");
       assert.isDefined(copyPath);
@@ -4363,7 +4391,73 @@ describe("ClaudeAdapter skills, steering & model/selection updates", () => {
 
         yield* h.steerTurn(turn, "also check $HOME/cache and $unknown-skill");
         assert.equal(h.claude.offers()[1]?.priority, "next");
+
+        const cite = (comment: string) =>
+          serializeAssistantCitation({
+            version: 1,
+            environmentId: EnvironmentId.make("environment-1"),
+            threadId: ThreadId.make("thread-1"),
+            messageId: MessageId.make("message-1"),
+            text: "My attempt to invoke $review was blocked.",
+            start: 0,
+            end: 41,
+            prefix: "Use $review now. ",
+            suffix: " Then $review again.",
+            comment,
+          });
+        const invoking = cite("then run $full-send on it");
+        assert.isTrue(yield* needsOwnTurn(invoking));
+        const declinedComment = yield* h
+          .steerTurn(turn, expandAssistantCitationsForProvider(invoking))
+          .pipe(Effect.flip);
+        assert.equal(declinedComment._tag, "ProviderAdapterSteerDeclinedError");
+
+        const quoting = cite("Why was it blocked?");
+        assert.isFalse(yield* needsOwnTurn(quoting));
+        yield* h.steerTurn(turn, expandAssistantCitationsForProvider(quoting));
+        assert.lengthOf(h.claude.offers(), 3);
       }).pipe(Effect.provide(layerAdapterTest)),
+  );
+
+  // regression: #64644 an idle release dropped a guard skill's hooks, so blocked commands ran
+  it.effect("holds skill hooks only for the process that ran a skill with its own hooks", () =>
+    Effect.gen(function* () {
+      const fs = yield* FileSystem.FileSystem;
+      const path = yield* Path.Path;
+      const homePath = yield* fs.makeTempDirectoryScoped({ prefix: "t3-claude-skill-hooks-" });
+      const hooks = "hooks:\n  PreToolUse:\n    - matcher: Bash\n      hooks: []\n";
+      for (const [name, frontmatter] of [
+        ["plain", ""],
+        ["forked", `context: fork\n${hooks}`],
+        ["guard", hooks],
+      ] as const) {
+        const dir = path.join(homePath, "skills", name);
+        yield* fs.makeDirectory(dir, { recursive: true });
+        yield* fs.writeFileString(
+          path.join(dir, "SKILL.md"),
+          `---\nname: ${name}\n${frontmatter}---\nReply ready.\n`,
+        );
+      }
+      const h = yield* makeClaudeHarness({
+        settings: { ...DEFAULT_CLAUDE_SETTINGS, homePath },
+        runtimePolicy: { cwd: homePath },
+        modelSelection: CLAUDE_TEST_RESTART_MODEL_SELECTION,
+      });
+      for (const [prompt, held] of [
+        ["$plain", false],
+        ["$forked", false],
+        ["/guard", true],
+        ["Thanks", true],
+      ] as const) {
+        yield* h.startTurn(prompt);
+        yield* h.finishTurn();
+        // Claude keeps the hooks it loaded, whatever happens to the file afterwards.
+        if (held) yield* fs.remove(path.join(homePath, "skills"), { recursive: true, force: true });
+        assert.equal(yield* h.runtime.holdsSkillHooks!, held, prompt);
+      }
+      // Hooks are not work: they must not keep the thread from settling or detaching.
+      assert.isFalse(yield* h.hasPendingBackgroundWork);
+    }).pipe(Effect.provide(layerAdapterTest)),
   );
 
   it.effect("sends a leading path as literal text without disabling slash commands", () =>
@@ -5492,6 +5586,50 @@ describe("ClaudeAdapter MCP apps, startup status & elicitations", () => {
         tool: "mcp__probe_server__refresh_weather",
         arguments: {},
       });
+    }).pipe(Effect.provide(layerAdapterTest)),
+  );
+
+  it.effect("asks for an MCP App's tool call between turns with a session-owned card", () =>
+    Effect.gen(function* () {
+      const calling = yield* Deferred.make<void>();
+      const finishCall = yield* Deferred.make<void>();
+      const { h } = yield* runMcpAppTurn({
+        callMcpTool: () =>
+          Deferred.succeed(calling, undefined).pipe(
+            Effect.andThen(Deferred.await(finishCall)),
+            Effect.as({ content: [{ type: "text", text: "refreshed" }] }),
+          ),
+      });
+      const call = yield* h.runtime
+        .mcpApps!.callTool({
+          providerThread: h.providerThread,
+          server: "probe.server",
+          tool: "refresh_weather",
+          arguments: {},
+        })
+        .pipe(Effect.forkScoped);
+      yield* Deferred.await(calling);
+      const asked = yield* h.claude
+        .requestElicitation({
+          serverName: "probe.server",
+          message: "Refresh now?",
+          mode: "form",
+          requestedSchema: { type: "object", properties: {} },
+        })
+        .pipe(Effect.forkScoped);
+      const request = yield* h.harness.awaitRequest((r) => r.kind === "mcp-elicitation");
+      assert.isNull(request.providerTurnId);
+      const card = yield* h.harness.awaitEventOf(
+        "turn_item.updated",
+        (e) => e.turnItem.type === "approval_request",
+      );
+      assert.deepInclude(card.turnItem, { runId: null, prompt: "Refresh now?" });
+      assert.isTrue(yield* h.runtime.hasPendingBackgroundWork!);
+      yield* h.runtime.respondToRuntimeRequest({ requestId: request.id, decision: "accept" });
+      assert.deepEqual(yield* Fiber.join(asked), { action: "accept", content: {} });
+      yield* Deferred.succeed(finishCall, undefined);
+      yield* Fiber.join(call);
+      assert.isFalse(yield* h.runtime.hasPendingBackgroundWork!);
     }).pipe(Effect.provide(layerAdapterTest)),
   );
 
@@ -7053,6 +7191,38 @@ describe("ClaudeAdapter streaming, thinking, tool outputs, errors, usage & compa
       result:
         "API Error: Request rejected (429) · All credentials for model claude-opus-5-5 are cooling down",
     },
+    {
+      name: "429 long context credits error is not a limit",
+      status: 429,
+      cooldown: "",
+      seconds: 0,
+      proxy: false,
+      sdkResetSeconds: 3600,
+      result:
+        "API Error: Request rejected (429) · Usage credits are required for long context requests. (retry after 2s)",
+    },
+    {
+      name: "429 credits-only model is not a limit",
+      status: 429,
+      cooldown: "",
+      seconds: 0,
+      proxy: false,
+      sdkResetSeconds: 3600,
+      apiError: "model_requires_usage_credits",
+      result: "Fable 5.2 requires usage credits. Switch to another model to continue.",
+    },
+    {
+      name: "429 credits frame keeps an earlier limit",
+      status: 429,
+      cooldown: "",
+      seconds: 3600,
+      proxy: true,
+      modelScoped: false,
+      sdkResetSeconds: 3600,
+      creditsFrame: true,
+      result:
+        "API Error: Request rejected (429) · This request would exceed your account's rate limit. Please try again later.",
+    },
   ])("recovers wrapped & direct gateway limits: $name", (row) =>
     Effect.gen(function* () {
       const h = yield* makeClaudeHarness();
@@ -7078,13 +7248,25 @@ describe("ClaudeAdapter streaming, thinking, tool outputs, errors, usage & compa
               }),
             ]
           : []),
+        ...("creditsFrame" in row
+          ? [
+              F.rateLimit({
+                status: "rejected",
+                rateLimitType: "five_hour",
+                errorCode: "credits_required",
+              }),
+            ]
+          : []),
         F.assistantError(row.proxy ? "rate_limit" : "server_error", { text: resultText }),
-        F.result({
-          result: resultText,
-          terminalReason: "api_error",
-          isError: true,
-          apiErrorStatus: row.status,
-        }),
+        {
+          ...F.result({
+            result: resultText,
+            terminalReason: "api_error",
+            isError: true,
+            apiErrorStatus: row.status,
+          }),
+          ...("apiError" in row ? { api_error: row.apiError } : {}),
+        },
       ]);
       const terminal = yield* h.awaitTerminal(1);
       assert.equal(terminal.status, "failed");
