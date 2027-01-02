@@ -208,6 +208,24 @@ describe("fork upstream sync script", () => {
     }
   });
 
+  it("refuses combining --dry-run with --accept without mutating anything", () => {
+    const fixture = createFixture();
+    try {
+      const mainBefore = snapshotRefs(fixture.mainDir);
+      const buildBefore = snapshotRefs(fixture.buildDir);
+      const originBefore = snapshotRefs(fixture.originDir);
+      const result = runSync(fixture, ["--dry-run", "--accept", TAG]);
+      expect(result.status).toBe(2);
+      expect(result.stderr).toContain("--dry-run cannot be combined with --accept");
+      expect(NodeFS.existsSync(fixture.stateDir)).toBe(false);
+      expect(snapshotRefs(fixture.mainDir)).toBe(mainBefore);
+      expect(snapshotRefs(fixture.buildDir)).toBe(buildBefore);
+      expect(snapshotRefs(fixture.originDir)).toBe(originBefore);
+    } finally {
+      cleanup(fixture);
+    }
+  });
+
   it("refuses a state directory inside a checkout", () => {
     const fixture = createFixture();
     try {

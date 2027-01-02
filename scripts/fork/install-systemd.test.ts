@@ -105,6 +105,7 @@ describe("fork systemd installer", () => {
         runInstaller(root, [], { T3CODE_UPSTREAM_REMOTE: 'upstream" T3CODE_STATE_DIR=/tmp/x' })
           .status,
       ).toBe(1);
+      expect(runInstaller(root, [], { T3CODE_UPSTREAM_REMOTE: "@PATH@" }).status).toBe(1);
       expect(runInstaller(root, [], { T3CODE_STATE_DIR: "/fixture/build/state" }).status).toBe(1);
       expect(
         runInstaller(root, [], { T3CODE_SYSTEMD_USER_DIR: "/fixture/main/units" }).status,

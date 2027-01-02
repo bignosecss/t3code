@@ -121,6 +121,9 @@ for (const [placeholder, rawValue] of Object.entries(replacements)) {
   if (/["\\\r\n\0]/.test(rawValue)) {
     fail(`Value for ${placeholder} contains characters unsafe for a systemd unit`);
   }
+  if (/@[A-Z_]+@/.test(rawValue)) {
+    fail(`Value for ${placeholder} contains a placeholder-like sequence`);
+  }
 }
 if (/\s/.test(nodeBin) || /\s/.test(scriptPath)) {
   fail("Node and script paths must not contain whitespace");
@@ -128,13 +131,11 @@ if (/\s/.test(nodeBin) || /\s/.test(scriptPath)) {
 
 function renderUnit(templateName) {
   const templatePath = NodePath.join(import.meta.dirname, "systemd", templateName);
-  let rendered = NodeFS.readFileSync(templatePath, "utf8");
-  for (const [placeholder, rawValue] of Object.entries(replacements)) {
-    const value = rawValue.replaceAll("%", "%%");
-    rendered = rendered.replaceAll(placeholder, value);
-  }
-  if (/@[A-Z_]+@/.test(rendered)) fail(`${templateName} has an unresolved placeholder`);
-  return rendered;
+  const template = NodeFS.readFileSync(templatePath, "utf8");
+  return template.replace(/@[A-Z_]+@/g, (token) => {
+    if (!(token in replacements)) fail(`${templateName} has an unresolved placeholder ${token}`);
+    return replacements[token].replaceAll("%", "%%");
+  });
 }
 
 const serviceUnit = renderUnit(serviceName);

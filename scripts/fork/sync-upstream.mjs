@@ -32,6 +32,11 @@ if (helpRequested) {
   process.exit(0);
 }
 
+if (dryRun && (acceptTag !== undefined || args.includes("--accept"))) {
+  process.stderr.write("--dry-run cannot be combined with --accept.\n");
+  process.exit(2);
+}
+
 const expandHome = (value) =>
   value === "~"
     ? NodeOS.homedir()
