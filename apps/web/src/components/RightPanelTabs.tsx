@@ -54,6 +54,7 @@ import {
   MessagesSquare,
   Plus,
   TerminalSquare,
+  TimerIcon,
   Volume2Icon,
   VolumeOffIcon,
   WorkflowIcon,
@@ -711,6 +712,8 @@ function surfaceTitle(
       return resolve(msg("Subagents"));
     case "git-graph":
       return resolve(msg("Git graph"));
+    case "thread-time":
+      return resolve(msg("Thread time"));
     case "issue":
       // A git host numbers its issues; a tracker with keys of its own, such as Linear, names them.
       return /^\d+$/.test(surface.key) ? `#${surface.key}` : surface.key;
@@ -815,6 +818,8 @@ function SurfaceIcon({
       return <PullRequestGlyph.link className="size-3 shrink-0" />;
     case "git-graph":
       return <GitGraph className="size-3 shrink-0" />;
+    case "thread-time":
+      return <TimerIcon className="size-3 shrink-0" />;
     case "subagents":
       return (
         <>

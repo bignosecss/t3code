@@ -450,6 +450,13 @@ import {
   ProviderConsumeResetCreditInput,
   ProviderConsumeResetCreditResult,
 } from "./providerUsageLimits.ts";
+import {
+  ThreadTimingDetail,
+  ThreadTimingDetailInput,
+  ThreadTimingOverview,
+  ThreadTimingOverviewInput,
+  ThreadTimingReadError,
+} from "./threadTiming.ts";
 import { UsagePricing, UsageReadError, UsageSummary, UsageSummaryInput } from "./usage.ts";
 import { WrappedHistory, WrappedReadError } from "./wrapped.ts";
 import {
@@ -713,6 +720,8 @@ export const WS_METHODS = {
   serverGetUsageSummary: "server.getUsageSummary",
   serverRefreshUsageRates: "server.refreshUsageRates",
   serverGetWrappedHistory: "server.getWrappedHistory",
+  serverGetThreadTimingOverview: "server.getThreadTimingOverview",
+  serverGetThreadTimingDetail: "server.getThreadTimingDetail",
 
   workflowsSubscribe: "workflows.subscribe",
   workflowsCounts: "workflows.counts",
@@ -1383,6 +1392,18 @@ const WsServerGetWrappedHistoryRpc = Rpc.make(WS_METHODS.serverGetWrappedHistory
   payload: Schema.Struct({}),
   success: WrappedHistory,
   error: Schema.Union([EnvironmentAuthorizationError, WrappedReadError]),
+});
+
+const WsServerGetThreadTimingOverviewRpc = Rpc.make(WS_METHODS.serverGetThreadTimingOverview, {
+  payload: ThreadTimingOverviewInput,
+  success: ThreadTimingOverview,
+  error: Schema.Union([EnvironmentAuthorizationError, ThreadTimingReadError]),
+});
+
+const WsServerGetThreadTimingDetailRpc = Rpc.make(WS_METHODS.serverGetThreadTimingDetail, {
+  payload: ThreadTimingDetailInput,
+  success: Schema.NullOr(ThreadTimingDetail),
+  error: Schema.Union([EnvironmentAuthorizationError, ThreadTimingReadError]),
 });
 
 const WsServerSignalProcessRpc = Rpc.make(WS_METHODS.serverSignalProcess, {
@@ -2904,6 +2925,8 @@ export const WsRpcGroup = RpcGroup.make(
   WsServerGetUsageSummaryRpc,
   WsServerRefreshUsageRatesRpc,
   WsServerGetWrappedHistoryRpc,
+  WsServerGetThreadTimingOverviewRpc,
+  WsServerGetThreadTimingDetailRpc,
   WsServerSignalProcessRpc,
   WsWorkflowsSubscribeRpc,
   WsWorkflowsCountsRpc,

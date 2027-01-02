@@ -186,6 +186,7 @@
     "./markdownRanges": "./src/markdownRanges.ts",
     "./threadFindText": "./src/threadFindText.ts",
     "./threadSearch": "./src/threadSearch.ts",
+    "./threadTiming": "./src/threadTiming.ts",
     "./markdownClipboard": "./src/markdownClipboard.ts",
     "./markdownLinks": "./src/markdownLinks.ts",
     "./markdownNativeAutolinks": "./src/markdownNativeAutolinks.ts",

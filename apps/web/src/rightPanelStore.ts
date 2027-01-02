@@ -35,6 +35,7 @@ const RIGHT_PANEL_KINDS = [
   "linked-thread",
   "workflow-run",
   "git-graph",
+  "thread-time",
 ] as const;
 export type RightPanelKind = (typeof RIGHT_PANEL_KINDS)[number];
 
@@ -96,6 +97,7 @@ export type RightPanelSurface =
   | { id: "pull-requests"; kind: "pull-requests" }
   | { id: "subagents"; kind: "subagents" }
   | { id: "git-graph"; kind: "git-graph" }
+  | { id: "thread-time"; kind: "thread-time" }
   /**
    * An issue opened in the issues list's shared panel, or beside a thread. Like `pull-request`,
    * the reference lives in the id so several issues can stay open as peer tabs.
@@ -366,6 +368,8 @@ const singletonSurface = (
       return { id: "subagents", kind };
     case "git-graph":
       return { id: "git-graph", kind };
+    case "thread-time":
+      return { id: "thread-time", kind };
     case "device":
       return { id: "device", kind };
   }

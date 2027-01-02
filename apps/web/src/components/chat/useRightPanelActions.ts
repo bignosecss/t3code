@@ -286,6 +286,15 @@ export function useRightPanelActions(input: RightPanelActionsInput) {
     focusActivePanelTerminal(activeThreadRef);
   };
   const toggleRightPanelStable = useStableCallback(toggleRightPanel);
+  const toggleThreadTimingSurface = () => {
+    if (!activeThreadRef) return;
+    if (rightPanelOpen && activeRightPanelSurface?.kind === "thread-time") {
+      toggleRightPanel();
+      return;
+    }
+    useRightPanelStore.getState().open(activeThreadRef, "thread-time");
+  };
+  const toggleThreadTimingSurfaceStable = useStableCallback(toggleThreadTimingSurface);
   const toggleThreadPanel = () => {
     if (!activeThreadRef) return;
     const store = useRightPanelStore.getState();
@@ -395,5 +404,6 @@ export function useRightPanelActions(input: RightPanelActionsInput) {
     toggleRightPanelMaximizedStable,
     toggleRightPanelStable,
     toggleThreadPanelStable,
+    toggleThreadTimingSurfaceStable,
   };
 }

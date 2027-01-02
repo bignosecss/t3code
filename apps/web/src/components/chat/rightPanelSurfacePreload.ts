@@ -40,6 +40,8 @@ export function preloadRightPanelSurface(kind: RightPanelSurface["kind"]): void 
     case "git-graph":
       preloadGitGraphPanel();
       return;
+    case "thread-time":
+      return;
     default:
       return;
   }

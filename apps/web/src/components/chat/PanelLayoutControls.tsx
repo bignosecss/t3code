@@ -4,6 +4,7 @@ import {
   SquareMenuIcon,
   Maximize2Icon,
   Minimize2Icon,
+  TimerIcon,
 } from "lucide-react";
 import { useGT } from "gt-react";
 import { memo, type ReactNode, useLayoutEffect, useRef } from "react";
@@ -24,6 +25,8 @@ const THREAD_PANEL_HEADER_INSET_PX = 12;
 
 export interface PanelLayoutControlsProps {
   showThreadPanelControl?: boolean;
+  threadTimingOpen?: boolean;
+  onToggleThreadTiming?: (() => void) | undefined;
   showTerminalControl?: boolean;
   showRightPanelControl?: boolean;
   terminalAvailable: boolean;
@@ -44,6 +47,8 @@ export interface PanelLayoutControlsProps {
 
 export const PanelLayoutControls = memo(function PanelLayoutControls({
   showThreadPanelControl = true,
+  threadTimingOpen = false,
+  onToggleThreadTiming,
   showTerminalControl = true,
   showRightPanelControl = true,
   terminalAvailable,
@@ -99,6 +104,24 @@ export const PanelLayoutControls = memo(function PanelLayoutControls({
       className="flex h-full shrink-0 items-center gap-1 [-webkit-app-region:no-drag]"
       data-panel-layout-controls
     >
+      {onToggleThreadTiming === undefined ? null : (
+        <SharedTooltipTrigger
+          render={<span className="flex shrink-0" />}
+          label={gt`Thread time`}
+          side="bottom"
+        >
+          <Toggle
+            className="shrink-0 [-webkit-app-region:no-drag]"
+            pressed={threadTimingOpen}
+            onPressedChange={onToggleThreadTiming}
+            aria-label={gt`Thread time`}
+            variant="ghost"
+            size="sm"
+          >
+            <TimerIcon className="size-4" />
+          </Toggle>
+        </SharedTooltipTrigger>
+      )}
       {showThreadPanelControl ? threadPanelControl : null}
       {showTerminalControl ? (
         <SharedTooltipTrigger

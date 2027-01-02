@@ -87,10 +87,12 @@ import {
   PlugIcon,
   SquarePenIcon,
   TextSearchIcon,
+  TimerIcon,
   UserPlusIcon,
   WorkflowIcon,
 } from "lucide-react";
 import { openThreadFind } from "./chat/threadFindStore";
+import { DEFAULT_TIMING_DAYS } from "./threadTiming/threadTiming.logic";
 import {
   preloadGitGraphPanel,
   preloadThreadPullRequestsPanel,
@@ -2137,6 +2139,27 @@ function OpenCommandPaletteDialog(props: {
     shortcutCommand: "usage.open",
     run: async () => {
       await navigate({ to: "/usage" });
+    },
+  });
+
+  actionItems.push({
+    kind: "action",
+    value: "action:thread-timing",
+    searchTerms: [
+      "time",
+      "timing",
+      "timeline",
+      "duration",
+      "thread time",
+      "breakdown",
+      "where did time go",
+      "stats",
+      "analytics",
+    ],
+    title: gt`Open thread time report`,
+    icon: <TimerIcon className={ITEM_ICON_CLASS} />,
+    run: async () => {
+      await navigate({ to: "/timings", search: { days: DEFAULT_TIMING_DAYS } });
     },
   });
 

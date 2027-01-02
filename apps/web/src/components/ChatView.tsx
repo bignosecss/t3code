@@ -2925,6 +2925,7 @@ export default function ChatView(props: ChatViewProps) {
     toggleRightPanelMaximizedStable,
     toggleRightPanelStable,
     toggleThreadPanelStable,
+    toggleThreadTimingSurfaceStable,
     shortcuts: rightPanelShortcuts,
   } = useRightPanelActions({
     activeThreadRef,
@@ -4135,6 +4136,9 @@ export default function ChatView(props: ChatViewProps) {
     />
   ) : null;
   const panelToggleControlProps = {
+    threadTimingOpen: rightPanelOpen && activeRightPanelSurface?.kind === "thread-time",
+    onToggleThreadTiming:
+      isServerThread && activeThreadRef !== null ? toggleThreadTimingSurfaceStable : undefined,
     terminalAvailable: activeProject !== null,
     terminalOpen: terminalUiState.terminalOpen,
     terminalShortcutLabel: shortcutLabelForCommand(keybindings, "terminal.toggle"),

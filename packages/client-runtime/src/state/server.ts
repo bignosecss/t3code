@@ -1900,6 +1900,17 @@ export function createServerEnvironmentAtoms<R, E>(
               }),
             ),
     }),
+    // Read-only analytics over the projection tables; manual refresh asks again.
+    threadTimingOverview: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:server:thread-timing:overview",
+      tag: WS_METHODS.serverGetThreadTimingOverview,
+      staleTimeMs: 15_000,
+    }),
+    threadTimingDetail: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:server:thread-timing:detail",
+      tag: WS_METHODS.serverGetThreadTimingDetail,
+      staleTimeMs: 15_000,
+    }),
     resourceTelemetry: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
       label: "environment-data:server:resource-telemetry",
       tag: WS_METHODS.subscribeResourceTelemetry,
