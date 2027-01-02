@@ -68,8 +68,25 @@ const candidatesDir = NodePath.join(config.stateDir, "candidates");
 const logsDir = NodePath.join(config.stateDir, "logs");
 const STABLE_TAG = /^v(\d+)\.(\d+)\.(\d+)$/;
 
+function canonicalPath(path) {
+  const resolved = NodePath.resolve(path);
+  const tail = [];
+  let current = resolved;
+  while (!NodeFS.existsSync(current)) {
+    const parent = NodePath.dirname(current);
+    if (parent === current) return resolved;
+    tail.unshift(NodePath.basename(current));
+    current = parent;
+  }
+  try {
+    return NodePath.join(NodeFS.realpathSync.native(current), ...tail);
+  } catch {
+    return resolved;
+  }
+}
+
 function isPathInside(parent, child) {
-  const relative = NodePath.relative(parent, child);
+  const relative = NodePath.relative(canonicalPath(parent), canonicalPath(child));
   return relative === "" || (!relative.startsWith("..") && !NodePath.isAbsolute(relative));
 }
 
@@ -123,12 +140,18 @@ function writeCandidate(tag, metadata) {
 }
 
 function git(dir, gitArgs, options = {}) {
-  return NodeChildProcess.spawnSync("git", ["-C", dir, ...gitArgs], {
+  const result = NodeChildProcess.spawnSync("git", ["-C", dir, ...gitArgs], {
     encoding: "utf8",
-    env: { ...process.env, GIT_TERMINAL_PROMPT: "0", LC_ALL: "C" },
+    env: {
+      ...process.env,
+      GIT_TERMINAL_PROMPT: "0",
+      GIT_OPTIONAL_LOCKS: "0",
+      LC_ALL: "C",
+    },
     maxBuffer: 64 * 1024 * 1024,
     ...options,
   });
+  return result;
 }
 
 function gitOut(dir, gitArgs) {
@@ -212,21 +235,37 @@ function inspectCheckout(dir, expectedBranch, label) {
 }
 
 function selectLatestStableTag(dir, remote) {
-  const result = git(dir, ["ls-remote", "--tags", "--refs", remote, "v*"]);
+  const result = git(dir, ["ls-remote", "--tags", remote, "v*"]);
   if (result.status !== 0) {
     return { error: `git ls-remote ${remote} failed: ${(result.stderr ?? "").trim()}` };
   }
-  const tags = [];
+  const byTag = new Map();
   for (const line of result.stdout.split(/\r?\n/)) {
     if (!line.trim()) continue;
     const [sha, ref] = line.split(/\s+/);
     if (!sha || !ref?.startsWith("refs/tags/")) continue;
-    const tag = ref.slice("refs/tags/".length);
+    const peeled = ref.endsWith("^{}");
+    const tag = ref.slice("refs/tags/".length).replace(/\^\{\}$/, "");
     const match = STABLE_TAG.exec(tag);
     if (!match) continue;
-    tags.push({ tag, sha, version: match.slice(1).map(Number) });
+    const entry = byTag.get(tag) ?? {
+      tag,
+      version: match.slice(1).map(Number),
+      remoteSha: null,
+      remoteCommit: null,
+    };
+    if (peeled) entry.remoteCommit = sha;
+    else entry.remoteSha = sha;
+    byTag.set(tag, entry);
   }
+  const tags = [...byTag.values()].map((entry) => ({
+    ...entry,
+    remoteCommit: entry.remoteCommit ?? entry.remoteSha,
+  }));
   if (tags.length === 0) return { error: `no stable vMAJOR.MINOR.PATCH tags found on ${remote}` };
+  if (tags.some((entry) => !entry.remoteSha || !entry.remoteCommit)) {
+    return { error: `could not resolve stable tag refs on ${remote}` };
+  }
   tags.sort((a, b) => {
     for (let index = 0; index < 3; index += 1) {
       const diff = a.version[index] - b.version[index];
@@ -235,7 +274,7 @@ function selectLatestStableTag(dir, remote) {
     return a.tag.localeCompare(b.tag);
   });
   const selected = tags[tags.length - 1];
-  return { tag: selected.tag, remoteSha: selected.sha };
+  return { tag: selected.tag, remoteSha: selected.remoteSha, remoteCommit: selected.remoteCommit };
 }
 
 function conflictPreview(tagCommit) {
@@ -255,6 +294,7 @@ function conflictPreview(tagCommit) {
           GIT_TERMINAL_PROMPT: "0",
           GIT_OBJECT_DIRECTORY: tempObjects,
           GIT_ALTERNATE_OBJECT_DIRECTORIES: objectsDir,
+          GIT_OPTIONAL_LOCKS: "0",
           LC_ALL: "C",
         },
       },
@@ -475,9 +515,9 @@ function runDryRun() {
       1,
     );
   }
-  const { tag, remoteSha } = latest;
+  const { tag, remoteCommit } = latest;
   const localCommit = localTagCommit(config.mainDir, tag);
-  const localMatchesRemote = localCommit !== null && localCommit === remoteSha;
+  const localMatchesRemote = localCommit !== null && localCommit === remoteCommit;
   const tagCommit = localMatchesRemote ? localCommit : null;
   if (tagCommit && isAncestor(config.mainDir, tagCommit, config.mainBranch)) {
     return dry(
@@ -522,7 +562,7 @@ function runDryRun() {
   }
   if (!tagCommit) {
     steps.push(
-      `fetch tag ${tag} (${remoteSha}) from ${config.upstreamRemote} (--no-tags, single tag ref${localCommit ? ", replacing stale local tag" : ""})`,
+      `fetch tag ${tag} (${remoteCommit}) from ${config.upstreamRemote} (--no-tags, single tag ref${localCommit ? ", replacing stale local tag" : ""})`,
     );
     steps.push(
       `fast-forward ${config.mainBranch} to ${tag} if possible, then push ${config.originRemote} ${config.mainBranch}`,
@@ -611,9 +651,9 @@ function runAuto() {
       1,
     );
   }
-  const { tag, remoteSha } = latest;
+  const { tag, remoteCommit } = latest;
   let tagCommit = localTagCommit(config.mainDir, tag);
-  if (tagCommit === remoteSha && isAncestor(config.mainDir, tagCommit, config.mainBranch)) {
+  if (tagCommit === remoteCommit && isAncestor(config.mainDir, tagCommit, config.mainBranch)) {
     return finish(
       {
         mode: "auto",
@@ -627,7 +667,7 @@ function runAuto() {
       0,
     );
   }
-  if (tagCommit !== remoteSha) {
+  if (tagCommit !== remoteCommit) {
     const fetched = git(config.mainDir, [
       "fetch",
       "--no-tags",
@@ -648,14 +688,14 @@ function runAuto() {
       );
     }
     tagCommit = localTagCommit(config.mainDir, tag);
-    if (!tagCommit || tagCommit !== remoteSha) {
+    if (!tagCommit || tagCommit !== remoteCommit) {
       return finish(
         {
           mode: "auto",
           status: "error",
           tag,
           reasons: [
-            `tag ${tag} resolved to ${tagCommit ?? "nothing"} after fetch, expected ${remoteSha}`,
+            `tag ${tag} resolved to ${tagCommit ?? "nothing"} after fetch, expected ${remoteCommit}`,
           ],
           summary: "fetched tag does not match the advertised remote tag",
         },
@@ -997,7 +1037,7 @@ function runAccept(tag) {
       2,
     );
   }
-  const merge = git(config.buildDir, ["merge", "--ff-only", branchName]);
+  const merge = git(config.buildDir, ["merge", "--ff-only", existingSha]);
   if (merge.status !== 0) {
     return finish(
       {
@@ -1008,13 +1048,34 @@ function runAccept(tag) {
         mainSha: metadata.mainSha ?? null,
         candidateBranch: branchName,
         candidateSha: existingSha,
-        reasons: [`git merge --ff-only ${branchName} failed: ${(merge.stderr ?? "").trim()}`],
+        reasons: [`git merge --ff-only ${existingSha} failed: ${(merge.stderr ?? "").trim()}`],
         summary: "build fast-forward failed",
       },
       1,
     );
   }
-  const push = git(config.buildDir, ["push", config.originRemote, config.buildBranch]);
+  const mergedSha = gitOut(config.buildDir, ["rev-parse", "HEAD"]);
+  if (mergedSha !== existingSha) {
+    return finish(
+      {
+        mode: "accept",
+        status: "error",
+        tag,
+        tagCommit: metadata.tagCommit ?? null,
+        mainSha: metadata.mainSha ?? null,
+        candidateBranch: branchName,
+        candidateSha: existingSha,
+        reasons: [`${config.buildBranch} is at ${mergedSha} after merge, expected ${existingSha}`],
+        summary: "build moved while accepting the candidate",
+      },
+      1,
+    );
+  }
+  const push = git(config.buildDir, [
+    "push",
+    config.originRemote,
+    `${mergedSha}:refs/heads/${config.buildBranch}`,
+  ]);
   if (push.status !== 0) {
     return finish(
       {

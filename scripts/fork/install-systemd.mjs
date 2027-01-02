@@ -50,8 +50,24 @@ const fail = (message) => {
   process.stderr.write(`${message}\n`);
   process.exit(1);
 };
+const canonicalPath = (path) => {
+  const resolved = NodePath.resolve(path);
+  const tail = [];
+  let current = resolved;
+  while (!NodeFS.existsSync(current)) {
+    const parent = NodePath.dirname(current);
+    if (parent === current) return resolved;
+    tail.unshift(NodePath.basename(current));
+    current = parent;
+  }
+  try {
+    return NodePath.join(NodeFS.realpathSync.native(current), ...tail);
+  } catch {
+    return resolved;
+  }
+};
 const isPathInside = (parent, child) => {
-  const relative = NodePath.relative(parent, child);
+  const relative = NodePath.relative(canonicalPath(parent), canonicalPath(child));
   return relative === "" || (!relative.startsWith("..") && !NodePath.isAbsolute(relative));
 };
 

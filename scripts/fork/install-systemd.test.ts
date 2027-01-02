@@ -110,6 +110,17 @@ describe("fork systemd installer", () => {
       expect(
         runInstaller(root, [], { T3CODE_SYSTEMD_USER_DIR: "/fixture/main/units" }).status,
       ).toBe(1);
+
+      const buildDir = NodePath.join(root, "repo-build");
+      NodeFS.mkdirSync(buildDir, { recursive: true });
+      const link = NodePath.join(root, "build-link");
+      NodeFS.symlinkSync(buildDir, link, "dir");
+      expect(
+        runInstaller(root, [], {
+          T3CODE_BUILD_DIR: buildDir,
+          T3CODE_STATE_DIR: NodePath.join(link, "nested"),
+        }).status,
+      ).toBe(1);
       expect(NodeFS.existsSync(NodePath.join(root, "user"))).toBe(false);
     } finally {
       NodeFS.rmSync(root, { recursive: true, force: true });

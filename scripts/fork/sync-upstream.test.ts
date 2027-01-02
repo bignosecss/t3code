@@ -50,7 +50,9 @@ interface Fixture {
   readonly latestCommit: string;
 }
 
-function createFixture(options: { conflict?: boolean; mainAtLatest?: boolean } = {}): Fixture {
+function createFixture(
+  options: { conflict?: boolean; mainAtLatest?: boolean; annotatedTag?: boolean } = {},
+): Fixture {
   const root = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "t3code-fork-sync-"));
   const originDir = NodePath.join(root, "origin.git");
   const upstreamDir = NodePath.join(root, "upstream.git");
@@ -72,7 +74,8 @@ function createFixture(options: { conflict?: boolean; mainAtLatest?: boolean } =
   git(seedDir, ["tag", "v1.2.3"]);
   write(seedDir, "upstream.txt", "upstream two\n");
   const latestCommit = commitAll(seedDir, "upstream two");
-  git(seedDir, ["tag", TAG]);
+  if (options.annotatedTag) git(seedDir, ["tag", "-a", TAG, "-m", "release"]);
+  else git(seedDir, ["tag", TAG]);
   git(seedDir, ["tag", "v3.0.0-rc.1"]);
   git(seedDir, ["tag", "v9.9.9-nightly.20260101"]);
   git(seedDir, ["remote", "add", "upstream", upstreamDir]);
@@ -179,6 +182,13 @@ function snapshotObjectFiles(repo: string): string {
   return files.sort().join("\n");
 }
 
+function snapshotGitMetadata(repo: string): string {
+  const indexPath = NodePath.resolve(repo, git(repo, ["rev-parse", "--git-path", "index"]));
+  if (!NodeFS.existsSync(indexPath)) return "";
+  const stat = NodeFS.statSync(indexPath, { bigint: true });
+  return `${stat.size}:${stat.mtimeNs}`;
+}
+
 describe("fork upstream sync script", () => {
   it("selects the latest stable tag and dry-run leaves every ref, object, and state file untouched", () => {
     const fixture = createFixture();
@@ -188,6 +198,8 @@ describe("fork upstream sync script", () => {
       const originBefore = snapshotRefs(fixture.originDir);
       const mainObjectsBefore = snapshotObjectFiles(fixture.mainDir);
       const buildObjectsBefore = snapshotObjectFiles(fixture.buildDir);
+      const mainIndexBefore = snapshotGitMetadata(fixture.mainDir);
+      const buildIndexBefore = snapshotGitMetadata(fixture.buildDir);
       const result = runSync(fixture, ["--dry-run"]);
       expect(result.status, result.stderr).toBe(0);
       expect(result.stdout).toContain(`Tag: ${TAG}`);
@@ -201,6 +213,8 @@ describe("fork upstream sync script", () => {
       expect(snapshotRefs(fixture.originDir)).toBe(originBefore);
       expect(snapshotObjectFiles(fixture.mainDir)).toBe(mainObjectsBefore);
       expect(snapshotObjectFiles(fixture.buildDir)).toBe(buildObjectsBefore);
+      expect(snapshotGitMetadata(fixture.mainDir)).toBe(mainIndexBefore);
+      expect(snapshotGitMetadata(fixture.buildDir)).toBe(buildIndexBefore);
       expect(git(fixture.mainDir, ["branch", "--show-current"])).toBe("main");
       expect(git(fixture.buildDir, ["branch", "--show-current"])).toBe("build");
     } finally {
@@ -235,6 +249,14 @@ describe("fork upstream sync script", () => {
       expect(result.status).toBe(2);
       expect(result.stderr).toContain("state directory inside the build checkout");
       expect(NodeFS.existsSync(NodePath.join(fixture.buildDir, ".sync-state"))).toBe(false);
+
+      const link = NodePath.join(fixture.root, "state-link");
+      NodeFS.symlinkSync(fixture.buildDir, link, "dir");
+      const viaLink = runSync(fixture, ["--dry-run"], {
+        T3CODE_STATE_DIR: NodePath.join(link, "nested"),
+      });
+      expect(viaLink.status).toBe(2);
+      expect(viaLink.stderr).toContain("state directory inside the build checkout");
     } finally {
       cleanup(fixture);
     }
@@ -302,6 +324,21 @@ describe("fork upstream sync script", () => {
     const fixture = createFixture();
     try {
       git(fixture.mainDir, ["tag", "-f", TAG, fixture.baseCommit]);
+      const result = runSync(fixture, []);
+      expect(result.status, result.stderr).toBe(0);
+      expect(result.report?.status).toBe("candidate-ready");
+      expect(git(fixture.mainDir, ["rev-parse", "HEAD"])).toBe(fixture.latestCommit);
+      expect(git(fixture.mainDir, ["rev-parse", `refs/tags/${TAG}^{commit}`])).toBe(
+        fixture.latestCommit,
+      );
+    } finally {
+      cleanup(fixture);
+    }
+  });
+
+  it("syncs when the latest stable tag is annotated", () => {
+    const fixture = createFixture({ annotatedTag: true });
+    try {
       const result = runSync(fixture, []);
       expect(result.status, result.stderr).toBe(0);
       expect(result.report?.status).toBe("candidate-ready");
