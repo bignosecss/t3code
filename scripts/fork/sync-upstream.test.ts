@@ -164,24 +164,59 @@ function snapshotRefs(repo: string): string {
   return git(repo, ["show-ref"]);
 }
 
+function snapshotObjectFiles(repo: string): string {
+  const objectsDir = NodePath.resolve(repo, git(repo, ["rev-parse", "--git-path", "objects"]));
+  const files: string[] = [];
+  const walk = (dir: string) => {
+    if (!NodeFS.existsSync(dir)) return;
+    for (const entry of NodeFS.readdirSync(dir, { withFileTypes: true })) {
+      const path = NodePath.join(dir, entry.name);
+      if (entry.isDirectory()) walk(path);
+      else files.push(NodePath.relative(objectsDir, path));
+    }
+  };
+  walk(objectsDir);
+  return files.sort().join("\n");
+}
+
 describe("fork upstream sync script", () => {
-  it("selects the latest stable tag and dry-run leaves every ref untouched", () => {
+  it("selects the latest stable tag and dry-run leaves every ref, object, and state file untouched", () => {
     const fixture = createFixture();
     try {
       const mainBefore = snapshotRefs(fixture.mainDir);
       const buildBefore = snapshotRefs(fixture.buildDir);
       const originBefore = snapshotRefs(fixture.originDir);
+      const mainObjectsBefore = snapshotObjectFiles(fixture.mainDir);
+      const buildObjectsBefore = snapshotObjectFiles(fixture.buildDir);
       const result = runSync(fixture, ["--dry-run"]);
       expect(result.status, result.stderr).toBe(0);
-      expect(result.report?.tag).toBe(TAG);
-      expect(result.report?.status).toBe("dry-run");
-      expect(result.latestMarkdown).toContain(TAG);
-      expect(result.latestMarkdown).not.toContain("v9.9.9-nightly");
+      expect(result.stdout).toContain(`Tag: ${TAG}`);
+      expect(result.stdout).toContain("Status: dry-run");
+      expect(result.stdout).not.toContain("v9.9.9-nightly");
+      expect(result.report).toBeNull();
+      expect(result.latestMarkdown).toBeNull();
+      expect(NodeFS.existsSync(fixture.stateDir)).toBe(false);
       expect(snapshotRefs(fixture.mainDir)).toBe(mainBefore);
       expect(snapshotRefs(fixture.buildDir)).toBe(buildBefore);
       expect(snapshotRefs(fixture.originDir)).toBe(originBefore);
+      expect(snapshotObjectFiles(fixture.mainDir)).toBe(mainObjectsBefore);
+      expect(snapshotObjectFiles(fixture.buildDir)).toBe(buildObjectsBefore);
       expect(git(fixture.mainDir, ["branch", "--show-current"])).toBe("main");
       expect(git(fixture.buildDir, ["branch", "--show-current"])).toBe("build");
+    } finally {
+      cleanup(fixture);
+    }
+  });
+
+  it("refuses a state directory inside a checkout", () => {
+    const fixture = createFixture();
+    try {
+      const result = runSync(fixture, ["--dry-run"], {
+        T3CODE_STATE_DIR: NodePath.join(fixture.buildDir, ".sync-state"),
+      });
+      expect(result.status).toBe(2);
+      expect(result.stderr).toContain("state directory inside the build checkout");
+      expect(NodeFS.existsSync(NodePath.join(fixture.buildDir, ".sync-state"))).toBe(false);
     } finally {
       cleanup(fixture);
     }
@@ -228,7 +263,8 @@ describe("fork upstream sync script", () => {
       git(fixture.mainDir, ["tag", TAG, fixture.latestCommit]);
       const dryRun = runSync(fixture, ["--dry-run"]);
       expect(dryRun.status, dryRun.stderr).toBe(0);
-      expect(dryRun.latestMarkdown).toContain("upstream.txt");
+      expect(dryRun.stdout).toContain("upstream.txt");
+      expect(dryRun.latestMarkdown).toBeNull();
       const result = runSync(fixture, []);
       expect(result.status).toBe(1);
       expect(result.report?.status).toBe("conflict");
@@ -239,6 +275,22 @@ describe("fork upstream sync script", () => {
       const branches = git(fixture.buildDir, ["branch", "--list", BRANCH]);
       expect(branches).toBe("");
       expect(git(fixture.mainDir, ["rev-parse", "HEAD"])).toBe(fixture.latestCommit);
+    } finally {
+      cleanup(fixture);
+    }
+  });
+
+  it("replaces a stale local tag whose commit differs from the remote tag", () => {
+    const fixture = createFixture();
+    try {
+      git(fixture.mainDir, ["tag", "-f", TAG, fixture.baseCommit]);
+      const result = runSync(fixture, []);
+      expect(result.status, result.stderr).toBe(0);
+      expect(result.report?.status).toBe("candidate-ready");
+      expect(git(fixture.mainDir, ["rev-parse", "HEAD"])).toBe(fixture.latestCommit);
+      expect(git(fixture.mainDir, ["rev-parse", `refs/tags/${TAG}^{commit}`])).toBe(
+        fixture.latestCommit,
+      );
     } finally {
       cleanup(fixture);
     }

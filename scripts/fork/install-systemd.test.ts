@@ -10,7 +10,7 @@ const scriptPath = NodePath.resolve(import.meta.dirname, "sync-upstream.mjs");
 const serviceName = "t3code-upstream-sync.service";
 const timerName = "t3code-upstream-sync.timer";
 
-function runInstaller(root: string, args: ReadonlyArray<string>) {
+function runInstaller(root: string, args: ReadonlyArray<string>, env: Record<string, string> = {}) {
   const result = NodeChildProcess.spawnSync(process.execPath, [installerPath, ...args], {
     encoding: "utf8",
     env: {
@@ -21,6 +21,7 @@ function runInstaller(root: string, args: ReadonlyArray<string>) {
       T3CODE_NODE_BIN: process.execPath,
       T3CODE_SYSTEMD_USER_DIR: NodePath.join(root, "user"),
       T3CODE_SYSTEMCTL_BIN: NodePath.join(root, "bin/systemctl"),
+      ...env,
     },
   });
   const callsPath = NodePath.join(root, "calls.log");
@@ -52,6 +53,7 @@ describe("fork systemd installer", () => {
       expect(install.calls).toEqual(["systemctl --user daemon-reload"]);
       const service = NodeFS.readFileSync(NodePath.join(root, "user", serviceName), "utf8");
       expect(service).toContain(`ExecStart=${process.execPath} ${scriptPath}`);
+      expect(service).toContain("TimeoutStartSec=3600");
       expect(service).toContain("WorkingDirectory=/fixture/build");
       expect(service).toContain('Environment="T3CODE_MAIN_DIR=/fixture/main"');
       expect(service).toContain('Environment="T3CODE_STATE_DIR=/fixture/state"');
@@ -88,6 +90,25 @@ describe("fork systemd installer", () => {
       expect(result.status, result.stderr).toBe(0);
       expect(result.calls).toEqual([]);
       expect(result.stdout).toContain("OnCalendar=*-*-* 09:00:00");
+      expect(NodeFS.existsSync(NodePath.join(root, "user"))).toBe(false);
+    } finally {
+      NodeFS.rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("rejects conflicting flags, unsafe values, and paths inside a checkout", () => {
+    const root = createInstallerFixture();
+    try {
+      expect(runInstaller(root, ["--enable", "--dry-run"]).status).toBe(1);
+      expect(runInstaller(root, ["--enable", "--uninstall"]).status).toBe(1);
+      expect(
+        runInstaller(root, [], { T3CODE_UPSTREAM_REMOTE: 'upstream" T3CODE_STATE_DIR=/tmp/x' })
+          .status,
+      ).toBe(1);
+      expect(runInstaller(root, [], { T3CODE_STATE_DIR: "/fixture/build/state" }).status).toBe(1);
+      expect(
+        runInstaller(root, [], { T3CODE_SYSTEMD_USER_DIR: "/fixture/main/units" }).status,
+      ).toBe(1);
       expect(NodeFS.existsSync(NodePath.join(root, "user"))).toBe(false);
     } finally {
       NodeFS.rmSync(root, { recursive: true, force: true });

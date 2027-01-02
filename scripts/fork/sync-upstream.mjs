@@ -63,6 +63,23 @@ const candidatesDir = NodePath.join(config.stateDir, "candidates");
 const logsDir = NodePath.join(config.stateDir, "logs");
 const STABLE_TAG = /^v(\d+)\.(\d+)\.(\d+)$/;
 
+function isPathInside(parent, child) {
+  const relative = NodePath.relative(parent, child);
+  return relative === "" || (!relative.startsWith("..") && !NodePath.isAbsolute(relative));
+}
+
+for (const [label, checkout] of [
+  ["main", config.mainDir],
+  ["build", config.buildDir],
+]) {
+  if (isPathInside(checkout, config.stateDir)) {
+    process.stderr.write(
+      `refusing state directory inside the ${label} checkout: ${config.stateDir}\n`,
+    );
+    process.exit(2);
+  }
+}
+
 function ensureStateDirs() {
   NodeFS.mkdirSync(config.stateDir, { recursive: true });
   NodeFS.mkdirSync(candidatesDir, { recursive: true });
@@ -217,21 +234,36 @@ function selectLatestStableTag(dir, remote) {
 }
 
 function conflictPreview(tagCommit) {
-  const result = git(config.buildDir, [
-    "merge-tree",
-    "--write-tree",
-    "--name-only",
-    "--no-messages",
-    config.buildBranch,
-    tagCommit,
-  ]);
-  if (result.status === 0) return { conflicts: [] };
-  if (result.status === 1) {
-    const lines = result.stdout.split(/\r?\n/).filter(Boolean);
-    const conflicts = lines.slice(1);
-    return { conflicts };
+  // Keep --dry-run strictly read-only: merge-tree writes tree objects, so give it a temp object store.
+  const objectsDir = NodePath.resolve(
+    config.buildDir,
+    gitOut(config.buildDir, ["rev-parse", "--git-path", "objects"]),
+  );
+  const tempObjects = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "t3code-merge-tree-"));
+  try {
+    const result = git(
+      config.buildDir,
+      ["merge-tree", "--write-tree", "--name-only", "--no-messages", config.buildBranch, tagCommit],
+      {
+        env: {
+          ...process.env,
+          GIT_TERMINAL_PROMPT: "0",
+          GIT_OBJECT_DIRECTORY: tempObjects,
+          GIT_ALTERNATE_OBJECT_DIRECTORIES: objectsDir,
+          LC_ALL: "C",
+        },
+      },
+    );
+    if (result.status === 0) return { conflicts: [] };
+    if (result.status === 1) {
+      const lines = result.stdout.split(/\r?\n/).filter(Boolean);
+      const conflicts = lines.slice(1);
+      return { conflicts };
+    }
+    return { conflicts: null, error: (result.stderr ?? "").trim() };
+  } finally {
+    NodeFS.rmSync(tempObjects, { recursive: true, force: true });
   }
-  return { conflicts: null, error: (result.stderr ?? "").trim() };
 }
 
 function makeReport(fields) {
@@ -300,10 +332,15 @@ function renderReport(report) {
   return lines.join("\n");
 }
 
-function finish(fields, exitCode) {
-  ensureStateDirs();
+function finish(fields, exitCode, { persist = true } = {}) {
   const report = makeReport(fields);
   const markdown = renderReport(report);
+  if (!persist) {
+    process.stdout.write(markdown);
+    process.stdout.write("Dry run: nothing written.\n");
+    process.exit(exitCode);
+  }
+  ensureStateDirs();
   atomicWrite(latestReportPath, markdown);
   atomicWrite(latestJsonPath, `${JSON.stringify(report, null, 2)}\n`);
   const summary =
@@ -407,9 +444,10 @@ function readOnlyChecks() {
 }
 
 function runDryRun() {
+  const dry = (fields, code) => finish(fields, code, { persist: false });
   const { mainCheck, reasons } = readOnlyChecks();
   if (reasons.length > 0) {
-    return finish(
+    return dry(
       {
         mode: "dry-run",
         status: "refused",
@@ -422,7 +460,7 @@ function runDryRun() {
   }
   const latest = selectLatestStableTag(config.mainDir, config.upstreamRemote);
   if (latest.error) {
-    return finish(
+    return dry(
       {
         mode: "dry-run",
         status: "error",
@@ -432,10 +470,12 @@ function runDryRun() {
       1,
     );
   }
-  const { tag } = latest;
-  const tagCommit = localTagCommit(config.mainDir, tag);
+  const { tag, remoteSha } = latest;
+  const localCommit = localTagCommit(config.mainDir, tag);
+  const localMatchesRemote = localCommit !== null && localCommit === remoteSha;
+  const tagCommit = localMatchesRemote ? localCommit : null;
   if (tagCommit && isAncestor(config.mainDir, tagCommit, config.mainBranch)) {
-    return finish(
+    return dry(
       {
         mode: "dry-run",
         status: "up-to-date",
@@ -456,7 +496,7 @@ function runDryRun() {
     const metadata = readCandidate(tag);
     const recorded = metadata?.status === "ready" && metadata.candidateSha === existingBranch;
     if (recorded) {
-      return finish(
+      return dry(
         {
           mode: "dry-run",
           status: "candidate-ready",
@@ -476,7 +516,9 @@ function runDryRun() {
     );
   }
   if (!tagCommit) {
-    steps.push(`fetch tag ${tag} from ${config.upstreamRemote} (--no-tags, single tag ref)`);
+    steps.push(
+      `fetch tag ${tag} (${remoteSha}) from ${config.upstreamRemote} (--no-tags, single tag ref${localCommit ? ", replacing stale local tag" : ""})`,
+    );
     steps.push(
       `fast-forward ${config.mainBranch} to ${tag} if possible, then push ${config.originRemote} ${config.mainBranch}`,
     );
@@ -507,7 +549,7 @@ function runDryRun() {
     `switch ${config.buildDir} back to ${config.buildBranch}, leave ${branchName} for --accept`,
   );
   if (reasonsOut.length > 0) {
-    return finish(
+    return dry(
       {
         mode: "dry-run",
         status: "refused",
@@ -522,7 +564,7 @@ function runDryRun() {
       2,
     );
   }
-  return finish(
+  return dry(
     {
       mode: "dry-run",
       status: "dry-run",
@@ -531,7 +573,7 @@ function runDryRun() {
       mainSha: mainCheck.head,
       candidateBranch: branchName,
       steps,
-      summary: `would sync ${tag}; no refs, branches, checkouts, or remotes changed`,
+      summary: `would sync ${tag}; no refs, branches, checkouts, remotes, or state files changed`,
       next: "Rerun without --dry-run to perform the sync.",
     },
     0,
@@ -564,9 +606,9 @@ function runAuto() {
       1,
     );
   }
-  const { tag } = latest;
+  const { tag, remoteSha } = latest;
   let tagCommit = localTagCommit(config.mainDir, tag);
-  if (tagCommit && isAncestor(config.mainDir, tagCommit, config.mainBranch)) {
+  if (tagCommit === remoteSha && isAncestor(config.mainDir, tagCommit, config.mainBranch)) {
     return finish(
       {
         mode: "auto",
@@ -580,12 +622,12 @@ function runAuto() {
       0,
     );
   }
-  if (!tagCommit) {
+  if (tagCommit !== remoteSha) {
     const fetched = git(config.mainDir, [
       "fetch",
       "--no-tags",
       config.upstreamRemote,
-      `refs/tags/${tag}:refs/tags/${tag}`,
+      `+refs/tags/${tag}:refs/tags/${tag}`,
     ]);
     if (fetched.status !== 0) {
       return finish(
@@ -601,14 +643,16 @@ function runAuto() {
       );
     }
     tagCommit = localTagCommit(config.mainDir, tag);
-    if (!tagCommit) {
+    if (!tagCommit || tagCommit !== remoteSha) {
       return finish(
         {
           mode: "auto",
           status: "error",
           tag,
-          reasons: [`tag ${tag} did not resolve to a commit after fetch`],
-          summary: "fetched tag could not be resolved",
+          reasons: [
+            `tag ${tag} resolved to ${tagCommit ?? "nothing"} after fetch, expected ${remoteSha}`,
+          ],
+          summary: "fetched tag does not match the advertised remote tag",
         },
         1,
       );

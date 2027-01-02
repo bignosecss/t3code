@@ -5,6 +5,7 @@ After=network-online.target
 
 [Service]
 Type=oneshot
+TimeoutStartSec=3600
 WorkingDirectory=@BUILD_DIR@
 Environment="PATH=@PATH@"
 Environment="T3CODE_MAIN_DIR=@MAIN_DIR@"

@@ -50,8 +50,16 @@ const fail = (message) => {
   process.stderr.write(`${message}\n`);
   process.exit(1);
 };
+const isPathInside = (parent, child) => {
+  const relative = NodePath.relative(parent, child);
+  return relative === "" || (!relative.startsWith("..") && !NodePath.isAbsolute(relative));
+};
 
-if (enable && disable) fail("Choose either --enable or --disable, not both.");
+const selectedModes = [enable, disable, uninstall].filter(Boolean).length;
+if (selectedModes > 1) fail("Choose only one of --enable, --disable, or --uninstall.");
+if (dryRun && selectedModes > 0) {
+  fail("--dry-run cannot be combined with --enable, --disable, or --uninstall.");
+}
 
 const repoRoot = NodePath.resolve(import.meta.dirname, "../..");
 const scriptPath = NodePath.join(repoRoot, "scripts/fork/sync-upstream.mjs");
@@ -84,6 +92,20 @@ if (!NodeFS.existsSync(scriptPath)) {
   fail(`Sync script not found: ${scriptPath}`);
 }
 
+for (const [label, checkout] of [
+  ["main", mainDir],
+  ["build", buildDir],
+]) {
+  for (const [kind, value] of [
+    ["state", stateDir],
+    ["systemd unit", unitDir],
+  ]) {
+    if (isPathInside(checkout, value)) {
+      fail(`${kind} directory must be outside the ${label} checkout: ${value}`);
+    }
+  }
+}
+
 const replacements = {
   "@BUILD_DIR@": buildDir,
   "@MAIN_DIR@": mainDir,
@@ -95,11 +117,19 @@ const replacements = {
   "@PATH@": servicePath,
 };
 
+for (const [placeholder, rawValue] of Object.entries(replacements)) {
+  if (/["\\\r\n\0]/.test(rawValue)) {
+    fail(`Value for ${placeholder} contains characters unsafe for a systemd unit`);
+  }
+}
+if (/\s/.test(nodeBin) || /\s/.test(scriptPath)) {
+  fail("Node and script paths must not contain whitespace");
+}
+
 function renderUnit(templateName) {
   const templatePath = NodePath.join(import.meta.dirname, "systemd", templateName);
   let rendered = NodeFS.readFileSync(templatePath, "utf8");
   for (const [placeholder, rawValue] of Object.entries(replacements)) {
-    if (/[\r\n]/.test(rawValue)) fail(`Value for ${placeholder} contains a newline`);
     const value = rawValue.replaceAll("%", "%%");
     rendered = rendered.replaceAll(placeholder, value);
   }

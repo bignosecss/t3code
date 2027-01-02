@@ -210,17 +210,18 @@ or changed for it.
   `apps/web/src/fork/bdesign/theme.browser.test.tsx`, `apps/web/src/themeBoot.test.ts`). A clean
   run records candidate metadata and restores the build checkout to `build`; conflicts abort the
   merge and exit 1; gate failures keep the candidate branch for inspection and exit 1.
-- `--dry-run`: reports the latest tag and planned steps without modifying refs, branches,
-  checkouts, or remotes.
+- `--dry-run`: reports the latest tag and planned steps to stdout without modifying refs, branches,
+  checkouts, remotes, or state files.
 - `--accept <tag>`: verifies the recorded passing candidate matches `sync/upstream-<tag>`, requires
   a clean `build` checkout on `build`, fast-forwards `build`, and pushes `origin build`.
 - State/reports live under `~/.local/state/t3code-fork-sync/`: `latest.md` (atomic), `latest.json`,
-  `history.log`, `candidates/<tag>.json`, and per-gate logs under `logs/`. Nothing is written into
-  either git checkout.
+  `history.log`, `candidates/<tag>.json`, and per-gate logs under `logs/`. The script refuses a
+  state directory inside either checkout; otherwise nothing is written into them.
 - Daily timer: templates live in `scripts/fork/systemd/`. Install without enabling with
   `node scripts/fork/install-systemd.mjs`, then enable the 09:00 local-time run with
   `node scripts/fork/install-systemd.mjs --enable` (or `systemctl --user enable --now
   t3code-upstream-sync.timer`). Disable with `node scripts/fork/install-systemd.mjs --disable`.
+  The installer rejects unit/state directories inside either checkout and unsafe unit values.
 - Overrides: `T3CODE_MAIN_DIR`, `T3CODE_BUILD_DIR`, `T3CODE_STATE_DIR`,
   `T3CODE_UPSTREAM_REMOTE`, `T3CODE_ORIGIN_REMOTE`; fixture tests override the gate list with
   `T3CODE_GATE_CMD`.
