@@ -257,6 +257,14 @@ describe("fork upstream sync script", () => {
       });
       expect(viaLink.status).toBe(2);
       expect(viaLink.stderr).toContain("state directory inside the build checkout");
+
+      const dangling = NodePath.join(fixture.root, "dangling-state");
+      NodeFS.symlinkSync(NodePath.join(fixture.buildDir, "state"), dangling, "dir");
+      const viaDangling = runSync(fixture, ["--dry-run"], {
+        T3CODE_STATE_DIR: NodePath.join(dangling, "nested"),
+      });
+      expect(viaDangling.status).toBe(2);
+      expect(viaDangling.stderr).toContain("state directory inside the build checkout");
     } finally {
       cleanup(fixture);
     }

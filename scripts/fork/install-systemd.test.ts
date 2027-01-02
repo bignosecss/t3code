@@ -121,6 +121,14 @@ describe("fork systemd installer", () => {
           T3CODE_STATE_DIR: NodePath.join(link, "nested"),
         }).status,
       ).toBe(1);
+      const dangling = NodePath.join(root, "dangling-build");
+      NodeFS.symlinkSync(NodePath.join(buildDir, "state"), dangling, "dir");
+      expect(
+        runInstaller(root, [], {
+          T3CODE_BUILD_DIR: buildDir,
+          T3CODE_STATE_DIR: NodePath.join(dangling, "nested"),
+        }).status,
+      ).toBe(1);
       expect(NodeFS.existsSync(NodePath.join(root, "user"))).toBe(false);
     } finally {
       NodeFS.rmSync(root, { recursive: true, force: true });

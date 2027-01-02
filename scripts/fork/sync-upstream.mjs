@@ -69,20 +69,36 @@ const logsDir = NodePath.join(config.stateDir, "logs");
 const STABLE_TAG = /^v(\d+)\.(\d+)\.(\d+)$/;
 
 function canonicalPath(path) {
-  const resolved = NodePath.resolve(path);
-  const tail = [];
-  let current = resolved;
-  while (!NodeFS.existsSync(current)) {
-    const parent = NodePath.dirname(current);
-    if (parent === current) return resolved;
-    tail.unshift(NodePath.basename(current));
-    current = parent;
+  const queue = NodePath.resolve(path).split(NodePath.sep).filter(Boolean);
+  let resolved = NodePath.sep;
+  let steps = 0;
+  while (queue.length > 0) {
+    if (++steps > 4096) return NodePath.resolve(path);
+    const segment = queue.shift();
+    const next = NodePath.join(resolved, segment);
+    let stat;
+    try {
+      stat = NodeFS.lstatSync(next);
+    } catch {
+      return NodePath.join(next, ...queue);
+    }
+    if (!stat.isSymbolicLink()) {
+      resolved = next;
+      continue;
+    }
+    let target;
+    try {
+      target = NodeFS.readlinkSync(next);
+    } catch {
+      return NodePath.join(next, ...queue);
+    }
+    const targetSegments = NodePath.resolve(NodePath.dirname(next), target)
+      .split(NodePath.sep)
+      .filter(Boolean);
+    queue.unshift(...targetSegments);
+    resolved = NodePath.sep;
   }
-  try {
-    return NodePath.join(NodeFS.realpathSync.native(current), ...tail);
-  } catch {
-    return resolved;
-  }
+  return resolved;
 }
 
 function isPathInside(parent, child) {
